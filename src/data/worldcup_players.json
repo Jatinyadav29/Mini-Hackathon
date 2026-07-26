@@ -1,0 +1,175 @@
+[
+  {
+    "id": "fra_1",
+    "name": "Adrien Rabiot",
+    "position": "MID",
+    "rating": 84,
+    "country": "France",
+    "flag": "🇫🇷",
+    "image": "https://r2.thesportsdb.com/images/media/player/cutout/m2upnx1758893486.png"
+  },
+  {
+    "id": "fra_2",
+    "name": "Aurélien Tchouaméni",
+    "position": "MID",
+    "rating": 86,
+    "country": "France",
+    "flag": "🇫🇷",
+    "image": "https://r2.thesportsdb.com/images/media/player/cutout/4o417k1733653668.png"
+  },
+  {
+    "id": "fra_3",
+    "name": "Bradley Barcola",
+    "position": "FWD",
+    "rating": 82,
+    "country": "France",
+    "flag": "🇫🇷",
+    "image": "https://r2.thesportsdb.com/images/media/player/cutout/l2v71f1766334537.png"
+  },
+  {
+    "id": "fra_4",
+    "name": "Brice Samba",
+    "position": "GK",
+    "rating": 81,
+    "country": "France",
+    "flag": "🇫🇷",
+    "image": "https://r2.thesportsdb.com/images/media/player/cutout/nkfugp1766137864.png"
+  },
+  {
+    "id": "fra_5",
+    "name": "Dayot Upamecano",
+    "position": "DEF",
+    "rating": 84,
+    "country": "France",
+    "flag": "🇫🇷",
+    "image": "https://r2.thesportsdb.com/images/media/player/cutout/a1hyfj1756416177.png"
+  },
+  {
+    "id": "fra_6",
+    "name": "Désiré Doué",
+    "position": "MID",
+    "rating": 80,
+    "country": "France",
+    "flag": "🇫🇷",
+    "image": "https://r2.thesportsdb.com/images/media/player/cutout/5m0p4g1766335194.png"
+  },
+  {
+    "id": "fra_7",
+    "name": "Ibrahima Konaté",
+    "position": "DEF",
+    "rating": 84,
+    "country": "France",
+    "flag": "🇫🇷",
+    "image": "https://r2.thesportsdb.com/images/media/player/cutout/izock91757088476.png"
+  },
+  {
+    "id": "fra_8",
+    "name": "Jean-Philippe Mateta",
+    "position": "FWD",
+    "rating": 81,
+    "country": "France",
+    "flag": "🇫🇷",
+    "image": "https://r2.thesportsdb.com/images/media/player/cutout/32viwf1761492506.png"
+  },
+  {
+    "id": "fra_9",
+    "name": "Jules Koundé",
+    "position": "DEF",
+    "rating": 85,
+    "country": "France",
+    "flag": "🇫🇷",
+    "image": "https://r2.thesportsdb.com/images/media/player/cutout/qea88i1726509803.png"
+  },
+  {
+    "id": "fra_10",
+    "name": "Kylian Mbappé",
+    "position": "FWD",
+    "rating": 91,
+    "country": "France",
+    "flag": "🇫🇷",
+    "image": "https://r2.thesportsdb.com/images/media/player/cutout/h9u9vz1733653583.png"
+  },
+  
+  {
+    "id": "ars_1",
+    "name": "Ben White",
+    "position": "DEF",
+    "rating": 84,
+    "country": "England",
+    "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+    "image": "https://r2.thesportsdb.com/images/media/player/cutout/78nyo71769331924.png"
+  },
+  {
+    "id": "ars_2",
+    "name": "Bukayo Saka",
+    "position": "FWD",
+    "rating": 88,
+    "country": "England",
+    "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+    "image": "https://r2.thesportsdb.com/images/media/player/cutout/xfwok41769331816.png"
+  },
+  {
+    "id": "ars_3",
+    "name": "Christian Nørgaard",
+    "position": "MID",
+    "rating": 81,
+    "country": "Denmark",
+    "flag": "🇩🇰",
+    "image": "https://r2.thesportsdb.com/images/media/player/cutout/ia9o8w1769331494.png"
+  },
+  {
+    "id": "ars_4",
+    "name": "Cristhian Mosquera",
+    "position": "DEF",
+    "rating": 80,
+    "country": "Spain",
+    "flag": "🇪🇸",
+    "image": "https://r2.thesportsdb.com/images/media/player/cutout/mzik4g1769331540.png"
+  },
+  {
+    "id": "ars_5",
+    "name": "David Raya",
+    "position": "GK",
+    "rating": 85,
+    "country": "Spain",
+    "flag": "🇪🇸",
+    "image": "https://r2.thesportsdb.com/images/media/player/cutout/21rp2q1769331784.png"
+  },
+  {
+    "id": "ars_6",
+    "name": "Declan Rice",
+    "position": "MID",
+    "rating": 87,
+    "country": "England",
+    "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+    "image": "https://r2.thesportsdb.com/images/media/player/cutout/do2pew1694204464.png"
+  },
+  {
+    "id": "ars_7",
+    "name": "Eberechi Eze",
+    "position": "MID",
+    "rating": 85,
+    "country": "England",
+    "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+    "image": "https://r2.thesportsdb.com/images/media/player/cutout/jcabmd1769330240.png"
+  },
+  {
+    "id": "ars_8",
+    "name": "Ethan Nwaneri",
+    "position": "MID",
+    "rating": 78,
+    "country": "England",
+    "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+    "image": "https://r2.thesportsdb.com/images/media/player/cutout/duej621756983689.png"
+  },
+  {
+    "id": "ars_9",
+    "name": "Fábio Vieira",
+    "position": "MID",
+    "rating": 80,
+    "country": "Portugal",
+    "flag": "🇵🇹",
+    "image": "https://r2.thesportsdb.com/images/media/player/cutout/cqxh0s1763417157.png"
+  }
+
+]
