@@ -93,7 +93,7 @@ export default function About() {
 
             <div className="pt-4 border-t border-slate-800/80 flex items-center justify-between gap-2">
               <a
-                href="https://github.com"
+                href="https://github.com/Jatinyadav29/Mini-Hackathon.git"
                 target="_blank"
                 rel="noreferrer"
                 className="p-3 bg-[#000000] hover:bg-blue-600 text-zinc-300 hover:text-white rounded-xl border border-slate-800 transition cursor-pointer"
