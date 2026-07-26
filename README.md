@@ -210,3 +210,5 @@ npm run dev
 - **Developer:** Jatin Yadav
 - **Task Context:** Mini Hackathon — **COHORT3**
 - **Inspiration:** EA FC Ultimate Draft inspired Squad Builder
+- Live Link: https://mini-hackathon-peach.vercel.app/
+- Documentation Link: https://app.notion.com/p/Learning-Redux-Toolkit-Through-Real-World-Problem-Solving-3a9e5ab793c2806ebf8efd29365279c7?source=copy_link
