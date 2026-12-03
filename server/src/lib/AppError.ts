@@ -1,3 +1,5 @@
+import type { ValidationIssue } from "./api.js";
+
 /** An error that is safe to show to the client. Thrown anywhere, turned into a response by `errorHandler`. */
 export class AppError extends Error {
   readonly status: number;
@@ -14,6 +16,11 @@ export class AppError extends Error {
 
   static badRequest(message = "Bad request", details?: unknown) {
     return new AppError(400, "BAD_REQUEST", message, details);
+  }
+
+  /** 400 VALIDATION_ERROR, the same shape `validate()` produces: `details` lists every issue. */
+  static validation(issues: ValidationIssue[], message = "Request validation failed") {
+    return new AppError(400, "VALIDATION_ERROR", message, issues);
   }
 
   static unauthorized(message = "Not authenticated") {

@@ -7,12 +7,6 @@ import type { CreateSquadBody, UpdateSquadBody } from "./squad.schema.js";
 /** Players in full, and only what other users may see of the owner (never the email). */
 const POPULATE = [{ path: "slots.player" }, { path: "owner", select: "name avatar" }];
 
-function slotError(index: number, message: string) {
-  return new AppError(400, "VALIDATION_ERROR", "Request validation failed", [
-    { path: `body.slots.${index}.slotId`, message },
-  ]);
-}
-
 /**
  * Checks the squad's slots against its formation and the Player collection, then sets its
  * computed stats. OVR is the rounded average rating of the picked players (0 when empty), the
@@ -20,17 +14,19 @@ function slotError(index: number, message: string) {
  */
 async function applySlotRules(squad: SquadDocument) {
   const validIds = new Set(FORMATION_SLOTS[squad.formation].map((slot) => slot.id));
-  squad.slots.forEach(({ slotId }, i) => {
-    if (!validIds.has(slotId))
-      throw slotError(i, `"${slotId}" is not a slot in ${squad.formation}`);
-  });
+  const i = squad.slots.findIndex(({ slotId }) => !validIds.has(slotId));
+  const badSlot = squad.slots[i]; // undefined when i is -1
+  if (badSlot) {
+    const message = `"${badSlot.slotId}" is not a slot in ${squad.formation}`;
+    throw AppError.validation([{ path: `body.slots.${i}.slotId`, message }]);
+  }
 
   const ids = squad.slots.map((slot) => slot.player.toHexString());
   const players = await PlayerModel.find({ _id: { $in: ids } }, { rating: 1 }).lean();
   const ratingById = new Map(players.map((p) => [p._id.toHexString(), p.rating]));
   const missing = ids.findIndex((id) => !ratingById.has(id));
   if (missing !== -1) {
-    throw new AppError(400, "VALIDATION_ERROR", "Request validation failed", [
+    throw AppError.validation([
       { path: `body.slots.${missing}.player`, message: "Player not found" },
     ]);
   }
