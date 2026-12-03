@@ -25,28 +25,28 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="bg-[#000000]/80 backdrop-blur-md sticky top-0 z-40 px-4 sm:px-8 py-4 font-['Outfit'] transition-all border-b-2 border-zinc-900/80">
-        <div className="max-w-7xl mx-auto flex justify-between items-center">
+      <header className="sticky top-0 z-40 border-b-2 border-zinc-900/80 bg-[#000000]/80 px-4 py-4 font-['Outfit'] backdrop-blur-md transition-all sm:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between">
           <div
             onClick={() => {
               setMobileMenuOpen(false);
               navigate("/draft");
             }}
-            className="flex items-center gap-2.5 cursor-pointer group"
+            className="group flex cursor-pointer items-center gap-2.5"
           >
-            <img src="/Logo.png" alt="Logo" className="w-8 h-8" />
-            <span className="font-['Outfit'] font-bold text-lg text-white tracking-tight">
+            <img src="/Logo.png" alt="Logo" className="h-8 w-8" />
+            <span className="font-['Outfit'] text-lg font-bold tracking-tight text-white">
               Squad Draft
             </span>
           </div>
 
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden items-center gap-8 md:flex">
             <NavLink
               to="/draft"
               className={({ isActive }) =>
-                `text-md font-medium transition-all relative py-1 ${
+                `text-md relative py-1 font-medium transition-all ${
                   isActive
-                    ? "text-white font-semibold after:content-[''] after:absolute after:-bottom-1 after:left-1/2 after:-translate-x-1/2 after:w-10 after:h-1 after:bg-blue-500 after:rounded-full"
+                    ? "font-semibold text-white after:absolute after:-bottom-1 after:left-1/2 after:h-1 after:w-10 after:-translate-x-1/2 after:rounded-full after:bg-blue-500 after:content-['']"
                     : "text-zinc-400 hover:text-zinc-200"
                 }`
               }
@@ -57,9 +57,9 @@ export default function Navbar() {
             <NavLink
               to="/collection"
               className={({ isActive }) =>
-                `text-md font-medium transition-all relative py-1 ${
+                `text-md relative py-1 font-medium transition-all ${
                   isActive
-                    ? "text-white font-semibold after:content-[''] after:absolute after:-bottom-1 after:left-1/2 after:-translate-x-1/2 after:w-10 after:h-1 after:bg-blue-500 after:rounded-full"
+                    ? "font-semibold text-white after:absolute after:-bottom-1 after:left-1/2 after:h-1 after:w-10 after:-translate-x-1/2 after:rounded-full after:bg-blue-500 after:content-['']"
                     : "text-zinc-400 hover:text-zinc-200"
                 }`
               }
@@ -70,9 +70,9 @@ export default function Navbar() {
             <NavLink
               to="/about"
               className={({ isActive }) =>
-                `text-md font-medium transition-all relative py-1 ${
+                `text-md relative py-1 font-medium transition-all ${
                   isActive
-                    ? "text-white font-semibold after:content-[''] after:absolute after:-bottom-1 after:left-1/2 after:-translate-x-1/2 after:w-10 after:h-1 after:bg-blue-500 after:rounded-full"
+                    ? "font-semibold text-white after:absolute after:-bottom-1 after:left-1/2 after:h-1 after:w-10 after:-translate-x-1/2 after:rounded-full after:bg-blue-500 after:content-['']"
                     : "text-zinc-400 hover:text-zinc-200"
                 }`
               }
@@ -81,20 +81,20 @@ export default function Navbar() {
             </NavLink>
           </nav>
 
-          <div className="hidden md:flex items-center gap-6">
+          <div className="hidden items-center gap-6 md:flex">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
-              <span className="text-xs text-zinc-300 font-medium tracking-wide">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-blue-500" />
+              <span className="text-xs font-medium tracking-wide text-zinc-300">
                 {currentUser?.name || currentUser?.username}
               </span>
             </div>
 
             <button
               onClick={() => setShowLogoutModal(true)}
-              className="text-zinc-400 hover:text-red-400 transition cursor-pointer text-xs font-medium flex items-center gap-1.5 active:scale-95"
+              className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-zinc-400 transition hover:text-red-400 active:scale-95"
               title="Logout"
             >
-              <LogOut className="w-3.5 h-3.5" />
+              <LogOut className="h-3.5 w-3.5" />
               <span>Logout</span>
             </button>
           </div>
@@ -102,23 +102,19 @@ export default function Navbar() {
           <div className="flex items-center md:hidden">
             <button
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="text-zinc-300 hover:text-white p-1 transition cursor-pointer"
+              className="cursor-pointer p-1 text-zinc-300 transition hover:text-white"
             >
-              {mobileMenuOpen ? (
-                <X className="w-5 h-5" />
-              ) : (
-                <Menu className="w-5 h-5" />
-              )}
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
 
         {mobileMenuOpen && (
-          <div className="md:hidden pt-4 pb-2 mt-2 space-y-4 border-t border-white/5">
+          <div className="mt-2 space-y-4 border-t border-white/5 pt-4 pb-2 md:hidden">
             <div className="flex items-center justify-between py-1">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-blue-500" />
-                <span className="text-md text-zinc-200 font-semibold">
+                <span className="h-2 w-2 rounded-full bg-blue-500" />
+                <span className="text-md font-semibold text-zinc-200">
                   {currentUser?.name || currentUser?.username}
                 </span>
               </div>
@@ -127,9 +123,9 @@ export default function Navbar() {
                   setMobileMenuOpen(false);
                   setShowLogoutModal(true);
                 }}
-                className="text-md text-red-400 font-medium flex items-center gap-1"
+                className="text-md flex items-center gap-1 font-medium text-red-400"
               >
-                <LogOut className="w-3.5 h-3.5" />
+                <LogOut className="h-3.5 w-3.5" />
                 <span>Logout</span>
               </button>
             </div>
@@ -140,9 +136,7 @@ export default function Navbar() {
                 onClick={() => setMobileMenuOpen(false)}
                 className={({ isActive }) =>
                   `text-md font-medium transition ${
-                    isActive
-                      ? "text-blue-500 font-semibold"
-                      : "text-zinc-400 hover:text-white"
+                    isActive ? "font-semibold text-blue-500" : "text-zinc-400 hover:text-white"
                   }`
                 }
               >
@@ -154,9 +148,7 @@ export default function Navbar() {
                 onClick={() => setMobileMenuOpen(false)}
                 className={({ isActive }) =>
                   `text-md font-medium transition ${
-                    isActive
-                      ? "text-blue-500 font-semibold"
-                      : "text-zinc-400 hover:text-white"
+                    isActive ? "font-semibold text-blue-500" : "text-zinc-400 hover:text-white"
                   }`
                 }
               >
@@ -168,9 +160,7 @@ export default function Navbar() {
                 onClick={() => setMobileMenuOpen(false)}
                 className={({ isActive }) =>
                   `text-md font-medium transition ${
-                    isActive
-                      ? "text-blue-500 font-semibold"
-                      : "text-zinc-400 hover:text-white"
+                    isActive ? "font-semibold text-blue-500" : "text-zinc-400 hover:text-white"
                   }`
                 }
               >
@@ -182,44 +172,40 @@ export default function Navbar() {
       </header>
 
       {showLogoutModal && (
-        <div className="fixed inset-0 bg-[#000000]/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
-          <div className="bg-[#0a0a0a] border border-white/10 rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-5 relative font-['Outfit']">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#000000]/80 p-4 backdrop-blur-md">
+          <div className="relative w-full max-w-md space-y-5 rounded-3xl border border-white/10 bg-[#0a0a0a] p-6 font-['Outfit'] shadow-2xl">
             <button
               onClick={() => setShowLogoutModal(false)}
-              className="absolute top-4 right-4 text-zinc-400 hover:text-white p-1"
+              className="absolute top-4 right-4 p-1 text-zinc-400 hover:text-white"
             >
-              <X className="w-4 h-4" />
+              <X className="h-4 w-4" />
             </button>
 
-            <div className="w-10 h-10 rounded-full bg-red-500/10 text-red-400 flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/10 text-red-400">
+              <AlertTriangle className="h-5 w-5" />
             </div>
 
             <div className="space-y-1.5">
-              <h3 className="text-base font-bold text-white">
-                Clear Squad Data & Logout?
-              </h3>
-              <p className="text-md text-zinc-400 leading-relaxed font-normal">
+              <h3 className="text-base font-bold text-white">Clear Squad Data & Logout?</h3>
+              <p className="text-md leading-relaxed font-normal text-zinc-400">
                 Logging out will{" "}
-                <strong className="text-red-400 font-semibold">
-                  permanently delete
-                </strong>{" "}
-                all active pitch selections and saved squad collections.
+                <strong className="font-semibold text-red-400">permanently delete</strong> all
+                active pitch selections and saved squad collections.
               </p>
             </div>
 
             <div className="flex gap-3 pt-2">
               <button
                 onClick={() => setShowLogoutModal(false)}
-                className="flex-1 py-2.5 px-4 text-zinc-400 hover:text-white font-medium text-md transition cursor-pointer"
+                className="text-md flex-1 cursor-pointer px-4 py-2.5 font-medium text-zinc-400 transition hover:text-white"
               >
                 Cancel
               </button>
               <button
                 onClick={handleConfirmLogout}
-                className="flex-1 py-2.5 px-4 bg-red-600 hover:bg-red-500 text-white font-bold text-md rounded-xl transition cursor-pointer shadow-lg shadow-red-950/40 flex items-center justify-center gap-1.5"
+                className="text-md flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-red-600 px-4 py-2.5 font-bold text-white shadow-lg shadow-red-950/40 transition hover:bg-red-500"
               >
-                <LogOut className="w-3.5 h-3.5" />
+                <LogOut className="h-3.5 w-3.5" />
                 <span>Yes, Logout</span>
               </button>
             </div>

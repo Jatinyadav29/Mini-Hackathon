@@ -106,17 +106,13 @@ export default function Draft() {
   const totalRating =
     draftedCount > 0
       ? Math.round(
-          Object.values(activeDraft).reduce(
-            (sum, p) => sum + (p.rating || 80),
-            0,
-          ) / draftedCount,
+          Object.values(activeDraft).reduce((sum, p) => sum + (p.rating || 80), 0) / draftedCount,
         )
       : 0;
 
   const currentCandidates = activeSlot
     ? playerPool.filter(
-        (p) =>
-          p.position === activeSlot.category && !lockedPlayerIds.includes(p.id),
+        (p) => p.position === activeSlot.category && !lockedPlayerIds.includes(p.id),
       )
     : [];
 
@@ -136,11 +132,11 @@ export default function Draft() {
   };
 
   return (
-    <div className="min-h-screen bg-[#000000] text-slate-100 font-['Outfit'] selection:bg-blue-600 selection:text-white pb-24 px-3 sm:px-6 md:px-8 pt-4 sm:pt-6">
-      <div className="max-w-7xl mx-auto space-y-6 md:space-y-8">
-        <div className="bg-slate-900/40 border border-slate-800/80 rounded-3xl p-4 sm:p-6 backdrop-blur-md flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 sm:gap-6 shadow-2xl">
+    <div className="min-h-screen bg-[#000000] px-3 pt-4 pb-24 font-['Outfit'] text-slate-100 selection:bg-blue-600 selection:text-white sm:px-6 sm:pt-6 md:px-8">
+      <div className="mx-auto max-w-7xl space-y-6 md:space-y-8">
+        <div className="flex flex-col items-stretch justify-between gap-4 rounded-3xl border border-slate-800/80 bg-slate-900/40 p-4 shadow-2xl backdrop-blur-md sm:gap-6 sm:p-6 lg:flex-row lg:items-center">
           <div className="flex-1 space-y-1">
-            <label className="text-xs font-['Kodchasan'] font-semibold text-blue-500 uppercase tracking-wider block">
+            <label className="block font-['Kodchasan'] text-xs font-semibold tracking-wider text-blue-500 uppercase">
               Squad Title
             </label>
             <input
@@ -148,24 +144,24 @@ export default function Draft() {
               value={squadName}
               onChange={(e) => dispatch(setSquadName(e.target.value))}
               placeholder="My World Cup XI"
-              className="w-full bg-black/80 border border-slate-800 rounded-2xl px-4 py-2.5 text-base sm:text-lg font-semibold text-white focus:outline-none focus:border-blue-600 transition"
+              className="w-full rounded-2xl border border-slate-800 bg-black/80 px-4 py-2.5 text-base font-semibold text-white transition focus:border-blue-600 focus:outline-none sm:text-lg"
             />
           </div>
 
-          <div className="flex items-center gap-3 sm:gap-4 justify-between sm:justify-start">
-            <div className="bg-black/80 border border-slate-800/80 px-4 sm:px-6 py-2 sm:py-2.5 rounded-2xl text-center flex-1 sm:flex-initial">
-              <span className="text-[11px] sm:text-xs text-zinc-400 font-['Kodchasan'] block">
+          <div className="flex items-center justify-between gap-3 sm:justify-start sm:gap-4">
+            <div className="flex-1 rounded-2xl border border-slate-800/80 bg-black/80 px-4 py-2 text-center sm:flex-initial sm:px-6 sm:py-2.5">
+              <span className="block font-['Kodchasan'] text-[11px] text-zinc-400 sm:text-xs">
                 Drafted
               </span>
-              <span className="text-base sm:text-xl font-bold font-['Kodchasan'] text-blue-500">
+              <span className="font-['Kodchasan'] text-base font-bold text-blue-500 sm:text-xl">
                 {draftedCount} / 11
               </span>
             </div>
-            <div className="bg-black/80 border border-slate-800/80 px-4 sm:px-6 py-2 sm:py-2.5 rounded-2xl text-center flex-1 sm:flex-initial">
-              <span className="text-[11px] sm:text-xs text-zinc-400 font-['Kodchasan'] block">
+            <div className="flex-1 rounded-2xl border border-slate-800/80 bg-black/80 px-4 py-2 text-center sm:flex-initial sm:px-6 sm:py-2.5">
+              <span className="block font-['Kodchasan'] text-[11px] text-zinc-400 sm:text-xs">
                 Avg Rating
               </span>
-              <span className="text-base sm:text-xl font-bold font-['Kodchasan'] text-amber-400">
+              <span className="font-['Kodchasan'] text-base font-bold text-amber-400 sm:text-xl">
                 {totalRating > 0 ? totalRating : "--"}
               </span>
             </div>
@@ -175,30 +171,30 @@ export default function Draft() {
             <button
               onClick={handleSaveSquad}
               disabled={draftedCount < 11}
-              className="flex-1 sm:flex-none px-5 sm:px-7 py-3 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 disabled:hover:bg-blue-600 text-white font-['Kodchasan'] font-bold text-xs sm:text-sm rounded-2xl transition cursor-pointer shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 active:scale-95 whitespace-nowrap"
+              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-blue-600 px-5 py-3 font-['Kodchasan'] text-xs font-bold whitespace-nowrap text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500 active:scale-95 disabled:opacity-40 disabled:hover:bg-blue-600 sm:flex-none sm:px-7 sm:text-sm"
             >
-              <Save className="w-4 h-4" />
+              <Save className="h-4 w-4" />
               <span>Save Squad</span>
             </button>
             <button
               onClick={() => dispatch(resetDraft())}
-              className="px-3.5 py-3 bg-slate-900 hover:bg-slate-800 text-zinc-300 font-['Kodchasan'] font-semibold text-xs sm:text-sm rounded-2xl border border-slate-800 transition cursor-pointer flex items-center justify-center gap-1.5 active:scale-95"
+              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-slate-800 bg-slate-900 px-3.5 py-3 font-['Kodchasan'] text-xs font-semibold text-zinc-300 transition hover:bg-slate-800 active:scale-95 sm:text-sm"
               title="Reset Pitch"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="h-4 w-4" />
               <span className="hidden sm:inline">Reset</span>
             </button>
           </div>
         </div>
 
-        <div className="bg-linear-to-b from-[#051a11] via-[#020e08] to-[#000000] border border-emerald-900/50 rounded-3xl p-3 sm:p-6 md:p-8 lg:p-10 relative overflow-hidden shadow-2xl min-h-170 sm:min-h-195 md:min-h-210 flex flex-col justify-between">
-          <div className="absolute inset-2 sm:inset-4 border-2 border-emerald-500/10 rounded-2xl pointer-events-none" />
-          <div className="absolute top-1/2 left-0 right-0 border-t border-emerald-500/10 pointer-events-none" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-32 sm:w-48 sm:h-48 md:w-56 md:h-56 border border-emerald-500/10 rounded-full pointer-events-none" />
-          <div className="absolute top-2 left-1/2 -translate-x-1/2 w-48 sm:w-64 md:w-80 h-20 sm:h-28 md:h-32 border-b border-x border-emerald-500/10 rounded-b-2xl pointer-events-none" />
-          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-48 sm:w-64 md:w-80 h-20 sm:h-28 md:h-32 border-t border-x border-emerald-500/10 rounded-t-2xl pointer-events-none" />
+        <div className="relative flex min-h-170 flex-col justify-between overflow-hidden rounded-3xl border border-emerald-900/50 bg-linear-to-b from-[#051a11] via-[#020e08] to-[#000000] p-3 shadow-2xl sm:min-h-195 sm:p-6 md:min-h-210 md:p-8 lg:p-10">
+          <div className="pointer-events-none absolute inset-2 rounded-2xl border-2 border-emerald-500/10 sm:inset-4" />
+          <div className="pointer-events-none absolute top-1/2 right-0 left-0 border-t border-emerald-500/10" />
+          <div className="pointer-events-none absolute top-1/2 left-1/2 h-32 w-36 -translate-x-1/2 -translate-y-1/2 rounded-full border border-emerald-500/10 sm:h-48 sm:w-48 md:h-56 md:w-56" />
+          <div className="pointer-events-none absolute top-2 left-1/2 h-20 w-48 -translate-x-1/2 rounded-b-2xl border-x border-b border-emerald-500/10 sm:h-28 sm:w-64 md:h-32 md:w-80" />
+          <div className="pointer-events-none absolute bottom-2 left-1/2 h-20 w-48 -translate-x-1/2 rounded-t-2xl border-x border-t border-emerald-500/10 sm:h-28 sm:w-64 md:h-32 md:w-80" />
 
-          <div className="grid grid-cols-3 gap-2 sm:gap-4 md:gap-6 lg:gap-8 relative z-10 my-2 sm:my-4 max-w-4xl mx-auto w-full">
+          <div className="relative z-10 mx-auto my-2 grid w-full max-w-4xl grid-cols-3 gap-2 sm:my-4 sm:gap-4 md:gap-6 lg:gap-8">
             {PITCH_SLOTS.filter((s) => s.row === "FWD").map((slot) => (
               <PitchSlotCard
                 key={slot.id}
@@ -210,7 +206,7 @@ export default function Draft() {
             ))}
           </div>
 
-          <div className="grid grid-cols-3 gap-2 sm:gap-4 md:gap-6 lg:gap-8 relative z-10 my-2 sm:my-4 max-w-4xl mx-auto w-full">
+          <div className="relative z-10 mx-auto my-2 grid w-full max-w-4xl grid-cols-3 gap-2 sm:my-4 sm:gap-4 md:gap-6 lg:gap-8">
             {PITCH_SLOTS.filter((s) => s.row === "MID").map((slot) => (
               <PitchSlotCard
                 key={slot.id}
@@ -222,7 +218,7 @@ export default function Draft() {
             ))}
           </div>
 
-          <div className="grid grid-cols-4 gap-1.5 sm:gap-3 md:gap-5 lg:gap-6 relative z-10 my-2 sm:my-4 max-w-5xl mx-auto w-full">
+          <div className="relative z-10 mx-auto my-2 grid w-full max-w-5xl grid-cols-4 gap-1.5 sm:my-4 sm:gap-3 md:gap-5 lg:gap-6">
             {PITCH_SLOTS.filter((s) => s.row === "DEF").map((slot) => (
               <PitchSlotCard
                 key={slot.id}
@@ -234,7 +230,7 @@ export default function Draft() {
             ))}
           </div>
 
-          <div className="flex justify-center relative z-10 my-2 sm:my-4 max-w-xs mx-auto w-full">
+          <div className="relative z-10 mx-auto my-2 flex w-full max-w-xs justify-center sm:my-4">
             <div className="w-1/3 sm:w-44 md:w-48">
               {PITCH_SLOTS.filter((s) => s.row === "GK").map((slot) => (
                 <PitchSlotCard
@@ -251,48 +247,46 @@ export default function Draft() {
       </div>
 
       {activeSlot && (
-        <div className="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-6">
-          <div className="bg-[#0a0d14] border border-slate-800 rounded-3xl w-full max-w-4xl max-h-[85vh] overflow-hidden shadow-2xl flex flex-col">
-            <div className="p-4 sm:p-6 border-b border-slate-800 flex justify-between items-center bg-black/60 shrink-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-3 backdrop-blur-md sm:p-6">
+          <div className="flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-slate-800 bg-[#0a0d14] shadow-2xl">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-800 bg-black/60 p-4 sm:p-6">
               <div>
-                <h3 className="font-bold text-lg sm:text-xl text-white">
-                  Draft Candidate
-                </h3>
-                <p className="text-xs sm:text-sm text-zinc-400 font-['Kodchasan']">
+                <h3 className="text-lg font-bold text-white sm:text-xl">Draft Candidate</h3>
+                <p className="font-['Kodchasan'] text-xs text-zinc-400 sm:text-sm">
                   Position:{" "}
-                  <span className="text-blue-500 font-semibold">
+                  <span className="font-semibold text-blue-500">
                     {activeSlot.label} ({activeSlot.posCode})
                   </span>
                 </p>
               </div>
               <button
                 onClick={() => setActiveSlot(null)}
-                className="p-2 text-zinc-400 hover:text-white rounded-xl bg-slate-900 border border-slate-800 transition cursor-pointer"
+                className="cursor-pointer rounded-xl border border-slate-800 bg-slate-900 p-2 text-zinc-400 transition hover:text-white"
               >
-                <X className="w-5 h-5" />
+                <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="p-4 sm:p-6 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 auto-rows-max gap-3 sm:gap-5 flex-1 scrollbar-thin scrollbar-thumb-slate-700">
+            <div className="grid flex-1 scrollbar-thin scrollbar-thumb-slate-700 auto-rows-max grid-cols-2 gap-3 overflow-y-auto p-4 sm:grid-cols-3 sm:gap-5 sm:p-6 md:grid-cols-4">
               {currentCandidates.length > 0 ? (
                 currentCandidates.map((candidate) => (
                   <div
                     key={candidate.id}
                     onClick={() => handleSelectPlayer(candidate)}
-                    className="bg-linear-to-b from-[#181c28] via-[#0d101a] to-[#05060a] border border-slate-800 hover:border-blue-500 rounded-2xl p-3 sm:p-4 flex flex-col items-center justify-between min-h-52.5 shadow-xl hover:shadow-2xl hover:shadow-blue-600/20 transition duration-200 cursor-pointer group relative overflow-hidden"
+                    className="group relative flex min-h-52.5 cursor-pointer flex-col items-center justify-between overflow-hidden rounded-2xl border border-slate-800 bg-linear-to-b from-[#181c28] via-[#0d101a] to-[#05060a] p-3 shadow-xl transition duration-200 hover:border-blue-500 hover:shadow-2xl hover:shadow-blue-600/20 sm:p-4"
                   >
                     {/* Rating & Position */}
-                    <div className="w-full flex items-center justify-between border-b border-slate-800 pb-1.5 shrink-0">
-                      <span className="text-base sm:text-xl font-['Kodchasan'] font-extrabold text-amber-400">
+                    <div className="flex w-full shrink-0 items-center justify-between border-b border-slate-800 pb-1.5">
+                      <span className="font-['Kodchasan'] text-base font-extrabold text-amber-400 sm:text-xl">
                         {candidate.rating || 85}
                       </span>
-                      <span className="text-xs sm:text-sm font-['Kodchasan'] font-bold text-blue-400 uppercase tracking-wider">
+                      <span className="font-['Kodchasan'] text-xs font-bold tracking-wider text-blue-400 uppercase sm:text-sm">
                         {activeSlot.posCode}
                       </span>
                     </div>
 
                     {/* Image */}
-                    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-black/60 border border-slate-800 overflow-hidden my-1 flex items-center justify-center shrink-0 group-hover:scale-105 transition duration-200">
+                    <div className="my-1 flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-800 bg-black/60 transition duration-200 group-hover:scale-105 sm:h-24 sm:w-24">
                       <img
                         src={
                           candidate.image ||
@@ -302,35 +296,33 @@ export default function Draft() {
                         }
                         alt={candidate.name}
                         referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover"
+                        className="h-full w-full object-cover"
                       />
                     </div>
 
                     {/* Details */}
-                    <div className="w-full text-center space-y-0.5 shrink-0">
-                      <h4 className="text-xs sm:text-sm font-bold text-white group-hover:text-blue-400 transition truncate">
+                    <div className="w-full shrink-0 space-y-0.5 text-center">
+                      <h4 className="truncate text-xs font-bold text-white transition group-hover:text-blue-400 sm:text-sm">
                         {candidate.name}
                       </h4>
-                      <p className="text-[11px] text-zinc-400 font-['Kodchasan'] flex items-center justify-center gap-1">
+                      <p className="flex items-center justify-center gap-1 font-['Kodchasan'] text-[11px] text-zinc-400">
                         <span>{candidate.flag || "⚽"}</span>
                         <span>
-                          {candidate.country
-                            ? candidate.country.slice(0, 3).toUpperCase()
-                            : "N/A"}
+                          {candidate.country ? candidate.country.slice(0, 3).toUpperCase() : "N/A"}
                         </span>
                       </p>
                     </div>
 
                     {/* Select Button */}
-                    <button className="w-full py-1.5 bg-blue-600/20 group-hover:bg-blue-600 text-blue-400 group-hover:text-white font-['Kodchasan'] font-bold text-xs rounded-xl border border-blue-600/30 transition flex items-center justify-center gap-1.5 mt-1 shrink-0">
-                      <UserCheck className="w-3.5 h-3.5" />
+                    <button className="mt-1 flex w-full shrink-0 items-center justify-center gap-1.5 rounded-xl border border-blue-600/30 bg-blue-600/20 py-1.5 font-['Kodchasan'] text-xs font-bold text-blue-400 transition group-hover:bg-blue-600 group-hover:text-white">
+                      <UserCheck className="h-3.5 w-3.5" />
                       <span>Select</span>
                     </button>
                   </div>
                 ))
               ) : (
-                <div className="col-span-full py-16 text-center text-zinc-500 text-sm sm:text-base">
-                  <ShieldAlert className="w-10 h-10 mx-auto mb-3 text-zinc-600" />
+                <div className="col-span-full py-16 text-center text-sm text-zinc-500 sm:text-base">
+                  <ShieldAlert className="mx-auto mb-3 h-10 w-10 text-zinc-600" />
                   No available candidates found for this position.
                 </div>
               )}
@@ -352,24 +344,24 @@ interface PitchSlotCardProps {
 function PitchSlotCard({ slot, player, onSelect, onRemove }: PitchSlotCardProps) {
   if (player) {
     return (
-      <div className="relative group transition-all duration-200 hover:scale-[1.03] w-full">
+      <div className="group relative w-full transition-all duration-200 hover:scale-[1.03]">
         <button
           onClick={onRemove}
-          className="absolute -top-1.5 -right-1.5 sm:-top-2 sm:-right-2 w-5 h-5 sm:w-6 sm:h-6 bg-red-600 text-white rounded-full flex items-center justify-center shadow-xl cursor-pointer z-30 active:scale-95 opacity-100"
+          className="absolute -top-1.5 -right-1.5 z-30 flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-red-600 text-white opacity-100 shadow-xl active:scale-95 sm:-top-2 sm:-right-2 sm:h-6 sm:w-6"
           title="Clear Slot"
         >
-          <X className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+          <X className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
         </button>
-        <div className="bg-linear-to-b from-[#181c28] via-[#0b0e17] to-[#040508] border-2 border-blue-500/60 rounded-2xl sm:rounded-3xl p-1.5 sm:p-3 flex flex-col items-center justify-between shadow-2xl relative overflow-hidden text-center min-h-36.25 sm:min-h-48.75 md:min-h-52.5 w-full">
-          <div className="w-full flex items-center justify-between border-b border-white/10 pb-0.5 sm:pb-1.5">
-            <span className="text-xs sm:text-lg md:text-xl font-['Kodchasan'] font-black text-amber-400">
+        <div className="relative flex min-h-36.25 w-full flex-col items-center justify-between overflow-hidden rounded-2xl border-2 border-blue-500/60 bg-linear-to-b from-[#181c28] via-[#0b0e17] to-[#040508] p-1.5 text-center shadow-2xl sm:min-h-48.75 sm:rounded-3xl sm:p-3 md:min-h-52.5">
+          <div className="flex w-full items-center justify-between border-b border-white/10 pb-0.5 sm:pb-1.5">
+            <span className="font-['Kodchasan'] text-xs font-black text-amber-400 sm:text-lg md:text-xl">
               {player.rating || 85}
             </span>
-            <span className="text-[10px] sm:text-xs md:text-sm font-['Kodchasan'] font-extrabold text-blue-400 uppercase tracking-wider">
+            <span className="font-['Kodchasan'] text-[10px] font-extrabold tracking-wider text-blue-400 uppercase sm:text-xs md:text-sm">
               {slot.posCode}
             </span>
           </div>
-          <div className="w-12 h-12 sm:w-20 sm:h-20 md:w-22 md:h-22 rounded-xl sm:rounded-2xl bg-black/70 border border-slate-800 overflow-hidden my-0.5 sm:my-1 flex items-center justify-center shrink-0 shadow-inner">
+          <div className="my-0.5 flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-800 bg-black/70 shadow-inner sm:my-1 sm:h-20 sm:w-20 sm:rounded-2xl md:h-22 md:w-22">
             <img
               src={
                 player.image ||
@@ -379,20 +371,16 @@ function PitchSlotCard({ slot, player, onSelect, onRemove }: PitchSlotCardProps)
               }
               alt={player.name}
               referrerPolicy="no-referrer"
-              className="w-full h-full object-cover"
+              className="h-full w-full object-cover"
             />
           </div>
           <div className="w-full space-y-0 sm:space-y-1">
-            <h5 className="text-[10px] sm:text-xs md:text-sm font-bold text-white truncate max-w-full leading-tight">
+            <h5 className="max-w-full truncate text-[10px] leading-tight font-bold text-white sm:text-xs md:text-sm">
               {player.name}
             </h5>
-            <p className="text-[9px] sm:text-xs font-['Kodchasan'] text-zinc-400 font-semibold tracking-wide flex items-center justify-center gap-1">
+            <p className="flex items-center justify-center gap-1 font-['Kodchasan'] text-[9px] font-semibold tracking-wide text-zinc-400 sm:text-xs">
               <span>{player.flag || "⚽"}</span>
-              <span>
-                {player.country
-                  ? player.country.slice(0, 3).toUpperCase()
-                  : "N/A"}
-              </span>
+              <span>{player.country ? player.country.slice(0, 3).toUpperCase() : "N/A"}</span>
             </p>
           </div>
         </div>
@@ -403,15 +391,15 @@ function PitchSlotCard({ slot, player, onSelect, onRemove }: PitchSlotCardProps)
   return (
     <button
       onClick={onSelect}
-      className="w-full border-2 border-dashed border-slate-800/90 hover:border-blue-500 bg-black/50 hover:bg-black/80 rounded-2xl sm:rounded-3xl p-1.5 sm:p-4 flex flex-col items-center justify-center transition duration-200 cursor-pointer group min-h-36.25 sm:min-h-48.75 md:min-h-52.5 space-y-1 sm:space-y-2"
+      className="group flex min-h-36.25 w-full cursor-pointer flex-col items-center justify-center space-y-1 rounded-2xl border-2 border-dashed border-slate-800/90 bg-black/50 p-1.5 transition duration-200 hover:border-blue-500 hover:bg-black/80 sm:min-h-48.75 sm:space-y-2 sm:rounded-3xl sm:p-4 md:min-h-52.5"
     >
-      <div className="w-7 h-7 sm:w-12 sm:h-12 rounded-full bg-slate-900 group-hover:bg-blue-600/20 text-zinc-500 group-hover:text-blue-400 border border-slate-800 group-hover:border-blue-500/40 flex items-center justify-center transition">
-        <Plus className="w-3.5 h-3.5 sm:w-6 sm:h-6" />
+      <div className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-800 bg-slate-900 text-zinc-500 transition group-hover:border-blue-500/40 group-hover:bg-blue-600/20 group-hover:text-blue-400 sm:h-12 sm:w-12">
+        <Plus className="h-3.5 w-3.5 sm:h-6 sm:w-6" />
       </div>
-      <span className="text-xs sm:text-base font-['Kodchasan'] font-bold text-zinc-400 group-hover:text-white uppercase tracking-wider">
+      <span className="font-['Kodchasan'] text-xs font-bold tracking-wider text-zinc-400 uppercase group-hover:text-white sm:text-base">
         {slot.posCode}
       </span>
-      <span className="text-[9px] sm:text-xs text-zinc-500 group-hover:text-zinc-300 font-light truncate max-w-full hidden sm:inline">
+      <span className="hidden max-w-full truncate text-[9px] font-light text-zinc-500 group-hover:text-zinc-300 sm:inline sm:text-xs">
         {slot.label}
       </span>
     </button>

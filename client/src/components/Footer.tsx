@@ -1,21 +1,21 @@
 export default function Footer() {
   return (
-    <footer className="w-full bg-[#0a0a0a] border-t border-zinc-900/80 overflow-hidden pt-16 pb-8 px-6 md:px-12 relative select-none">
-      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-end gap-8 mb-16 md:mb-24">
+    <footer className="relative w-full overflow-hidden border-t border-zinc-900/80 bg-[#0a0a0a] px-6 pt-16 pb-8 select-none md:px-12">
+      <div className="mx-auto mb-16 flex max-w-7xl flex-col items-start justify-between gap-8 sm:flex-row sm:items-end md:mb-24">
         <div className="max-w-xs space-y-4">
-          <div className="w-5 h-5 grid grid-cols-2 gap-1 opacity-80">
-            <div className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
-            <div className="w-1.5 h-1.5 rounded-full bg-zinc-600" />
-            <div className="w-1.5 h-1.5 rounded-full bg-zinc-600" />
-            <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+          <div className="grid h-5 w-5 grid-cols-2 gap-1 opacity-80">
+            <div className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-500" />
+            <div className="h-1.5 w-1.5 rounded-full bg-zinc-600" />
+            <div className="h-1.5 w-1.5 rounded-full bg-zinc-600" />
+            <div className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
           </div>
 
-          <p className="text-zinc-200 text-lg md:text-xl font-['Outfit'] font-medium leading-snug tracking-tight">
+          <p className="font-['Outfit'] text-lg leading-snug font-medium tracking-tight text-zinc-200 md:text-xl">
             Squad Draft - Made By JATIN.
           </p>
         </div>
 
-        <div className="text-[16px] font-mono font-black uppercase flex items-center gap-10">
+        <div className="flex items-center gap-10 font-mono text-[16px] font-black uppercase">
           <div>
             <span className="text-blue-500">React</span>
           </div>
@@ -25,13 +25,13 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="w-full flex items-baseline justify-center relative pt-8 border-t border-zinc-900/60">
-        <h1 className="text-[12vw] leading-none font-bold tracking-tighter text-transparent bg-clip-text bg-linear-to-b from-blue-200 via-blue-400 to-blue-700/30 uppercase pointer-events-none">
+      <div className="relative flex w-full items-baseline justify-center border-t border-zinc-900/60 pt-8">
+        <h1 className="pointer-events-none bg-linear-to-b from-blue-200 via-blue-400 to-blue-700/30 bg-clip-text text-[12vw] leading-none font-bold tracking-tighter text-transparent uppercase">
           Squad draft
         </h1>
       </div>
 
-      <div className="max-w-7xl mx-auto mt-6 pt-4 flex flex-col sm:flex-row justify-between items-center text-[16px] text-zinc-600 font-mono gap-2">
+      <div className="mx-auto mt-6 flex max-w-7xl flex-col items-center justify-between gap-2 pt-4 font-mono text-[16px] text-zinc-600 sm:flex-row">
         <p>{new Date().getFullYear()} SHERYIANS CODING SCHOOL.</p>
         <p className="tracking-wider">Made By Jatin</p>
       </div>

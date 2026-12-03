@@ -30,10 +30,7 @@ export const draftSlice = createSlice({
   name: "draft",
   initialState,
   reducers: {
-    setSlotPlayer: (
-      state,
-      action: PayloadAction<{ slotId: string; player: Player }>,
-    ) => {
+    setSlotPlayer: (state, action: PayloadAction<{ slotId: string; player: Player }>) => {
       const { slotId, player } = action.payload;
       state.activeDraft[slotId] = player;
     },
@@ -56,9 +53,7 @@ export const draftSlice = createSlice({
       state.squadName = "My Dream XI";
     },
     deleteSquad: (state, action: PayloadAction<string>) => {
-      state.savedSquads = state.savedSquads.filter(
-        (s) => s.id !== action.payload,
-      );
+      state.savedSquads = state.savedSquads.filter((s) => s.id !== action.payload);
     },
     resetDraft: (state) => {
       state.activeDraft = {};
