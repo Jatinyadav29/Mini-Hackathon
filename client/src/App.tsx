@@ -7,22 +7,14 @@ const App = () => {
   const location = useLocation();
 
   const hideFooterRoutes = ["/login", "/register"];
-  const validRoutes = [
-    "/",
-    "/login",
-    "/register",
-    "/draft",
-    "/collection",
-    "/about",
-  ];
+  const validRoutes = ["/", "/login", "/register", "/draft", "/collection", "/about"];
   const isSquadView = location.pathname.startsWith("/squad/");
 
   const is404Page = !validRoutes.includes(location.pathname) && !isSquadView;
-  const shouldHideFooter =
-    hideFooterRoutes.includes(location.pathname) || is404Page;
+  const shouldHideFooter = hideFooterRoutes.includes(location.pathname) || is404Page;
 
   return (
-    <div className="bg-[#000000] min-h-screen text-white font-sans antialiased flex flex-col justify-between">
+    <div className="flex min-h-screen flex-col justify-between bg-[#000000] font-sans text-white antialiased">
       <div>
         <Navbar />
         <div className="flex-1">
