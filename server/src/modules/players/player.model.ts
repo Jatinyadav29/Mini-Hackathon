@@ -1,6 +1,6 @@
 import { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
 import { toJSONOptions } from "../../lib/db/toJSON.js";
-import { CARD_VARIANTS, POSITIONS, STAT_KEYS } from "./player.constants.js";
+import { CARD_VARIANTS, POSITIONS, STAT_KEYS, toSearchName } from "./player.constants.js";
 
 const rating = { type: Number, required: true, min: 1, max: 99 } as const;
 
@@ -16,6 +16,8 @@ const playerSchema = new Schema(
   {
     slug: { type: String, required: true, unique: true, trim: true, lowercase: true },
     name: { type: String, required: true, trim: true },
+    /** `toSearchName(name)`, set on validate. Backs the `q` filter; never sent to clients. */
+    searchName: { type: String },
     nation: { type: String, required: true, trim: true },
     /** ISO 3166-1 alpha-2 (or `gb-eng` style for home nations), lowercase. */
     nationCode: { type: String, required: true, trim: true, lowercase: true },
@@ -37,13 +39,21 @@ const playerSchema = new Schema(
     cardVariant: { type: String, enum: CARD_VARIANTS },
     tags: { type: [String], default: [] },
   },
-  { timestamps: true, toJSON: toJSONOptions() },
+  { timestamps: true, toJSON: toJSONOptions(["searchName"]) },
 );
 
-playerSchema.index({ positions: 1, rating: -1 });
-playerSchema.index({ nation: 1 });
-playerSchema.index({ league: 1 });
-playerSchema.index({ name: "text" });
+// Runs for save(), create() and insertMany(). bulkWrite/updateOne skip it: set searchName there.
+playerSchema.pre("validate", function () {
+  const name: unknown = this.get("name");
+  if (typeof name === "string") this.set("searchName", toSearchName(name));
+});
+
+// `GET /players` sorts by (rating desc, _id desc) and pages with a keyset cursor, so every
+// index ends in that pair: an equality filter + the sort is a single index walk.
+playerSchema.index({ rating: -1, _id: -1 });
+playerSchema.index({ positions: 1, rating: -1, _id: -1 });
+playerSchema.index({ nation: 1, rating: -1, _id: -1 });
+playerSchema.index({ league: 1, rating: -1, _id: -1 });
 
 export type Player = InferSchemaType<typeof playerSchema>;
 export type PlayerDocument = HydratedDocument<Player>;

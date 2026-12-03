@@ -77,12 +77,20 @@ describe("PlayerModel", () => {
 
     expect(keys).toEqual(
       expect.arrayContaining([
-        { positions: 1, rating: -1 },
-        { nation: 1 },
-        { league: 1 },
-        { name: "text" },
+        { rating: -1, _id: -1 },
+        { positions: 1, rating: -1, _id: -1 },
+        { nation: 1, rating: -1, _id: -1 },
+        { league: 1, rating: -1, _id: -1 },
       ]),
     );
+  });
+
+  it("derives a hidden, accent-free searchName from the name", async () => {
+    const player = new PlayerModel({ ...validPlayer, name: "N'Golo Kanté-Ødegaard" });
+    await player.validate();
+
+    expect(player.searchName).toBe("ngolo kante odegaard");
+    expect(player.toJSON()).not.toHaveProperty("searchName");
   });
 
   it("maps detailed positions to client groups", async () => {
