@@ -330,3 +330,136 @@ describe("DELETE /squads/:id", () => {
     expect((await request(app).delete(`${api}/${squad.id}`)).status).toBe(401);
   });
 });
+
+describe("squad edge cases", () => {
+  it("rejects more than 11 players", async () => {
+    const slots = Array.from({ length: 12 }, (_, i) => ({
+      slotId: `s${i}`,
+      player: new Types.ObjectId().toHexString(),
+    }));
+    const res = await request(app)
+      .post(api)
+      .set("Authorization", alice.auth)
+      .send(squadBody({ slots }));
+    expect(res.status).toBe(400);
+    expect(res.body.error.details.map((d: { path: string }) => d.path)).toContain("body.slots");
+  });
+
+  it("treats player ids case-insensitively", async () => {
+    const upper = striker.toUpperCase();
+    const squad = await createSquad(alice.auth, { slots: [{ slotId: "st", player: upper }] });
+    expect(squad).toMatchObject({ ovr: 91, slots: [{ player: { id: striker } }] });
+
+    const twice = await request(app)
+      .post(api)
+      .set("Authorization", alice.auth)
+      .send(
+        squadBody({
+          slots: [
+            { slotId: "st", player: striker },
+            { slotId: "lw", player: upper },
+          ],
+        }),
+      );
+    expect(twice.status).toBe(400);
+    expect(twice.body.error.details).toEqual([
+      { path: "body.slots.1.player", message: "Player picked twice" },
+    ]);
+  });
+
+  it("counts the squad cap per user", async () => {
+    await SquadModel.insertMany(
+      Array.from({ length: MAX_SQUADS_PER_USER }, (_, i) => ({
+        owner: alice.id,
+        name: `S${i}`,
+        formation: "4-3-3",
+      })),
+    );
+    await createSquad(bob.auth);
+  });
+
+  it("rejects server-owned fields on PATCH too", async () => {
+    const squad = await createSquad();
+    const res = await request(app)
+      .patch(`${api}/${squad.id}`)
+      .set("Authorization", alice.auth)
+      .send({ name: "Renamed", ovr: 99, owner: bob.id });
+    expect(res.status).toBe(400);
+    expect((await SquadModel.findById(squad.id))?.name).toBe("My XI");
+  });
+
+  it("clears every slot and drops OVR to 0", async () => {
+    const squad = await createSquad();
+    const res = await request(app)
+      .patch(`${api}/${squad.id}`)
+      .set("Authorization", alice.auth)
+      .send({ slots: [] });
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ slots: [], ovr: 0 });
+  });
+
+  it("stops showing a squad to others once it's made private again", async () => {
+    const squad = await createSquad(alice.auth, { visibility: "public" });
+    expect((await request(app).get(`${api}/${squad.id}`)).status).toBe(200);
+
+    await request(app)
+      .patch(`${api}/${squad.id}`)
+      .set("Authorization", alice.auth)
+      .send({ visibility: "private" })
+      .expect(200);
+
+    expect((await request(app).get(`${api}/${squad.id}`)).status).toBe(404);
+    expect(
+      (await request(app).get(`${api}/${squad.id}`).set("Authorization", bob.auth)).status,
+    ).toBe(404);
+  });
+
+  it("401s PATCH signed out and 404s PATCH/DELETE on an unknown id", async () => {
+    const squad = await createSquad();
+    const ghost = `${api}/${new Types.ObjectId().toHexString()}`;
+
+    expect((await request(app).patch(`${api}/${squad.id}`).send({ name: "X" })).status).toBe(401);
+    expect(
+      (await request(app).patch(ghost).set("Authorization", alice.auth).send({ name: "X" })).status,
+    ).toBe(404);
+    expect((await request(app).delete(ghost).set("Authorization", alice.auth)).status).toBe(404);
+  });
+
+  it("404s deleting someone else's private squad and keeps it", async () => {
+    const hidden = await createSquad();
+    const res = await request(app).delete(`${api}/${hidden.id}`).set("Authorization", bob.auth);
+    expect(res.status).toBe(404);
+    expect(await SquadModel.countDocuments()).toBe(1);
+  });
+});
+
+describe("auth + squads together", () => {
+  it("register → save a squad → share it → sign out keeps the share link working", async () => {
+    const register = await request(app)
+      .post("/api/v1/auth/register")
+      .send({ name: "Cara", email: "cara@example.com", password: "correct-horse" })
+      .expect(201);
+    const auth = `Bearer ${register.body.data.accessToken as string}`;
+    const cookie = ([] as string[])
+      .concat(register.headers["set-cookie"] ?? [])
+      .find((c) => c.startsWith("refresh_token="))!
+      .split(";")[0]!;
+
+    const squad = await createSquad(auth, { visibility: "public" });
+    expect(squad).toMatchObject({ owner: { name: "Cara" } });
+
+    // A refreshed access token works for the same squads.
+    const refreshed = await request(app)
+      .post("/api/v1/auth/refresh")
+      .set("Cookie", cookie)
+      .expect(200);
+    const mine = await request(app)
+      .get(`${api}/me`)
+      .set("Authorization", `Bearer ${refreshed.body.data.accessToken as string}`)
+      .expect(200);
+    expect(mine.body.data.map((s: { id: string }) => s.id)).toEqual([squad.id]);
+
+    await request(app).post("/api/v1/auth/logout").set("Cookie", cookie).expect(204);
+    expect((await request(app).get(`${api}/${squad.id}`)).status).toBe(200);
+  });
+});

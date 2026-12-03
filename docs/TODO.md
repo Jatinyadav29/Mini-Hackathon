@@ -16,7 +16,7 @@ Work top to bottom. One item at a time. Tick `[x]` when done and log it in `PROG
 - [x] Seed script: import players (pick data source, ≥ 1000 players with stats) + Cloudinary upload
 - [x] Squads module: CRUD + ownership checks + visibility
 - [x] Rate limiting (Redis store) on auth routes
-- [ ] Tests: auth + squads (Vitest + Supertest + mongodb-memory-server). Auth tests + `tests/helpers/db.ts` already landed with the auth module.
+- [x] Tests: auth + squads (Vitest + Supertest + mongodb-memory-server)
 - [ ] `.env.example` for both apps
 ### Client
 - [x] Migrate client to TypeScript (`tsconfig`, rename files, type the slices and player data)

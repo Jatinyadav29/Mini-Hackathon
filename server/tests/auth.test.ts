@@ -1,6 +1,10 @@
+import jwt from "jsonwebtoken";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
+import { env } from "../src/config/env.js";
+import { ACCESS_TOKEN_ISSUER, signAccessToken } from "../src/modules/auth/accessToken.js";
+import { REFRESH_TOKEN_TTL_MS } from "../src/modules/auth/auth.constants.js";
 import { RefreshTokenModel } from "../src/modules/auth/refreshToken.model.js";
 import { UserModel } from "../src/modules/users/user.model.js";
 import { useTestDb } from "./helpers/db.js";
@@ -212,5 +216,126 @@ describe("POST /auth/logout", () => {
   it("succeeds without a cookie", async () => {
     const res = await request(app).post("/api/v1/auth/logout");
     expect(res.status).toBe(204);
+  });
+});
+
+describe("refresh cookie attributes", () => {
+  it("expires with the stored token and isn't Secure outside production", async () => {
+    const { res } = await registerUser();
+    const header = refreshSetCookie(res)!;
+
+    const expires = Date.parse(/Expires=([^;]+)/.exec(header)![1]!);
+    const stored = await RefreshTokenModel.findOne();
+    // Cookie dates have second precision.
+    expect(Math.abs(expires - stored!.expiresAt.getTime())).toBeLessThan(1000);
+    expect(Math.abs(expires - (Date.now() + REFRESH_TOKEN_TTL_MS))).toBeLessThan(5000);
+    expect(header).not.toMatch(/Secure/);
+  });
+
+  it("is cleared on the same path it was set on, or browsers would keep it", async () => {
+    const { cookie } = await registerUser();
+    const res = await request(app).post("/api/v1/auth/logout").set("Cookie", cookie);
+    expect(refreshSetCookie(res)).toMatch(/Path=\/api\/v1\/auth/);
+  });
+});
+
+describe("auth edge cases", () => {
+  it("rejects a password longer than bcrypt reads (72 bytes) on register", async () => {
+    // 36 two-byte characters: 36 chars, 72 bytes is fine; one more byte is not.
+    const fits = await request(app)
+      .post("/api/v1/auth/register")
+      .send({ ...credentials, password: "é".repeat(36) });
+    expect(fits.status).toBe(201);
+
+    const tooLong = await request(app)
+      .post("/api/v1/auth/register")
+      .send({ ...credentials, email: "other@example.com", password: `${"é".repeat(36)}x` });
+    expect(tooLong.status).toBe(400);
+    expect(tooLong.body.error.details).toEqual([
+      { path: "body.password", message: "Password is too long" },
+    ]);
+  });
+
+  it("won't log in a Google-only account (no password) with any password", async () => {
+    await UserModel.create({ name: "G User", email: "g@example.com", googleId: "google-123" });
+    const res = await request(app)
+      .post("/api/v1/auth/login")
+      .send({ email: "g@example.com", password: "not-a-real-password" });
+
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe("INVALID_CREDENTIALS");
+  });
+
+  it("keeps separate logins independent: logging out one leaves the other", async () => {
+    const { cookie: first } = await registerUser();
+    const login = await request(app)
+      .post("/api/v1/auth/login")
+      .send({ email: credentials.email, password: credentials.password });
+    const second = refreshCookieOf(login);
+
+    await request(app).post("/api/v1/auth/logout").set("Cookie", first);
+
+    expect((await request(app).post("/api/v1/auth/refresh").set("Cookie", second)).status).toBe(
+      200,
+    );
+    const families = await RefreshTokenModel.distinct("family");
+    expect(families).toHaveLength(2);
+  });
+
+  it("ignores an unknown cookie on logout", async () => {
+    const { cookie } = await registerUser();
+    const res = await request(app)
+      .post("/api/v1/auth/logout")
+      .set("Cookie", "refresh_token=made-up");
+
+    expect(res.status).toBe(204);
+    expect((await request(app).post("/api/v1/auth/refresh").set("Cookie", cookie)).status).toBe(
+      200,
+    );
+  });
+
+  it("refuses to refresh for a deleted user", async () => {
+    const { res, cookie } = await registerUser();
+    await UserModel.deleteOne({ _id: res.body.data.user.id });
+
+    const refresh = await request(app).post("/api/v1/auth/refresh").set("Cookie", cookie);
+    expect(refresh.status).toBe(401);
+    expect(refresh.body.error.code).toBe("REFRESH_TOKEN_INVALID");
+    expect(refreshSetCookie(refresh)).toMatch(/refresh_token=;/);
+  });
+
+  it("401s /me for a valid token whose user no longer exists", async () => {
+    const { res, accessToken } = await registerUser();
+    await UserModel.deleteOne({ _id: res.body.data.user.id });
+
+    const me = await request(app)
+      .get("/api/v1/auth/me")
+      .set("Authorization", `Bearer ${accessToken}`);
+    expect(me.status).toBe(401);
+    expect(me.body.error.code).toBe("UNAUTHORIZED");
+  });
+
+  it("reports an expired access token as TOKEN_EXPIRED so the client knows to refresh", async () => {
+    const { res } = await registerUser();
+    const expired = jwt.sign({}, env.JWT_ACCESS_SECRET, {
+      algorithm: "HS256",
+      issuer: ACCESS_TOKEN_ISSUER,
+      subject: res.body.data.user.id as string,
+      expiresIn: -10,
+    });
+
+    const me = await request(app).get("/api/v1/auth/me").set("Authorization", `Bearer ${expired}`);
+    expect(me.status).toBe(401);
+    expect(me.body.error.code).toBe("TOKEN_EXPIRED");
+  });
+
+  it.each([
+    ["another scheme", (token: string) => `Basic ${token}`],
+    ["no token after Bearer", () => "Bearer "],
+  ])("rejects %s in the Authorization header", async (_label, header) => {
+    const token = signAccessToken("0123456789abcdef01234567");
+    const me = await request(app).get("/api/v1/auth/me").set("Authorization", header(token));
+    expect(me.status).toBe(401);
+    expect(me.body.error.code).toBe("UNAUTHORIZED");
   });
 });
