@@ -26,12 +26,12 @@ client/
     styles/         # index.css; later tokens.css, cards/*.css
 server/
   src/
-    config/         # env (zod-validated), db, redis, logger
+    config/         # env (zod-validated), db (connect/disconnect), logger; redis later
     modules/
       health/  auth/  users/  players/  squads/  drafts/  community/
-        *.routes.ts  *.controller.ts  *.service.ts  *.model.ts  *.schema.ts
+        *.routes.ts  *.controller.ts  *.service.ts  *.model.ts  *.schema.ts  *.constants.ts
     middleware/     # requestLogger, validate, notFound, errorHandler; later auth guard, rate limit
-    lib/            # AppError, api.ts (response types, Zod issue formatting)
+    lib/            # AppError, api.ts (response types, Zod issue formatting), db/ (toJSON options, Mongo error mapping)
     sockets/        # Phase 4
     scripts/        # seed players
     routes.ts       # mounts each module's router under /api/v1
@@ -45,16 +45,18 @@ docker-compose.yml  (Phase 4)
 
 ## Data models (MongoDB)
 ```ts
-User      { _id, name, email (unique), passwordHash?, googleId?, avatar, emailVerified, coins, createdAt }
-Player    { _id, slug, name, nation, nationCode, league, club, positions: string[] /* primary first */,
+// All have createdAt/updatedAt (RefreshToken: createdAt only). Serialised with `id`, no `_id`/`__v`.
+User      { _id, name, email (unique, lowercase), passwordHash? (select: false), googleId? (unique if set), avatar, emailVerified, coins }
+Player    { _id, slug (unique), name, nation, nationCode, league, club, positions: Position[] /* GK..ST, primary first */,
             rating, stats: { pac, sho, pas, dri, def, phy }, price, imageUrl, cardVariant?, tags: string[] }
 Squad     { _id, owner, name, formation, slots: { slotId, player }[], ovr, chemistry, mode: 'free'|'draft'|'budget',
             visibility: 'private'|'public', likesCount, remixedFrom?, createdAt, updatedAt }
 Draft     { _id, owner, formation, picks: { slotId, candidates: ObjectId[], chosen? }[], status, seed, expiresAt }
 Like      { user, squad }               // unique compound index
 Comment   { user, squad, body, createdAt }
-RefreshToken { user, tokenHash, family, expiresAt, revokedAt? }
+RefreshToken { user, tokenHash (unique), family, expiresAt (TTL), revokedAt? }
 ```
+Models: `server/src/modules/{users,players,squads,auth}/*.model.ts` (Like, Comment, Draft come with their features).
 Indexes: `Player{positions,rating}`, `Player{nation}`, `Player{league}`, text index on `Player.name`; `Squad{visibility,likesCount}`, `Squad{owner,createdAt}`.
 
 ## API (v1, prefix `/api/v1`)

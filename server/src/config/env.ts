@@ -8,15 +8,27 @@ const EnvSchema = z
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
     CLIENT_ORIGIN: z.url().optional(),
     LOG_LEVEL: z.enum(LOG_LEVELS).optional(),
-    // Optional until the database / auth items land.
-    MONGO_URI: z.string().optional(),
+    /** Required outside tests (enforced below). */
+    MONGO_URI: z
+      .string()
+      .regex(/^mongodb(\+srv)?:\/\//, "must start with mongodb:// or mongodb+srv://")
+      .optional(),
+    // Optional until the auth / rate-limit items land.
     REDIS_URL: z.string().optional(),
     JWT_ACCESS_SECRET: z.string().min(32).optional(),
     JWT_REFRESH_SECRET: z.string().min(32).optional(),
   })
-  .refine((env) => env.NODE_ENV !== "production" || env.CLIENT_ORIGIN, {
-    path: ["CLIENT_ORIGIN"],
-    message: "is required in production",
+  .superRefine((env, ctx) => {
+    if (env.NODE_ENV === "production" && !env.CLIENT_ORIGIN) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["CLIENT_ORIGIN"],
+        message: "is required in production",
+      });
+    }
+    if (env.NODE_ENV !== "test" && !env.MONGO_URI) {
+      ctx.addIssue({ code: "custom", path: ["MONGO_URI"], message: "is required" });
+    }
   })
   .transform((env) => ({
     ...env,

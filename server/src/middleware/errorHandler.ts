@@ -3,6 +3,7 @@ import { ZodError } from "zod";
 import { isProduction } from "../config/env.js";
 import { AppError } from "../lib/AppError.js";
 import { toValidationIssues, type ApiError } from "../lib/api.js";
+import { fromMongoError } from "../lib/db/mongoErrors.js";
 
 /** Errors from body-parser and friends carry an HTTP status and a `type`. */
 function httpStatusOf(err: unknown): number | undefined {
@@ -22,6 +23,9 @@ function toAppError(err: unknown): AppError {
       toValidationIssues(err.issues),
     );
   }
+
+  const mongoError = fromMongoError(err);
+  if (mongoError) return mongoError;
 
   const status = httpStatusOf(err);
   const type = (err as { type?: unknown }).type;
