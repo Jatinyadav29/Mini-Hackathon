@@ -60,3 +60,34 @@ export const CARD_VARIANTS = [
 export type CardVariant = (typeof CARD_VARIANTS)[number];
 
 export const STAT_KEYS = ["pac", "sho", "pas", "dri", "def", "phy"] as const;
+
+/** Page size for `GET /players`. */
+export const PLAYERS_PAGE_SIZE = { default: 24, max: 100 } as const;
+
+const FOLDED_LETTERS: Record<string, string> = {
+  ø: "o",
+  æ: "ae",
+  œ: "oe",
+  ß: "ss",
+  ł: "l",
+  đ: "d",
+  ð: "d",
+  þ: "th",
+  ı: "i",
+};
+
+/**
+ * Folds a name (or a search query) to lowercase ASCII words: accents stripped, apostrophes
+ * dropped, other punctuation turned into spaces. "N'Golo Kanté" → "ngolo kante".
+ * Stored as `Player.searchName` so "mbappe" finds "Mbappé".
+ */
+export function toSearchName(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[øæœßłđðþı]/g, (letter) => FOLDED_LETTERS[letter] ?? letter)
+    .replace(/['’`]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}

@@ -57,7 +57,7 @@ Comment   { user, squad, body, createdAt }
 RefreshToken { user, tokenHash (unique), family, expiresAt (TTL), revokedAt? }
 ```
 Models: `server/src/modules/{users,players,squads,auth}/*.model.ts` (Like, Comment, Draft come with their features).
-Indexes: `Player{positions,rating}`, `Player{nation}`, `Player{league}`, text index on `Player.name`; `Squad{visibility,likesCount}`, `Squad{owner,createdAt}`.
+Indexes: `Player{rating,_id}`, `Player{positions,rating,_id}`, `Player{nation,rating,_id}`, `Player{league,rating,_id}` (all rating/_id descending, to match the `/players` sort); `Player.searchName` (derived, hidden) backs `q`; `Squad{visibility,likesCount}`, `Squad{owner,createdAt}`.
 
 ## API (v1, prefix `/api/v1`)
 ```
@@ -67,6 +67,7 @@ GET    /auth/google  /auth/google/callback
 POST   /auth/verify-email  /auth/forgot-password  /auth/reset-password
 
 GET    /players?position=&nation=&league=&minRating=&maxRating=&q=&cursor=&limit=
+       → { data: Player[], meta: { nextCursor: string|null, limit } }  rating desc; position = CB or DEF; limit ≤ 100 (default 24)
 GET    /players/:id
 GET    /meta/formations  /meta/nations  /meta/leagues
 

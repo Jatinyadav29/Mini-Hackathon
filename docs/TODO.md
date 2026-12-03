@@ -12,7 +12,7 @@ Work top to bottom. One item at a time. Tick `[x]` when done and log it in `PROG
 - [x] Scaffold `server/` (Express 5 + TS, tsx watch, env validation with Zod, pino, helmet, cors, error handler)
 - [x] MongoDB connection + models: User, Player, Squad, RefreshToken
 - [x] Auth module: register/login/refresh/logout/me, bcrypt, rotating refresh tokens
-- [ ] Players module: filtered + paginated search, indexes
+- [x] Players module: filtered + paginated search, indexes
 - [ ] Seed script: import players (pick data source, ≥ 1000 players with stats) + Cloudinary upload
 - [ ] Squads module: CRUD + ownership checks + visibility
 - [ ] Rate limiting (Redis store) on auth routes
