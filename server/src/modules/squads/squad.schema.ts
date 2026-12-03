@@ -43,4 +43,3 @@ export const updateSquadSchema = z
 
 export type CreateSquadBody = z.output<typeof createSquadSchema>;
 export type UpdateSquadBody = z.output<typeof updateSquadSchema>;
-export type SlotInput = z.output<typeof slotsSchema>[number];
