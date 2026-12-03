@@ -1,0 +1,27 @@
+# Decisions (ADR log)
+
+Short records of settled choices. Newest at the bottom. To change one, add a new entry that supersedes it.
+
+### 001 — Monorepo with `client/` and `server/` (2026-12-03)
+Separate `package.json` per app, no workspace tooling yet. Keeps Vercel simple (root dir = `client`). Revisit if we add shared packages (then: npm workspaces + `packages/shared`).
+
+### 002 — TypeScript everywhere (2026-12-03)
+Server is TS from the start. Client migrates JS → TS in Phase 1 (rename + fix types incrementally, `strict: true`).
+
+### 003 — Server state in TanStack Query, UI state in Redux (2026-12-03)
+Redux keeps only the in-progress draft/UI state. Squads, players, users come from the API via Query.
+
+### 004 — Auth: JWT access in memory + rotating refresh cookie (2026-12-03)
+No tokens in localStorage. Refresh token is httpOnly, Secure, SameSite=Lax, rotated on every use, with reuse detection by token family.
+
+### 005 — Draft candidates generated server-side (2026-12-03)
+Prevents client rerolls/cheating. Seeded RNG stored on the Draft document.
+
+### 006 — Motion for UI, GSAP for sequences (2026-12-03)
+Motion (`motion/react`) for component-level animation and layout flights. GSAP (now 100% free including all plugins) for long timelines like the draft reveal and the hero. No game engine; R3F only as an optional Phase 4 extra.
+
+### 007 — Multiple original card variants (2026-12-03)
+10 variants defined in `CARD_DESIGNS.md`, auto-resolved by rating/type, all built with our own CSS. The pokemon-cards-css project (GPL-3.0) is a technique reference only; no code copied, to keep this repo's licence free. No EA assets.
+
+### 008 — Player data from a seed pipeline + Cloudinary images (2026-12-03)
+Stop hotlinking images. A seed script imports players (source TBD in Phase 1) and uploads cutouts to Cloudinary. Ratings/stats can be curated by us, since we're not bound to official values.
