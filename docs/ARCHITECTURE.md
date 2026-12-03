@@ -87,7 +87,7 @@ Response shape: `{ data, meta? }` on success, `{ error: { code, message, details
 `GET /health` → `{ data: { status: "ok", uptime, env } }`.
 
 ## Key flows
-- **Auth**: access token in memory (client), refresh token in httpOnly cookie. Axios interceptor retries once after `/auth/refresh`. Refresh tokens rotate; reuse of a revoked token revokes the whole family.
+- **Auth**: access token in memory (client), sent as `Authorization: Bearer`. The refresh token is an opaque httpOnly cookie on `/api/v1/auth`. Register/login/refresh return `{ data: { user, accessToken } }`, so on page load the client calls `/auth/refresh` once to restore the session. The axios interceptor retries once after `/auth/refresh` on a 401 and must share one in-flight refresh across requests. Refresh tokens rotate, and reuse of a revoked token revokes the whole family (DECISIONS 015).
 - **Draft mode**: server generates candidates using a seeded RNG weighted by rating, so the client can't reroll. Picks are validated server-side.
 - **Chemistry**: a pure function in a shared module (`calcChemistry(formation, slots)`), unit-tested, used by both client (live preview) and server (source of truth on save).
 - **Caching**: Redis caches `/players` query pages (keyed by normalised query) and the leaderboard (TTL 60s).
