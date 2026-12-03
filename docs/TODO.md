@@ -10,7 +10,7 @@ Work top to bottom. One item at a time. Tick `[x]` when done and log it in `PROG
 ## Phase 1 — Foundation (backend + TS)
 ### Client
 - [x] Migrate client to TypeScript (`tsconfig`, rename files, type the slices and player data)
-- [ ] Add Prettier, Husky + lint-staged
+- [x] Add Prettier, Husky + lint-staged
 - [ ] Restructure to feature folders (see ARCHITECTURE.md)
 - [ ] Add TanStack Query + axios instance with refresh interceptor
 - [ ] Replace localStorage auth with API auth (login, register, logout, `/me`)
