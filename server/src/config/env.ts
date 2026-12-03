@@ -18,11 +18,20 @@ const EnvSchema = z
      * app.example.com + api.example.com). Use `none` only if they are on different sites.
      */
     REFRESH_COOKIE_SAMESITE: z.enum(["lax", "strict", "none"]).default("lax"),
-    // Optional until the rate-limit item lands.
-    REDIS_URL: z.string().optional(),
+    /** Rate-limit counters. Optional outside production: without it they live in memory. */
+    REDIS_URL: z
+      .string()
+      .regex(/^rediss?:\/\//, "must start with redis:// or rediss://")
+      .optional(),
+    /** Proxies in front of the API (Render: 1). 0 means `req.ip` is the socket address. */
+    TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   })
   .refine((env) => env.NODE_ENV !== "production" || env.CLIENT_ORIGIN, {
     path: ["CLIENT_ORIGIN"],
+    message: "is required in production",
+  })
+  .refine((env) => env.NODE_ENV !== "production" || env.REDIS_URL, {
+    path: ["REDIS_URL"],
     message: "is required in production",
   })
   .transform((env) => ({

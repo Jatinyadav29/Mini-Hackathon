@@ -11,7 +11,7 @@ import { UserModel } from "../src/modules/users/user.model.js";
 import { useTestDb } from "./helpers/db.js";
 
 useTestDb();
-const app = createApp();
+const app = createApp({ rateLimit: false });
 const api = "/api/v1/squads";
 
 const stats = { pac: 80, sho: 80, pas: 80, dri: 80, def: 80, phy: 80 };

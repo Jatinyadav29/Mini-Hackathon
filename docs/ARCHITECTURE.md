@@ -26,17 +26,17 @@ client/
     styles/         # index.css; later tokens.css, cards/*.css
 server/
   src/
-    config/         # env (zod-validated), db (connect/disconnect), logger; redis later
+    config/         # env (zod-validated), db (connect/disconnect), redis (connect/disconnect), logger
     modules/
       health/  auth/  users/  players/  squads/  drafts/  community/
         *.routes.ts  *.controller.ts  *.service.ts  *.model.ts  *.schema.ts  *.constants.ts
-    middleware/     # requestLogger, validate, notFound, errorHandler; later auth guard, rate limit
+    middleware/     # requestLogger, validate, notFound, errorHandler, requireAuth/optionalAuth, rateLimit
     lib/            # AppError, api.ts (response types, Zod issue formatting), db/ (toJSON options, Mongo error mapping)
     sockets/        # Phase 4
     scripts/        # seed players
     routes.ts       # mounts each module's router under /api/v1
-    app.ts          # createApp(): middleware + routes, no listen
-    server.ts       # listen + graceful shutdown
+    app.ts          # createApp({ redis?, rateLimit? }): middleware + routes, no listen
+    server.ts       # connect MongoDB + Redis, listen, graceful shutdown
   tests/            # Vitest + Supertest (*.test.ts)
 docs/
 docker-compose.yml  (Phase 4)
@@ -62,6 +62,8 @@ Indexes: `Player{rating,_id}`, `Player{positions,rating,_id}`, `Player{nation,ra
 ## API (v1, prefix `/api/v1`)
 ```
 POST   /auth/register | /auth/login | /auth/refresh | /auth/logout
+       Rate limited per IP (429 RATE_LIMITED, details.retryAfter in seconds, Retry-After header):
+       register 5/hour, login 10 failed/15 min, refresh 30/15 min (DECISIONS 019).
 GET    /auth/me
 GET    /auth/google  /auth/google/callback
 POST   /auth/verify-email  /auth/forgot-password  /auth/reset-password

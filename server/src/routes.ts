@@ -1,13 +1,18 @@
 import { Router } from "express";
-import { authRouter } from "./modules/auth/auth.routes.js";
+import type { Limiter } from "./middleware/rateLimit.js";
+import { createAuthRouter } from "./modules/auth/auth.routes.js";
 import { healthRouter } from "./modules/health/health.routes.js";
 import { playersRouter } from "./modules/players/players.routes.js";
 import { squadsRouter } from "./modules/squads/squads.routes.js";
 
 /** Everything under `/api/v1`. Each module exports its own router. */
-export const apiRouter = Router();
+export function createApiRouter({ limit }: { limit: Limiter }) {
+  const router = Router();
 
-apiRouter.use("/health", healthRouter);
-apiRouter.use("/auth", authRouter);
-apiRouter.use("/players", playersRouter);
-apiRouter.use("/squads", squadsRouter);
+  router.use("/health", healthRouter);
+  router.use("/auth", createAuthRouter(limit));
+  router.use("/players", playersRouter);
+  router.use("/squads", squadsRouter);
+
+  return router;
+}

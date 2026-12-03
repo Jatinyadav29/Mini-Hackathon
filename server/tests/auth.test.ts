@@ -6,7 +6,7 @@ import { UserModel } from "../src/modules/users/user.model.js";
 import { useTestDb } from "./helpers/db.js";
 
 useTestDb();
-const app = createApp();
+const app = createApp({ rateLimit: false });
 
 const credentials = { name: "Jo Bloggs", email: "Jo@Example.com", password: "correct-horse" };
 
