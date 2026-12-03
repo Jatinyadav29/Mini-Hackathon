@@ -28,3 +28,6 @@ dist-ssr
 .env.*
 !.env.example
 coverage
+
+# Seed data (Kaggle CSV + seed cache), see server/README.md
+server/data/
