@@ -4,8 +4,8 @@
 ```
 client/
   src/
-    main.tsx        # Vite entry: Redux Provider + BrowserRouter around <App />
-    app/            # App.tsx (shell), store.ts, hooks.ts (typed hooks), router/ (AppRoutes, ProtectedRoute, PublicRoute); query client later
+    main.tsx        # Vite entry: Redux Provider + BrowserRouter around <AppRoutes />
+    app/            # store.ts (+ RootState/AppDispatch), hooks.ts (typed hooks), router/ (AppRoutes, ProtectedRoute, PublicRoute layout routes); query client later
     features/       # each: pages/, components/, <name>Slice.ts; relative imports inside, "@/..." across
       auth/         # pages/Login, pages/Register, authSlice; hooks + api later
       draft/        # pages/Draft, components/{PitchSlotCard,PlayerPickerModal}, draftSlice
@@ -14,14 +14,14 @@ client/
       community/    # feed, likes, comments, leaderboard (Phase 3)
       match/        # squad-vs-squad sim (Phase 3+)
     components/
-      layout/       # Navbar, Footer
+      layout/       # AppShell (navbar + <Outlet/> + optional footer), Navbar, Footer
       pitch/        # Pitch (markings + formation rows, renderSlot prop), PlayerTile (filled slot)
       NotFound.tsx  # shared 404
       cards/        # PlayerCard + variants (see CARD_DESIGNS.md)
       ui/           # shadcn primitives
       motion/       # shared motion presets, reduced-motion helpers
     data/           # worldcup_players.json (until the API serves players)
-    types/          # shared types (Player, PitchSlot, Squad, User, RootState)
+    types/          # shared domain types (Player, PitchSlot, Squad, User)
     lib/            # formation.ts (FORMATION_433), squad.ts (averageRating), player.ts (avatar URL, country code); later axios, chemistry
     styles/         # index.css; later tokens.css, cards/*.css
 server/
