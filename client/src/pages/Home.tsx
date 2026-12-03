@@ -1,18 +1,13 @@
-import React from "react";
 import { useNavigate } from "react-router";
-import { useSelector } from "react-redux";
+import { useAppSelector } from "@/app/hooks";
 import {
-  Trophy,
-  Sparkles,
   Compass,
-  ShieldCheck,
   ArrowRight,
-  FolderKanban,
 } from "lucide-react";
 
 export default function Home() {
   const navigate = useNavigate();
-  const currentUser = useSelector((state) => state.auth.currentUser);
+  const currentUser = useAppSelector((state) => state.auth.currentUser);
 
   return (
     <div className="relative min-h-screen bg-[#000000] text-slate-100 font-['Outfit'] selection:bg-blue-600 selection:text-white flex flex-col justify-between overflow-x-hidden">

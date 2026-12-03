@@ -1,6 +1,6 @@
 import { configureStore } from "@reduxjs/toolkit";
-import authReducer from "./Features/authSlice.js";
-import draftReducer from "./Features/draftSlice.js";
+import authReducer from "./Features/authSlice";
+import draftReducer from "./Features/draftSlice";
 
 export const store = configureStore({
   reducer: {

@@ -1,23 +1,28 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "@/app/hooks";
 import { setCurrentUser } from "../Redux/Features/authSlice";
 import { Mail, Lock, ArrowRight, ShieldAlert } from "lucide-react";
 
+interface LoginFormValues {
+  email: string;
+  password: string;
+}
+
 export default function Login() {
   const [authError, setAuthError] = useState(false);
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const users = useSelector((state) => state.auth.users);
+  const users = useAppSelector((state) => state.auth.users);
 
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm({ mode: "onChange" });
+  } = useForm<LoginFormValues>({ mode: "onChange" });
 
-  const onSubmit = (data) => {
+  const onSubmit = (data: LoginFormValues) => {
     const match = users.find(
       (user) => user.email === data.email && user.password === data.password,
     );

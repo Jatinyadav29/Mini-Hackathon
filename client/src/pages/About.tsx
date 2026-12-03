@@ -1,15 +1,10 @@
-import React from "react";
 import { useNavigate } from "react-router";
 import {
   ArrowLeft,
-  Sparkles,
   ArrowUpRight,
-  Layers,
-  Zap,
   Code2,
   Terminal,
   Trophy,
-  Gamepad2,
 } from "lucide-react";
 
 export default function About() {

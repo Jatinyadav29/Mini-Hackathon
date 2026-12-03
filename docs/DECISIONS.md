@@ -25,3 +25,6 @@ Motion (`motion/react`) for component-level animation and layout flights. GSAP (
 
 ### 008 — Player data from a seed pipeline + Cloudinary images (2026-12-03)
 Stop hotlinking images. A seed script imports players (source TBD in Phase 1) and uploads cutouts to Cloudinary. Ratings/stats can be curated by us, since we're not bound to official values.
+
+### 009 — Client TS setup: two tsconfigs, type-check in build (2026-12-03)
+`tsconfig.json` covers `src/` only (DOM + `vite/client` types), so a bare `npx tsc --noEmit` really checks the app. `tsconfig.node.json` covers `vite.config.ts` / `eslint.config.ts` (Node types). We don't use the Vite template's solution-style root tsconfig because it makes `tsc --noEmit` a silent no-op. `npm run build` runs `npm run typecheck` (both configs) before `vite build`, so Vercel fails on type errors. Dev deps added: `typescript`, `typescript-eslint`, `@types/node` (pinned to ^22 to match the Node runtime). Player JSON is cast once (`as Player[]`) in `draftSlice` because JSON imports widen `position` to `string`. This goes away when players come from the API.

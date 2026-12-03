@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router";
-import { Compass, ShieldAlert } from "lucide-react";
+import { Compass } from "lucide-react";
 
 export default function NotFound() {
   const navigate = useNavigate();

@@ -1,14 +1,14 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { NavLink, useNavigate } from "react-router";
-import { useSelector, useDispatch } from "react-redux";
+import { useAppDispatch, useAppSelector } from "@/app/hooks";
 import { logoutUser } from "../Redux/Features/authSlice";
 import { clearAllSquadData } from "../Redux/Features/draftSlice";
 import { LogOut, AlertTriangle, X, Menu } from "lucide-react";
 
 export default function Navbar() {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const currentUser = useSelector((state) => state.auth.currentUser);
+  const currentUser = useAppSelector((state) => state.auth.currentUser);
 
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
