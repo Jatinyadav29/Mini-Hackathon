@@ -16,12 +16,7 @@ function httpStatusOf(err: unknown): number | undefined {
 function toAppError(err: unknown): AppError {
   if (err instanceof AppError) return err;
   if (err instanceof ZodError) {
-    return new AppError(
-      400,
-      "VALIDATION_ERROR",
-      "Validation failed",
-      toValidationIssues(err.issues),
-    );
+    return AppError.validation(toValidationIssues(err.issues), "Validation failed");
   }
 
   const mongoError = fromMongoError(err);

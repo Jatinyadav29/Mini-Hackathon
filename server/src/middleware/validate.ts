@@ -42,7 +42,7 @@ export function validate<S extends Schemas>(schemas: S): ValidatedHandler<S> {
     }
 
     if (issues.length > 0) {
-      next(new AppError(400, "VALIDATION_ERROR", "Request validation failed", issues));
+      next(AppError.validation(issues));
       return;
     }
     next();

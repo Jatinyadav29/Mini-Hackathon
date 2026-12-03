@@ -22,7 +22,7 @@ export function fromMongoError(err: unknown): AppError | undefined {
       path: issue.path,
       message: issue.message,
     }));
-    return new AppError(400, "VALIDATION_ERROR", "Validation failed", details);
+    return AppError.validation(details, "Validation failed");
   }
 
   if (err instanceof mongoose.Error.CastError) {
