@@ -1,0 +1,39 @@
+import { Routes, Route } from "react-router";
+import AppShell from "@/components/layout/AppShell";
+import NotFound from "@/components/NotFound";
+import Home from "@/features/marketing/pages/Home";
+import About from "@/features/marketing/pages/About";
+import Login from "@/features/auth/pages/Login";
+import Register from "@/features/auth/pages/Register";
+import Draft from "@/features/draft/pages/Draft";
+import Collection from "@/features/squads/pages/Collection";
+import SquadViewer from "@/features/squads/pages/SquadViewer";
+import ProtectedRoute from "./ProtectedRoute";
+import PublicRoute from "./PublicRoute";
+
+/** The route table. Which shell a route sits under decides whether it gets the footer. */
+const AppRoutes = () => {
+  return (
+    <Routes>
+      <Route element={<AppShell withFooter />}>
+        <Route path="/" element={<Home />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/draft" element={<Draft />} />
+          <Route path="/collection" element={<Collection />} />
+          <Route path="/squad/:squadId" element={<SquadViewer />} />
+          <Route path="/about" element={<About />} />
+        </Route>
+      </Route>
+
+      <Route element={<AppShell withFooter={false} />}>
+        <Route element={<PublicRoute />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+        </Route>
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  );
+};
+
+export default AppRoutes;

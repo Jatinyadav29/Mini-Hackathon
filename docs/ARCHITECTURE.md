@@ -4,19 +4,26 @@
 ```
 client/
   src/
-    app/            # providers, router, query client, store
-    features/
-      auth/         # pages, hooks, api
-      draft/        # pitch, slot, picker, draft-mode reveal
-      squads/       # collection, viewer, share, remix
-      community/    # feed, likes, comments, leaderboard
+    main.tsx        # Vite entry: Redux Provider + BrowserRouter around <AppRoutes />
+    app/            # store.ts (+ RootState/AppDispatch), hooks.ts (typed hooks), router/ (AppRoutes, ProtectedRoute, PublicRoute layout routes); query client later
+    features/       # each: pages/, components/, <name>Slice.ts; relative imports inside, "@/..." across
+      auth/         # pages/Login, pages/Register, authSlice; hooks + api later
+      draft/        # pages/Draft, components/{PitchSlotCard,PlayerPickerModal}, draftSlice
+      squads/       # pages/{Collection,SquadViewer}, components/ViewSlotCard; share, remix later
+      marketing/    # pages/{Home,About}
+      community/    # feed, likes, comments, leaderboard (Phase 3)
       match/        # squad-vs-squad sim (Phase 3+)
     components/
+      layout/       # AppShell (navbar + <Outlet/> + optional footer), Navbar, Footer
+      pitch/        # Pitch (markings + formation rows, renderSlot prop), PlayerTile (filled slot)
+      NotFound.tsx  # shared 404
       cards/        # PlayerCard + variants (see CARD_DESIGNS.md)
       ui/           # shadcn primitives
       motion/       # shared motion presets, reduced-motion helpers
-    lib/            # axios instance, utils, chemistry calc (shared logic)
-    styles/         # tokens.css, cards/*.css
+    data/           # worldcup_players.json (until the API serves players)
+    types/          # shared domain types (Player, PitchSlot, Squad, User)
+    lib/            # formation.ts (FORMATION_433), squad.ts (averageRating), player.ts (avatar URL, country code); later axios, chemistry
+    styles/         # index.css; later tokens.css, cards/*.css
 server/
   src/
     config/         # env (zod-validated), db, redis, logger

@@ -1,9 +1,27 @@
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router";
 import { useAppDispatch, useAppSelector } from "@/app/hooks";
-import { logoutUser } from "../Redux/Features/authSlice";
-import { clearAllSquadData } from "../Redux/Features/draftSlice";
+import { logoutUser } from "@/features/auth/authSlice";
+import { clearAllSquadData } from "@/features/draft/draftSlice";
 import { LogOut, AlertTriangle, X, Menu } from "lucide-react";
+
+const NAV_LINKS = [
+  { to: "/draft", label: "Draft Pitch", mobileLabel: "Draft Pitch" },
+  { to: "/collection", label: "Collection", mobileLabel: "Collection Vault" },
+  { to: "/about", label: "About", mobileLabel: "About The Project" },
+];
+
+const desktopLinkClass = ({ isActive }: { isActive: boolean }) =>
+  `text-md relative py-1 font-medium transition-all ${
+    isActive
+      ? "font-semibold text-white after:absolute after:-bottom-1 after:left-1/2 after:h-1 after:w-10 after:-translate-x-1/2 after:rounded-full after:bg-blue-500 after:content-['']"
+      : "text-zinc-400 hover:text-zinc-200"
+  }`;
+
+const mobileLinkClass = ({ isActive }: { isActive: boolean }) =>
+  `text-md font-medium transition ${
+    isActive ? "font-semibold text-blue-500" : "text-zinc-400 hover:text-white"
+  }`;
 
 export default function Navbar() {
   const dispatch = useAppDispatch();
@@ -41,51 +59,18 @@ export default function Navbar() {
           </div>
 
           <nav className="hidden items-center gap-8 md:flex">
-            <NavLink
-              to="/draft"
-              className={({ isActive }) =>
-                `text-md relative py-1 font-medium transition-all ${
-                  isActive
-                    ? "font-semibold text-white after:absolute after:-bottom-1 after:left-1/2 after:h-1 after:w-10 after:-translate-x-1/2 after:rounded-full after:bg-blue-500 after:content-['']"
-                    : "text-zinc-400 hover:text-zinc-200"
-                }`
-              }
-            >
-              Draft Pitch
-            </NavLink>
-
-            <NavLink
-              to="/collection"
-              className={({ isActive }) =>
-                `text-md relative py-1 font-medium transition-all ${
-                  isActive
-                    ? "font-semibold text-white after:absolute after:-bottom-1 after:left-1/2 after:h-1 after:w-10 after:-translate-x-1/2 after:rounded-full after:bg-blue-500 after:content-['']"
-                    : "text-zinc-400 hover:text-zinc-200"
-                }`
-              }
-            >
-              Collection
-            </NavLink>
-
-            <NavLink
-              to="/about"
-              className={({ isActive }) =>
-                `text-md relative py-1 font-medium transition-all ${
-                  isActive
-                    ? "font-semibold text-white after:absolute after:-bottom-1 after:left-1/2 after:h-1 after:w-10 after:-translate-x-1/2 after:rounded-full after:bg-blue-500 after:content-['']"
-                    : "text-zinc-400 hover:text-zinc-200"
-                }`
-              }
-            >
-              About
-            </NavLink>
+            {NAV_LINKS.map(({ to, label }) => (
+              <NavLink key={to} to={to} className={desktopLinkClass}>
+                {label}
+              </NavLink>
+            ))}
           </nav>
 
           <div className="hidden items-center gap-6 md:flex">
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 animate-pulse rounded-full bg-blue-500" />
               <span className="text-xs font-medium tracking-wide text-zinc-300">
-                {currentUser?.name || currentUser?.username}
+                {currentUser.name || currentUser.username}
               </span>
             </div>
 
@@ -115,7 +100,7 @@ export default function Navbar() {
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-blue-500" />
                 <span className="text-md font-semibold text-zinc-200">
-                  {currentUser?.name || currentUser?.username}
+                  {currentUser.name || currentUser.username}
                 </span>
               </div>
               <button
@@ -131,41 +116,16 @@ export default function Navbar() {
             </div>
 
             <div className="flex flex-col gap-3 pt-1">
-              <NavLink
-                to="/draft"
-                onClick={() => setMobileMenuOpen(false)}
-                className={({ isActive }) =>
-                  `text-md font-medium transition ${
-                    isActive ? "font-semibold text-blue-500" : "text-zinc-400 hover:text-white"
-                  }`
-                }
-              >
-                Draft Pitch
-              </NavLink>
-
-              <NavLink
-                to="/collection"
-                onClick={() => setMobileMenuOpen(false)}
-                className={({ isActive }) =>
-                  `text-md font-medium transition ${
-                    isActive ? "font-semibold text-blue-500" : "text-zinc-400 hover:text-white"
-                  }`
-                }
-              >
-                Collection Vault
-              </NavLink>
-
-              <NavLink
-                to="/about"
-                onClick={() => setMobileMenuOpen(false)}
-                className={({ isActive }) =>
-                  `text-md font-medium transition ${
-                    isActive ? "font-semibold text-blue-500" : "text-zinc-400 hover:text-white"
-                  }`
-                }
-              >
-                About The Project
-              </NavLink>
+              {NAV_LINKS.map(({ to, mobileLabel }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={mobileLinkClass}
+                >
+                  {mobileLabel}
+                </NavLink>
+              ))}
             </div>
           </div>
         )}

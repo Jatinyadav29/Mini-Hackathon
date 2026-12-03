@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import playersData from "../../data/worldcup_players.json";
+import playersData from "@/data/worldcup_players.json";
 import type { Player, Squad, SquadPlayers } from "@/types";
 
 export interface DraftState {

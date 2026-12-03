@@ -2,15 +2,15 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import { BrowserRouter } from "react-router";
-import { store } from "./Redux/store";
-import App from "./App";
-import "./index.css";
+import { store } from "@/app/store";
+import AppRoutes from "@/app/router/AppRoutes";
+import "@/styles/index.css";
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <Provider store={store}>
       <BrowserRouter>
-        <App />
+        <AppRoutes />
       </BrowserRouter>
     </Provider>
   </React.StrictMode>,
