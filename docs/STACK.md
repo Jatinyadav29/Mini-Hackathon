@@ -39,8 +39,9 @@ Only these libraries are approved. Propose additions in `DECISIONS.md` first.
 | Realtime | Socket.IO (Phase 4) |
 | AI | LLM API for AI squad builder (Phase 4) |
 | Security | helmet, cors, express-rate-limit (Redis store), cookie-parser |
-| Logging | pino + pino-http |
+| Logging | pino + pino-http (pino-pretty in dev) |
 | Tests | Vitest + Supertest + mongodb-memory-server |
+| Dev / build | tsx (watch), tsc → `dist/` |
 | Docs | OpenAPI (zod-to-openapi) |
 
 ## Tooling / DevOps

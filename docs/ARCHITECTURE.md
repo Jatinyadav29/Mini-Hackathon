@@ -28,13 +28,16 @@ server/
   src/
     config/         # env (zod-validated), db, redis, logger
     modules/
-      auth/  users/  players/  squads/  drafts/  community/
+      health/  auth/  users/  players/  squads/  drafts/  community/
         *.routes.ts  *.controller.ts  *.service.ts  *.model.ts  *.schema.ts
-    middleware/     # auth guard, error handler, validate, rate limit
+    middleware/     # requestLogger, validate, notFound, errorHandler; later auth guard, rate limit
+    lib/            # AppError, api.ts (response types, Zod issue formatting)
     sockets/        # Phase 4
     scripts/        # seed players
-    app.ts  server.ts
-  tests/
+    routes.ts       # mounts each module's router under /api/v1
+    app.ts          # createApp(): middleware + routes, no listen
+    server.ts       # listen + graceful shutdown
+  tests/            # Vitest + Supertest (*.test.ts)
 docs/
 docker-compose.yml  (Phase 4)
 .github/workflows/  (Phase 4)
@@ -77,7 +80,9 @@ POST   /drafts              (start; server picks candidates)
 POST   /drafts/:id/pick     { slotId, playerId }  (must be one of the candidates)
 POST   /drafts/:id/finish   → creates Squad
 ```
-Response shape: `{ data, meta? }` on success, `{ error: { code, message, details? } }` on failure.
+Response shape: `{ data, meta? }` on success, `{ error: { code, message, details? } }` on failure (codes and mapping in DECISIONS 013).
+
+`GET /health` → `{ data: { status: "ok", uptime, env } }`.
 
 ## Key flows
 - **Auth**: access token in memory (client), refresh token in httpOnly cookie. Axios interceptor retries once after `/auth/refresh`. Refresh tokens rotate; reuse of a revoked token revokes the whole family.

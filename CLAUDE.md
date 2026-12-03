@@ -23,7 +23,7 @@ An EA FC–inspired football squad draft app, being rebuilt from a client-only h
 ## Repo layout
 ```
 client/   React + Vite frontend (deployed on Vercel, root dir = client)
-server/   Express + TypeScript API (Phase 1, not built yet)
+server/   Express 5 + TypeScript API (ESM)
 docs/     Project docs (source of truth for plan + progress)
 ```
 
@@ -33,9 +33,10 @@ docs/     Project docs (source of truth for plan + progress)
 cd client && npm install && npm run dev      # http://localhost:5173
 cd client && npm run build && npm run lint
 
-# server (once scaffolded)
-cd server && npm install && npm run dev      # http://localhost:4000
-cd server && npm test
+# server (copy server/.env.example to server/.env first)
+cd server && npm install && npm run dev      # http://localhost:4000/api/v1/health
+cd server && npm run typecheck && npm run lint && npm test && npm run build
+cd server && npm start                       # runs dist/server.js
 ```
 
 ## Rules
