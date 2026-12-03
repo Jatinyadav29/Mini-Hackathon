@@ -41,11 +41,8 @@ export default function Draft() {
     setActiveSlot(null);
   };
 
+  // The Save button is disabled until all 11 slots are filled.
   const handleSaveSquad = () => {
-    if (draftedCount < 11) {
-      alert("Please draft all 11 positions before saving your squad!");
-      return;
-    }
     dispatch(saveSquad());
     navigate("/collection");
   };

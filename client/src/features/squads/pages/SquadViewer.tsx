@@ -34,7 +34,7 @@ export default function SquadViewer() {
     );
   }
 
-  const playersList = Object.values(squad.players || {});
+  const playersList = Object.values(squad.players);
   const avgRating = averageRating(playersList);
 
   return (
@@ -76,7 +76,7 @@ export default function SquadViewer() {
         </div>
 
         <Pitch
-          renderSlot={(slot) => <ViewSlotCard slot={slot} player={squad.players?.[slot.id]} />}
+          renderSlot={(slot) => <ViewSlotCard slot={slot} player={squad.players[slot.id]} />}
         />
       </div>
     </div>

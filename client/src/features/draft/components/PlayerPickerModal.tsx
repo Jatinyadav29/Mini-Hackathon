@@ -47,7 +47,7 @@ export default function PlayerPickerModal({
                 {/* Rating & Position */}
                 <div className="flex w-full shrink-0 items-center justify-between border-b border-slate-800 pb-1.5">
                   <span className="font-['Kodchasan'] text-base font-extrabold text-amber-400 sm:text-xl">
-                    {candidate.rating || 85}
+                    {candidate.rating}
                   </span>
                   <span className="font-['Kodchasan'] text-xs font-bold tracking-wider text-blue-400 uppercase sm:text-sm">
                     {slot.posCode}

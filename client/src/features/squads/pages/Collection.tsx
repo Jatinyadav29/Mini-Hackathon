@@ -40,7 +40,7 @@ export default function Collection() {
         {savedSquads.length > 0 ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 md:gap-8 lg:grid-cols-3">
             {savedSquads.map((squad) => {
-              const playersList = Object.values(squad.players || {});
+              const playersList = Object.values(squad.players);
               const avgRating = averageRating(playersList);
 
               return (

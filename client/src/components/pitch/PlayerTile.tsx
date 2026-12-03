@@ -14,7 +14,7 @@ export default function PlayerTile({ player, posCode, showFlag = false }: Player
     <div className="relative flex min-h-36.25 w-full flex-col items-center justify-between overflow-hidden rounded-2xl border-2 border-blue-500/60 bg-linear-to-b from-[#181c28] via-[#0b0e17] to-[#040508] p-1.5 text-center shadow-2xl sm:min-h-48.75 sm:rounded-3xl sm:p-3 md:min-h-52.5">
       <div className="flex w-full items-center justify-between border-b border-white/10 pb-0.5 sm:pb-1.5">
         <span className="font-['Kodchasan'] text-xs font-black text-amber-400 sm:text-lg md:text-xl">
-          {player.rating || 85}
+          {player.rating}
         </span>
         <span className="font-['Kodchasan'] text-[10px] font-extrabold tracking-wider text-blue-400 uppercase sm:text-xs md:text-sm">
           {posCode}
