@@ -10,12 +10,17 @@ const app = createApp();
 
 const credentials = { name: "Jo Bloggs", email: "Jo@Example.com", password: "correct-horse" };
 
-/** Returns the raw `refresh_token=...` pair from a response, for sending back as a Cookie. */
+/** The full `Set-Cookie` header for the refresh cookie, or undefined if none was set. */
+function refreshSetCookie(res: request.Response): string | undefined {
+  const headers = ([] as string[]).concat(res.headers["set-cookie"] ?? []);
+  return headers.find((header) => header.startsWith("refresh_token="));
+}
+
+/** The `refresh_token=...` pair from a response, for sending back as a Cookie. */
 function refreshCookieOf(res: request.Response): string {
-  const header = ([] as string[]).concat(res.headers["set-cookie"] ?? []);
-  const cookie = header.find((c) => c.startsWith("refresh_token="));
-  if (!cookie) throw new Error("no refresh cookie set");
-  return cookie.split(";")[0]!;
+  const header = refreshSetCookie(res);
+  if (!header) throw new Error("no refresh cookie set");
+  return header.split(";")[0]!;
 }
 
 async function registerUser() {
@@ -36,7 +41,7 @@ describe("POST /auth/register", () => {
     expect(res.body.data.user).not.toHaveProperty("passwordHash");
     expect(res.body.data.accessToken).toEqual(expect.any(String));
 
-    const cookie = ([] as string[]).concat(res.headers["set-cookie"] ?? [])[0]!;
+    const cookie = refreshSetCookie(res);
     expect(cookie).toMatch(/HttpOnly/);
     expect(cookie).toMatch(/Path=\/api\/v1\/auth/);
     expect(cookie).toMatch(/SameSite=Lax/);
@@ -97,7 +102,7 @@ describe("POST /auth/login", () => {
         code: "INVALID_CREDENTIALS",
         message: "Email or password is incorrect",
       });
-      expect(res.headers["set-cookie"]).toBeUndefined();
+      expect(refreshSetCookie(res)).toBeUndefined();
     }
   });
 });
@@ -182,9 +187,7 @@ describe("POST /auth/refresh", () => {
       .set("Cookie", "refresh_token=made-up");
     expect(unknown.status).toBe(401);
     expect(unknown.body.error.code).toBe("REFRESH_TOKEN_INVALID");
-    expect(String(unknown.headers["set-cookie"])).toMatch(
-      /refresh_token=;.*Expires=Thu, 01 Jan 1970/,
-    );
+    expect(refreshSetCookie(unknown)).toMatch(/refresh_token=;.*Expires=Thu, 01 Jan 1970/);
 
     const { cookie } = await registerUser();
     await RefreshTokenModel.updateMany({}, { expiresAt: new Date(Date.now() - 1000) });
@@ -200,7 +203,7 @@ describe("POST /auth/logout", () => {
     const res = await request(app).post("/api/v1/auth/logout").set("Cookie", cookie);
 
     expect(res.status).toBe(204);
-    expect(String(res.headers["set-cookie"])).toMatch(/refresh_token=;/);
+    expect(refreshSetCookie(res)).toMatch(/refresh_token=;/);
 
     const refresh = await request(app).post("/api/v1/auth/refresh").set("Cookie", cookie);
     expect(refresh.status).toBe(401);

@@ -36,7 +36,7 @@ describe("parseEnv", () => {
     expect(result.error?.issues[0]?.path).toEqual(["CLIENT_ORIGIN"]);
   });
 
-  it("requires MONGO_URI and JWT_ACCESS_SECRET outside tests", () => {
+  it("requires a mongodb:// MONGO_URI and a JWT_ACCESS_SECRET", () => {
     const paths = parseEnv({}).error?.issues.map((i) => i.path.join("."));
     expect(paths).toEqual(["MONGO_URI", "JWT_ACCESS_SECRET"]);
 
@@ -44,12 +44,5 @@ describe("parseEnv", () => {
     expect(
       parseEnv({ ...REQUIRED, MONGO_URI: "mongodb+srv://u:p@cluster.example.net/db" }).success,
     ).toBe(true);
-  });
-
-  it("needs neither under tests, and uses a test-only JWT secret", () => {
-    const result = parseEnv({ NODE_ENV: "test" });
-
-    expect(result.success).toBe(true);
-    expect(result.data?.JWT_ACCESS_SECRET).toMatch(/^test-only/);
   });
 });
