@@ -2,6 +2,7 @@ import { useAppDispatch, useAppSelector } from "@/app/hooks";
 import { useNavigate } from "react-router";
 import { deleteSquad } from "@/features/draft/draftSlice";
 import { Trash2, Eye, Plus, Calendar } from "lucide-react";
+import { averageRating } from "@/lib/squad";
 
 export default function Collection() {
   const dispatch = useAppDispatch();
@@ -40,13 +41,7 @@ export default function Collection() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 md:gap-8 lg:grid-cols-3">
             {savedSquads.map((squad) => {
               const playersList = Object.values(squad.players || {});
-              const avgRating =
-                playersList.length > 0
-                  ? Math.round(
-                      playersList.reduce((sum, p) => sum + (p.rating || 80), 0) /
-                        playersList.length,
-                    )
-                  : 0;
+              const avgRating = averageRating(playersList);
 
               return (
                 <div
