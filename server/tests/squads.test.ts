@@ -1,0 +1,332 @@
+import { Types } from "mongoose";
+import request from "supertest";
+import { beforeEach, describe, expect, it } from "vitest";
+import { createApp } from "../src/app.js";
+import { signAccessToken } from "../src/modules/auth/accessToken.js";
+import type { Position } from "../src/modules/players/player.constants.js";
+import { PlayerModel } from "../src/modules/players/player.model.js";
+import { MAX_SQUADS_PER_USER } from "../src/modules/squads/squad.constants.js";
+import { SquadModel } from "../src/modules/squads/squad.model.js";
+import { UserModel } from "../src/modules/users/user.model.js";
+import { useTestDb } from "./helpers/db.js";
+
+useTestDb();
+const app = createApp();
+const api = "/api/v1/squads";
+
+const stats = { pac: 80, sho: 80, pas: 80, dri: 80, def: 80, phy: 80 };
+
+async function makeUser(name: string) {
+  const user = await UserModel.create({ name, email: `${name.toLowerCase()}@example.com` });
+  return { id: user.id as string, auth: `Bearer ${signAccessToken(user.id as string)}` };
+}
+
+async function makePlayer(name: string, rating: number, positions: Position[] = ["ST"]) {
+  const player = await PlayerModel.create({
+    slug: name.toLowerCase().replace(/ /g, "-"),
+    name,
+    nation: "France",
+    nationCode: "fr",
+    league: "Ligue 1",
+    club: "Test FC",
+    positions,
+    rating,
+    stats,
+    price: 10,
+    imageUrl: "https://example.com/p.png",
+  });
+  return player.id as string;
+}
+
+let alice: Awaited<ReturnType<typeof makeUser>>;
+let bob: Awaited<ReturnType<typeof makeUser>>;
+let striker: string;
+let keeper: string;
+
+beforeEach(async () => {
+  alice = await makeUser("Alice");
+  bob = await makeUser("Bob");
+  striker = await makePlayer("Kylian Mbappe", 91);
+  keeper = await makePlayer("Mike Maignan", 86, ["GK"]);
+});
+
+const squadBody = (overrides: Record<string, unknown> = {}) => ({
+  name: "My XI",
+  formation: "4-3-3",
+  slots: [
+    { slotId: "st", player: striker },
+    { slotId: "gk", player: keeper },
+  ],
+  ...overrides,
+});
+
+async function createSquad(auth = alice.auth, overrides: Record<string, unknown> = {}) {
+  const res = await request(app).post(api).set("Authorization", auth).send(squadBody(overrides));
+  expect(res.status).toBe(201);
+  return res.body.data as { id: string; [key: string]: unknown };
+}
+
+describe("POST /squads", () => {
+  it("creates a private free-mode squad with populated players and a computed OVR", async () => {
+    const squad = await createSquad();
+
+    expect(squad).toMatchObject({
+      name: "My XI",
+      formation: "4-3-3",
+      visibility: "private",
+      mode: "free",
+      ovr: 89, // round((91 + 86) / 2)
+      chemistry: 0,
+      likesCount: 0,
+      owner: { id: alice.id, name: "Alice" },
+      slots: [
+        { slotId: "st", player: { id: striker, name: "Kylian Mbappe", rating: 91 } },
+        { slotId: "gk", player: { id: keeper, name: "Mike Maignan" } },
+      ],
+    });
+    expect(squad.owner).not.toHaveProperty("email");
+    const slots = squad.slots as { player: Record<string, unknown> }[];
+    expect(slots[0]?.player).not.toHaveProperty("searchName");
+  });
+
+  it("allows an empty squad", async () => {
+    const squad = await createSquad(alice.auth, { slots: [] });
+    expect(squad).toMatchObject({ slots: [], ovr: 0 });
+  });
+
+  it("requires a signed-in user", async () => {
+    const res = await request(app).post(api).send(squadBody());
+    expect(res.status).toBe(401);
+  });
+
+  it.each([
+    ["server-owned fields", { ovr: 99 }, "body"],
+    ["an unknown formation", { formation: "5-5-0" }, "body.formation"],
+    ["a blank name", { name: "  " }, "body.name"],
+    [
+      "a slot used twice",
+      {
+        slots: [
+          { slotId: "st", player: new Types.ObjectId().toHexString() },
+          { slotId: "st", player: new Types.ObjectId().toHexString() },
+        ],
+      },
+      "body.slots.1.slotId",
+    ],
+    ["a malformed player id", { slots: [{ slotId: "st", player: "nope" }] }, "body.slots.0.player"],
+  ])("rejects %s", async (_label, overrides, path) => {
+    const res = await request(app)
+      .post(api)
+      .set("Authorization", alice.auth)
+      .send(squadBody(overrides));
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("VALIDATION_ERROR");
+    expect(res.body.error.details.map((d: { path: string }) => d.path)).toContain(path);
+  });
+
+  it("rejects the same player twice", async () => {
+    const res = await request(app)
+      .post(api)
+      .set("Authorization", alice.auth)
+      .send(
+        squadBody({
+          slots: [
+            { slotId: "st", player: striker },
+            { slotId: "lw", player: striker },
+          ],
+        }),
+      );
+    expect(res.status).toBe(400);
+    expect(res.body.error.details).toEqual([
+      { path: "body.slots.1.player", message: "Player picked twice" },
+    ]);
+  });
+
+  it("rejects a slot that isn't in the formation", async () => {
+    const res = await request(app)
+      .post(api)
+      .set("Authorization", alice.auth)
+      .send(squadBody({ formation: "4-4-2", slots: [{ slotId: "st", player: striker }] }));
+    expect(res.status).toBe(400);
+    expect(res.body.error.details).toEqual([
+      { path: "body.slots.0.slotId", message: '"st" is not a slot in 4-4-2' },
+    ]);
+  });
+
+  it("rejects a player that doesn't exist", async () => {
+    const ghost = new Types.ObjectId().toHexString();
+    const res = await request(app)
+      .post(api)
+      .set("Authorization", alice.auth)
+      .send(
+        squadBody({
+          slots: [
+            { slotId: "st", player: striker },
+            { slotId: "gk", player: ghost },
+          ],
+        }),
+      );
+    expect(res.status).toBe(400);
+    expect(res.body.error.details).toEqual([
+      { path: "body.slots.1.player", message: "Player not found" },
+    ]);
+  });
+
+  it("caps how many squads one user keeps", async () => {
+    await SquadModel.insertMany(
+      Array.from({ length: MAX_SQUADS_PER_USER }, (_, i) => ({
+        owner: alice.id,
+        name: `S${i}`,
+        formation: "4-3-3",
+      })),
+    );
+    const res = await request(app).post(api).set("Authorization", alice.auth).send(squadBody());
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe("SQUAD_LIMIT_REACHED");
+  });
+});
+
+describe("GET /squads/me", () => {
+  it("lists only the caller's squads, newest first", async () => {
+    const first = await createSquad(alice.auth, { name: "First" });
+    const second = await createSquad(alice.auth, { name: "Second", visibility: "public" });
+    await createSquad(bob.auth, { name: "Bob's" });
+
+    const res = await request(app).get(`${api}/me`).set("Authorization", alice.auth);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.map((s: { id: string }) => s.id)).toEqual([second.id, first.id]);
+    expect(res.body.data[0].slots[0].player.name).toBe("Kylian Mbappe");
+  });
+
+  it("requires a signed-in user", async () => {
+    expect((await request(app).get(`${api}/me`)).status).toBe(401);
+  });
+});
+
+describe("GET /squads/:id", () => {
+  it("shows a public squad to anyone, signed out included", async () => {
+    const squad = await createSquad(alice.auth, { visibility: "public" });
+
+    const anonymous = await request(app).get(`${api}/${squad.id}`);
+    const other = await request(app).get(`${api}/${squad.id}`).set("Authorization", bob.auth);
+
+    expect(anonymous.status).toBe(200);
+    expect(anonymous.body.data).toMatchObject({ id: squad.id, owner: { name: "Alice" } });
+    expect(other.status).toBe(200);
+  });
+
+  it("shows a private squad only to its owner, 404 for everyone else", async () => {
+    const squad = await createSquad();
+
+    expect(
+      (await request(app).get(`${api}/${squad.id}`).set("Authorization", alice.auth)).status,
+    ).toBe(200);
+    const other = await request(app).get(`${api}/${squad.id}`).set("Authorization", bob.auth);
+    expect(other.status).toBe(404);
+    expect(other.body.error.code).toBe("NOT_FOUND");
+    expect((await request(app).get(`${api}/${squad.id}`)).status).toBe(404);
+  });
+
+  it("401s on a bad token instead of falling back to the anonymous view", async () => {
+    const squad = await createSquad(alice.auth, { visibility: "public" });
+    const res = await request(app).get(`${api}/${squad.id}`).set("Authorization", "Bearer nope");
+    expect(res.status).toBe(401);
+  });
+
+  it("404s on an unknown id and 400s on a malformed one", async () => {
+    const unknown = await request(app).get(`${api}/${new Types.ObjectId().toHexString()}`);
+    expect(unknown.status).toBe(404);
+    const malformed = await request(app).get(`${api}/not-an-id`);
+    expect(malformed.status).toBe(400);
+    expect(malformed.body.error.code).toBe("INVALID_ID");
+  });
+});
+
+describe("PATCH /squads/:id", () => {
+  it("updates the owner's squad and recomputes OVR", async () => {
+    const squad = await createSquad();
+    const res = await request(app)
+      .patch(`${api}/${squad.id}`)
+      .set("Authorization", alice.auth)
+      .send({ name: "Renamed", visibility: "public", slots: [{ slotId: "gk", player: keeper }] });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ name: "Renamed", visibility: "public", ovr: 86 });
+    expect(res.body.data.slots).toHaveLength(1);
+  });
+
+  it("keeps OVR when only the name changes", async () => {
+    const squad = await createSquad();
+    const res = await request(app)
+      .patch(`${api}/${squad.id}`)
+      .set("Authorization", alice.auth)
+      .send({ name: "Renamed" });
+    expect(res.body.data).toMatchObject({ name: "Renamed", ovr: 89 });
+  });
+
+  it("re-checks existing slots when only the formation changes", async () => {
+    const squad = await createSquad(); // has "st", which 4-4-2 doesn't
+    const bad = await request(app)
+      .patch(`${api}/${squad.id}`)
+      .set("Authorization", alice.auth)
+      .send({ formation: "4-4-2" });
+    expect(bad.status).toBe(400);
+
+    const good = await request(app)
+      .patch(`${api}/${squad.id}`)
+      .set("Authorization", alice.auth)
+      .send({ formation: "4-4-2", slots: [{ slotId: "lst", player: striker }] });
+    expect(good.status).toBe(200);
+    expect(good.body.data).toMatchObject({ formation: "4-4-2", ovr: 91 });
+  });
+
+  it("rejects an empty body", async () => {
+    const squad = await createSquad();
+    const res = await request(app)
+      .patch(`${api}/${squad.id}`)
+      .set("Authorization", alice.auth)
+      .send({});
+    expect(res.status).toBe(400);
+  });
+
+  it("403s on someone else's public squad and 404s on their private one", async () => {
+    const shared = await createSquad(alice.auth, { visibility: "public" });
+    const hidden = await createSquad(alice.auth);
+
+    const onShared = await request(app)
+      .patch(`${api}/${shared.id}`)
+      .set("Authorization", bob.auth)
+      .send({ name: "Mine now" });
+    const onHidden = await request(app)
+      .patch(`${api}/${hidden.id}`)
+      .set("Authorization", bob.auth)
+      .send({ name: "Mine now" });
+
+    expect(onShared.status).toBe(403);
+    expect(onShared.body.error.code).toBe("FORBIDDEN");
+    expect(onHidden.status).toBe(404);
+    expect((await SquadModel.findById(shared.id))?.name).toBe("My XI");
+  });
+});
+
+describe("DELETE /squads/:id", () => {
+  it("deletes the owner's squad", async () => {
+    const squad = await createSquad();
+    const res = await request(app).delete(`${api}/${squad.id}`).set("Authorization", alice.auth);
+    expect(res.status).toBe(204);
+    expect(await SquadModel.countDocuments()).toBe(0);
+  });
+
+  it("won't delete someone else's squad", async () => {
+    const shared = await createSquad(alice.auth, { visibility: "public" });
+    const res = await request(app).delete(`${api}/${shared.id}`).set("Authorization", bob.auth);
+    expect(res.status).toBe(403);
+    expect(await SquadModel.countDocuments()).toBe(1);
+  });
+
+  it("requires a signed-in user", async () => {
+    const squad = await createSquad();
+    expect((await request(app).delete(`${api}/${squad.id}`)).status).toBe(401);
+  });
+});

@@ -71,9 +71,13 @@ GET    /players?position=&nation=&league=&minRating=&maxRating=&q=&cursor=&limit
 GET    /players/:id
 GET    /meta/formations  /meta/nations  /meta/leagues
 
-GET    /squads/me
-POST   /squads              PATCH /squads/:id      DELETE /squads/:id
-GET    /squads/:id          (public or owner)
+GET    /squads/me           (auth) own squads, newest first, all of them (max 100 per user)
+POST   /squads              (auth) { name, formation, slots?: { slotId, player }[], visibility? } → 201
+PATCH  /squads/:id          (owner) any of name/formation/slots/visibility
+DELETE /squads/:id          (owner) → 204
+GET    /squads/:id          public: anyone, signed out too; private: owner only (others 404)
+       Squads come back with slots[].player populated and owner as { id, name, avatar }.
+       Slot ids per formation: FORMATION_SLOTS in squads/squad.constants.ts (gk, lb, lcb, …, st).
 POST   /squads/:id/remix
 POST   /squads/:id/like     DELETE /squads/:id/like
 GET    /squads/:id/comments POST /squads/:id/comments
