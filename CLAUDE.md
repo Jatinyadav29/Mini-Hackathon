@@ -33,7 +33,7 @@ docs/     Project docs (source of truth for plan + progress)
 cd client && npm install && npm run dev      # http://localhost:5173
 cd client && npm run build && npm run lint
 
-# server (copy server/.env.example to server/.env first)
+# server (copy server/.env.example to server/.env first; needs MongoDB at MONGO_URI)
 cd server && npm install && npm run dev      # http://localhost:4000/api/v1/health
 cd server && npm run typecheck && npm run lint && npm test && npm run build
 cd server && npm start                       # runs dist/server.js

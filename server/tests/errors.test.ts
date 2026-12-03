@@ -1,4 +1,5 @@
 import express from "express";
+import mongoose from "mongoose";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -90,5 +91,55 @@ describe("errorHandler", () => {
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe("VALIDATION_ERROR");
     expect(res.body.error.details[0].path).toBe("n");
+  });
+});
+
+describe("errorHandler with Mongoose errors", () => {
+  const Thing = mongoose.model(
+    "ErrorTestThing",
+    new mongoose.Schema({ name: { type: String, required: true } }),
+  );
+
+  const mongoApp = express();
+  mongoApp.get("/validation", async () => {
+    await new Thing({}).validate();
+  });
+  mongoApp.get("/cast", () => {
+    throw new mongoose.Error.CastError("ObjectId", "nope", "_id");
+  });
+  mongoApp.get("/duplicate", () => {
+    throw Object.assign(new Error("E11000 duplicate key"), {
+      code: 11000,
+      keyValue: { email: "a@x.io" },
+    });
+  });
+  mongoApp.use(errorHandler);
+
+  it("maps a ValidationError to 400 VALIDATION_ERROR", async () => {
+    const res = await request(mongoApp).get("/validation");
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatchObject({
+      code: "VALIDATION_ERROR",
+      details: [{ path: "name", message: expect.any(String) }],
+    });
+  });
+
+  it("maps a bad ObjectId to 400 INVALID_ID", async () => {
+    const res = await request(mongoApp).get("/cast");
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("INVALID_ID");
+  });
+
+  it("maps a duplicate key to 409 CONFLICT without echoing the value", async () => {
+    const res = await request(mongoApp).get("/duplicate");
+
+    expect(res.status).toBe(409);
+    expect(res.body.error).toEqual({
+      code: "CONFLICT",
+      message: "email already exists",
+      details: { fields: ["email"] },
+    });
   });
 });

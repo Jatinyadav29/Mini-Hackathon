@@ -1,0 +1,50 @@
+import { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
+import { toJSONOptions } from "../../lib/db/toJSON.js";
+import { FORMATIONS, SQUAD_MODES, SQUAD_SIZE, SQUAD_VISIBILITIES } from "./squad.constants.js";
+
+const slotSchema = new Schema(
+  {
+    /** Matches a slot id in the formation's data (e.g. "st", "lcb"). */
+    slotId: { type: String, required: true, trim: true },
+    player: { type: Schema.Types.ObjectId, ref: "Player", required: true },
+  },
+  { _id: false },
+);
+
+const squadSchema = new Schema(
+  {
+    owner: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    name: { type: String, required: true, trim: true, maxlength: 40 },
+    formation: { type: String, enum: FORMATIONS, required: true },
+    slots: {
+      type: [slotSchema],
+      default: [],
+      validate: [
+        {
+          validator: (slots: { slotId: string }[]) => slots.length <= SQUAD_SIZE,
+          message: `can hold at most ${SQUAD_SIZE} players`,
+        },
+        {
+          validator: (slots: { slotId: string }[]) =>
+            new Set(slots.map((slot) => slot.slotId)).size === slots.length,
+          message: "has the same slot twice",
+        },
+      ],
+    },
+    /** Computed server-side on save, never trusted from the client. */
+    ovr: { type: Number, default: 0, min: 0, max: 99 },
+    chemistry: { type: Number, default: 0, min: 0 },
+    mode: { type: String, enum: SQUAD_MODES, default: "free" },
+    visibility: { type: String, enum: SQUAD_VISIBILITIES, default: "private" },
+    likesCount: { type: Number, default: 0, min: 0 },
+    remixedFrom: { type: Schema.Types.ObjectId, ref: "Squad" },
+  },
+  { timestamps: true, toJSON: toJSONOptions() },
+);
+
+squadSchema.index({ visibility: 1, likesCount: -1 });
+squadSchema.index({ owner: 1, createdAt: -1 });
+
+export type Squad = InferSchemaType<typeof squadSchema>;
+export type SquadDocument = HydratedDocument<Squad>;
+export const SquadModel = model("Squad", squadSchema);

@@ -1,8 +1,18 @@
 import { createApp } from "./app.js";
+import { connectDb, disconnectDb } from "./config/db.js";
 import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
+
+if (!env.MONGO_URI) throw new Error("MONGO_URI missing"); // env.ts already enforces this outside tests
+
+try {
+  await connectDb(env.MONGO_URI);
+} catch (error) {
+  logger.fatal({ err: error }, "could not connect to MongoDB");
+  process.exit(1);
+}
 
 const server = createApp().listen(env.PORT, () => {
   logger.info(`API listening on http://localhost:${env.PORT}/api/v1 (${env.NODE_ENV})`);
@@ -20,14 +30,17 @@ function shutdown(signal: NodeJS.Signals) {
   shuttingDown = true;
   logger.info(`${signal} received, shutting down`);
 
-  // Stop accepting connections, let in-flight requests finish, then exit.
-  server.close((error) => {
-    if (error) {
-      logger.error({ err: error }, "error while closing server");
+  // Stop accepting connections, let in-flight requests finish, then close MongoDB and exit.
+  server.close(async (error) => {
+    if (error) logger.error({ err: error }, "error while closing server");
+    try {
+      await disconnectDb();
+      logger.info("server closed");
+      process.exit(error ? 1 : 0);
+    } catch (dbError) {
+      logger.error({ err: dbError }, "error while closing MongoDB");
       process.exit(1);
     }
-    logger.info("server closed");
-    process.exit(0);
   });
   server.closeIdleConnections();
 

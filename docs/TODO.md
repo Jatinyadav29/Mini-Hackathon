@@ -10,7 +10,7 @@ Work top to bottom. One item at a time. Tick `[x]` when done and log it in `PROG
 ## Phase 1 — Foundation (backend + TS)
 ### Server
 - [x] Scaffold `server/` (Express 5 + TS, tsx watch, env validation with Zod, pino, helmet, cors, error handler)
-- [ ] MongoDB connection + models: User, Player, Squad, RefreshToken
+- [x] MongoDB connection + models: User, Player, Squad, RefreshToken
 - [ ] Auth module: register/login/refresh/logout/me, bcrypt, rotating refresh tokens
 - [ ] Players module: filtered + paginated search, indexes
 - [ ] Seed script: import players (pick data source, ≥ 1000 players with stats) + Cloudinary upload
