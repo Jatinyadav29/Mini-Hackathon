@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSelector, useDispatch } from "react-redux";
+import { useAppDispatch, useAppSelector } from "@/app/hooks";
 import { useNavigate } from "react-router";
 import {
   setSlotPlayer,
@@ -9,8 +9,9 @@ import {
   resetDraft,
 } from "../Redux/Features/draftSlice";
 import { Plus, X, UserCheck, RotateCcw, Save, ShieldAlert } from "lucide-react";
+import type { PitchSlot, Player } from "@/types";
 
-const PITCH_SLOTS = [
+const PITCH_SLOTS: PitchSlot[] = [
   {
     id: "slot_lw",
     label: "Left Wing",
@@ -91,13 +92,13 @@ const PITCH_SLOTS = [
 ];
 
 export default function Draft() {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const playerPool = useSelector((state) => state.draft.playerPool);
-  const activeDraft = useSelector((state) => state.draft.activeDraft);
-  const squadName = useSelector((state) => state.draft.squadName);
+  const playerPool = useAppSelector((state) => state.draft.playerPool);
+  const activeDraft = useAppSelector((state) => state.draft.activeDraft);
+  const squadName = useAppSelector((state) => state.draft.squadName);
 
-  const [activeSlot, setActiveSlot] = useState(null);
+  const [activeSlot, setActiveSlot] = useState<PitchSlot | null>(null);
 
   const draftedCount = Object.keys(activeDraft).length;
   const lockedPlayerIds = Object.values(activeDraft).map((p) => p.id);
@@ -119,7 +120,8 @@ export default function Draft() {
       )
     : [];
 
-  const handleSelectPlayer = (player) => {
+  const handleSelectPlayer = (player: Player) => {
+    if (!activeSlot) return;
     dispatch(setSlotPlayer({ slotId: activeSlot.id, player }));
     setActiveSlot(null);
   };
@@ -340,7 +342,14 @@ export default function Draft() {
   );
 }
 
-function PitchSlotCard({ slot, player, onSelect, onRemove }) {
+interface PitchSlotCardProps {
+  slot: PitchSlot;
+  player: Player | undefined;
+  onSelect: () => void;
+  onRemove: () => void;
+}
+
+function PitchSlotCard({ slot, player, onSelect, onRemove }: PitchSlotCardProps) {
   if (player) {
     return (
       <div className="relative group transition-all duration-200 hover:scale-[1.03] w-full">

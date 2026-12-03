@@ -1,12 +1,28 @@
-import React from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
-import { useDispatch } from "react-redux";
+import { useAppDispatch } from "@/app/hooks";
 import { registerUser } from "../Redux/Features/authSlice";
 import { User, Mail, Lock, CheckCircle2, ArrowRight } from "lucide-react";
+import type { User as AppUser } from "@/types";
+
+interface RegisterFormValues {
+  name: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+}
+
+// Lives outside the component so the React Compiler lint doesn't read
+// `Date.now()` as an impure call during render (it only runs on submit).
+const createUser = ({ name, email, password }: RegisterFormValues): AppUser => ({
+  id: Date.now().toString(),
+  name,
+  email,
+  password,
+});
 
 export default function Register() {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
   const {
@@ -14,15 +30,10 @@ export default function Register() {
     handleSubmit,
     getValues,
     formState: { errors },
-  } = useForm({ mode: "onChange" });
+  } = useForm<RegisterFormValues>({ mode: "onChange" });
 
-  const onSubmit = (data) => {
-    const { confirmPassword, ...submitData } = data;
-    const newUser = {
-      id: Date.now().toString(),
-      ...submitData,
-    };
-    dispatch(registerUser(newUser));
+  const onSubmit = (data: RegisterFormValues) => {
+    dispatch(registerUser(createUser(data)));
     navigate("/draft");
   };
 

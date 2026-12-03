@@ -1,9 +1,9 @@
-import React from "react";
 import { useParams, useNavigate } from "react-router";
-import { useSelector } from "react-redux";
-import { ArrowLeft, ShieldAlert, Calendar, Trophy } from "lucide-react";
+import { useAppSelector } from "@/app/hooks";
+import { ArrowLeft, ShieldAlert, Calendar } from "lucide-react";
+import type { PitchSlot, Player } from "@/types";
 
-const PITCH_SLOTS = [
+const PITCH_SLOTS: PitchSlot[] = [
   {
     id: "slot_lw",
     label: "Left Wing",
@@ -84,10 +84,10 @@ const PITCH_SLOTS = [
 ];
 
 export default function SquadViewer() {
-  const { squadId } = useParams();
+  const { squadId } = useParams<{ squadId: string }>();
   const navigate = useNavigate();
 
-  const savedSquads = useSelector((state) => state.draft.savedSquads);
+  const savedSquads = useAppSelector((state) => state.draft.savedSquads);
   const squad = savedSquads.find((s) => s.id === squadId);
 
   if (!squad) {
@@ -217,7 +217,12 @@ export default function SquadViewer() {
   );
 }
 
-function ViewSlotCard({ slot, player }) {
+interface ViewSlotCardProps {
+  slot: PitchSlot;
+  player: Player | undefined;
+}
+
+function ViewSlotCard({ slot, player }: ViewSlotCardProps) {
   if (!player) {
     return (
       <div className="w-full border-2 border-dashed border-slate-800/80 bg-black/40 rounded-2xl sm:rounded-3xl p-1.5 sm:p-4 flex flex-col items-center justify-center min-h-36.25 sm:min-h-48.75 md:min-h-52.5">

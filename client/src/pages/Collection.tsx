@@ -1,19 +1,17 @@
-import { useSelector, useDispatch } from "react-redux";
+import { useAppDispatch, useAppSelector } from "@/app/hooks";
 import { useNavigate } from "react-router";
 import { deleteSquad } from "../Redux/Features/draftSlice";
 import {
-  FolderKanban,
   Trash2,
   Eye,
   Plus,
   Calendar,
-  Trophy,
 } from "lucide-react";
 
 export default function Collection() {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const savedSquads = useSelector((state) => state.draft.savedSquads);
+  const savedSquads = useAppSelector((state) => state.draft.savedSquads);
 
   return (
     <div className="min-h-screen bg-[#000000] text-slate-100 font-['Outfit'] selection:bg-blue-600 selection:text-white pb-20 px-4 sm:px-6 md:px-8 pt-6 sm:pt-10">
