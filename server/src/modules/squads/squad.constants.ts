@@ -18,7 +18,10 @@ export const MAX_SQUADS_PER_USER = 100;
 export interface FormationSlot {
   /** Stable id stored in `Squad.slots[].slotId`. */
   id: string;
-  /** The position the slot is drawn as. Not enforced: any player can fill any slot. */
+  /**
+   * The position the slot is drawn as. Not enforced: any player can fill any slot. Unused by the
+   * server today; kept for `calcChemistry()` (out-of-position cost) and `/meta/formations`.
+   */
   position: Position;
 }
 
