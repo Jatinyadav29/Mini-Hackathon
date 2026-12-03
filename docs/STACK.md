@@ -33,7 +33,7 @@ Only these libraries are approved. Propose additions in `DECISIONS.md` first.
 | DB | MongoDB + Mongoose |
 | Cache / rate-limit / sessions | Redis (ioredis) |
 | Validation | Zod |
-| Auth | JWT access (15m) + refresh (7d, rotating, httpOnly cookie), bcrypt, Passport Google OAuth |
+| Auth | JWT access (15m, `jsonwebtoken`) + opaque refresh (7d, rotating, httpOnly cookie), bcrypt, Passport Google OAuth |
 | Email | Nodemailer |
 | Media | Cloudinary (player cutouts) |
 | Realtime | Socket.IO (Phase 4) |

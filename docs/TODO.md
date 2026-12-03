@@ -11,12 +11,12 @@ Work top to bottom. One item at a time. Tick `[x]` when done and log it in `PROG
 ### Server
 - [x] Scaffold `server/` (Express 5 + TS, tsx watch, env validation with Zod, pino, helmet, cors, error handler)
 - [x] MongoDB connection + models: User, Player, Squad, RefreshToken
-- [ ] Auth module: register/login/refresh/logout/me, bcrypt, rotating refresh tokens
+- [x] Auth module: register/login/refresh/logout/me, bcrypt, rotating refresh tokens
 - [ ] Players module: filtered + paginated search, indexes
 - [ ] Seed script: import players (pick data source, ≥ 1000 players with stats) + Cloudinary upload
 - [ ] Squads module: CRUD + ownership checks + visibility
 - [ ] Rate limiting (Redis store) on auth routes
-- [ ] Tests: auth + squads (Vitest + Supertest + mongodb-memory-server)
+- [ ] Tests: auth + squads (Vitest + Supertest + mongodb-memory-server). Auth tests + `tests/helpers/db.ts` already landed with the auth module.
 - [ ] `.env.example` for both apps
 ### Client
 - [x] Migrate client to TypeScript (`tsconfig`, rename files, type the slices and player data)
