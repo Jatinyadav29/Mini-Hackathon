@@ -1,4 +1,5 @@
 import { X, UserCheck, ShieldAlert } from "lucide-react";
+import { countryCode, playerAvatarUrl } from "@/lib/player";
 import type { PitchSlot, Player } from "@/types";
 
 interface PlayerPickerModalProps {
@@ -56,12 +57,7 @@ export default function PlayerPickerModal({
                 {/* Image */}
                 <div className="my-1 flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-800 bg-black/60 transition duration-200 group-hover:scale-105 sm:h-24 sm:w-24">
                   <img
-                    src={
-                      candidate.image ||
-                      `https://ui-avatars.com/api/?name=${encodeURIComponent(
-                        candidate.name,
-                      )}&background=0284c7&color=fff`
-                    }
+                    src={playerAvatarUrl(candidate)}
                     alt={candidate.name}
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover"
@@ -75,9 +71,7 @@ export default function PlayerPickerModal({
                   </h4>
                   <p className="flex items-center justify-center gap-1 font-['Kodchasan'] text-[11px] text-zinc-400">
                     <span>{candidate.flag || "⚽"}</span>
-                    <span>
-                      {candidate.country ? candidate.country.slice(0, 3).toUpperCase() : "N/A"}
-                    </span>
+                    <span>{countryCode(candidate)}</span>
                   </p>
                 </div>
 
