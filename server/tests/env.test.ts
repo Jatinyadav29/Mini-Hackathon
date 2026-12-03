@@ -29,11 +29,20 @@ describe("parseEnv", () => {
     expect(paths).toEqual(expect.arrayContaining(["PORT", "JWT_ACCESS_SECRET"]));
   });
 
-  it("requires CLIENT_ORIGIN in production", () => {
+  it("requires CLIENT_ORIGIN and REDIS_URL in production", () => {
     const result = parseEnv({ ...REQUIRED, NODE_ENV: "production" });
 
     expect(result.success).toBe(false);
-    expect(result.error?.issues[0]?.path).toEqual(["CLIENT_ORIGIN"]);
+    expect(result.error?.issues.map((i) => i.path)).toEqual([["CLIENT_ORIGIN"], ["REDIS_URL"]]);
+  });
+
+  it("checks REDIS_URL's scheme and parses TRUST_PROXY", () => {
+    expect(parseEnv({ ...REQUIRED, REDIS_URL: "localhost:6379" }).success).toBe(false);
+    expect(parseEnv({ ...REQUIRED, TRUST_PROXY: "-1" }).success).toBe(false);
+
+    const result = parseEnv({ ...REQUIRED, REDIS_URL: "rediss://h:6380", TRUST_PROXY: "1" });
+    expect(result.data).toMatchObject({ REDIS_URL: "rediss://h:6380", TRUST_PROXY: 1 });
+    expect(parseEnv(REQUIRED).data?.TRUST_PROXY).toBe(0);
   });
 
   it("requires a mongodb:// MONGO_URI and a JWT_ACCESS_SECRET", () => {
