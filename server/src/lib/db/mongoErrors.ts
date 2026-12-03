@@ -3,6 +3,15 @@ import { AppError } from "../AppError.js";
 
 const DUPLICATE_KEY = 11000;
 
+/** A unique-index violation (MongoServerError 11000). Duck-typed so we don't import the driver. */
+export function isDuplicateKeyError(
+  err: unknown,
+): err is { code: 11000; keyValue?: Record<string, unknown> } {
+  return (
+    typeof err === "object" && err !== null && (err as { code?: unknown }).code === DUPLICATE_KEY
+  );
+}
+
 /**
  * Maps the Mongoose / MongoDB errors a client can cause to AppErrors. Returns undefined for
  * anything else (e.g. a lost connection), which stays a 500.
@@ -22,10 +31,8 @@ export function fromMongoError(err: unknown): AppError | undefined {
       : new AppError(400, "BAD_REQUEST", `Invalid value for ${err.path}`);
   }
 
-  // MongoServerError from the driver. Duck-typed so we don't import the driver directly.
-  const { code, keyValue } = (err ?? {}) as { code?: unknown; keyValue?: Record<string, unknown> };
-  if (code === DUPLICATE_KEY) {
-    const fields = Object.keys(keyValue ?? {});
+  if (isDuplicateKeyError(err)) {
+    const fields = Object.keys(err.keyValue ?? {});
     const label = fields.length > 0 ? fields.join(", ") : "Resource";
     // Values are deliberately not echoed back.
     return new AppError(409, "CONFLICT", `${label} already exists`, { fields });

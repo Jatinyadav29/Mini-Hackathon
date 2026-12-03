@@ -1,51 +1,38 @@
-import type { Request, RequestHandler, Response } from "express";
+import type { RequestHandler, Response } from "express";
 import type { ApiSuccess } from "../../lib/api.js";
 import { authUserId } from "../../middleware/requireAuth.js";
 import type { UserDocument } from "../users/user.model.js";
-import { clearRefreshCookie, setRefreshCookie } from "./auth.cookies.js";
-import { REFRESH_COOKIE } from "./auth.constants.js";
+import { clearRefreshCookie, readRefreshCookie, setRefreshCookie } from "./auth.cookies.js";
 import type { LoginInput, RegisterInput } from "./auth.schema.js";
 import * as authService from "./auth.service.js";
 
 type SessionBody = ApiSuccess<{ user: UserDocument; accessToken: string }>;
+type SessionHandler<Body = unknown> = RequestHandler<Record<string, string>, SessionBody, Body>;
 
 function sendSession(res: Response<SessionBody>, session: authService.Session, status = 200) {
-  setRefreshCookie(res, session.refreshToken.raw, session.refreshToken.expiresAt);
+  setRefreshCookie(res, session.refreshToken);
   res.status(status).json({ data: { user: session.user, accessToken: session.accessToken } });
 }
 
-function refreshCookie(req: Request): string | undefined {
-  const value: unknown = req.cookies?.[REFRESH_COOKIE];
-  return typeof value === "string" && value.length > 0 ? value : undefined;
-}
-
-export const register: RequestHandler<Record<string, string>, SessionBody, RegisterInput> = async (
-  req,
-  res,
-) => {
+export const register: SessionHandler<RegisterInput> = async (req, res) => {
   sendSession(res, await authService.register(req.body), 201);
 };
 
-export const login: RequestHandler<Record<string, string>, SessionBody, LoginInput> = async (
-  req,
-  res,
-) => {
+export const login: SessionHandler<LoginInput> = async (req, res) => {
   sendSession(res, await authService.login(req.body));
 };
 
-export const refresh: RequestHandler = async (req, res) => {
-  const raw = refreshCookie(req);
+export const refresh: SessionHandler = async (req, res) => {
   try {
-    if (!raw) throw authService.missingRefreshToken();
-    sendSession(res, await authService.refresh(raw));
+    sendSession(res, await authService.refresh(readRefreshCookie(req)));
   } catch (error) {
-    clearRefreshCookie(res);
+    clearRefreshCookie(res); // a failed refresh never leaves a dead cookie behind
     throw error;
   }
 };
 
 export const logout: RequestHandler = async (req, res) => {
-  await authService.logout(refreshCookie(req));
+  await authService.logout(readRefreshCookie(req));
   clearRefreshCookie(res);
   res.status(204).end();
 };

@@ -5,8 +5,6 @@ import { logger } from "./config/logger.js";
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 
-if (!env.MONGO_URI) throw new Error("MONGO_URI missing"); // env.ts already enforces this outside tests
-
 try {
   await connectDb(env.MONGO_URI);
 } catch (error) {

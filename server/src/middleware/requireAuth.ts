@@ -1,6 +1,6 @@
 import type { Request, RequestHandler } from "express";
 import { AppError } from "../lib/AppError.js";
-import { verifyAccessToken } from "../modules/auth/auth.tokens.js";
+import { verifyAccessToken } from "../modules/auth/accessToken.js";
 
 /** Requires `Authorization: Bearer <access token>` and sets `req.auth.userId`. */
 export const requireAuth: RequestHandler = (req, _res, next) => {
