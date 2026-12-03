@@ -8,15 +8,8 @@ Work top to bottom. One item at a time. Tick `[x]` when done and log it in `PROG
 - [ ] Vercel: set project Root Directory to `client` (manual, in Vercel dashboard) before merging to `main`
 
 ## Phase 1 — Foundation (backend + TS)
-### Client
-- [x] Migrate client to TypeScript (`tsconfig`, rename files, type the slices and player data)
-- [x] Add Prettier, Husky + lint-staged
-- [x] Restructure to feature folders (see ARCHITECTURE.md)
-- [ ] Add TanStack Query + axios instance with refresh interceptor
-- [ ] Replace localStorage auth with API auth (login, register, logout, `/me`)
-- [ ] Squads: save/load/delete via API, working share links `/squad/:id`
 ### Server
-- [ ] Scaffold `server/` (Express 5 + TS, tsx watch, env validation with Zod, pino, helmet, cors, error handler)
+- [x] Scaffold `server/` (Express 5 + TS, tsx watch, env validation with Zod, pino, helmet, cors, error handler)
 - [ ] MongoDB connection + models: User, Player, Squad, RefreshToken
 - [ ] Auth module: register/login/refresh/logout/me, bcrypt, rotating refresh tokens
 - [ ] Players module: filtered + paginated search, indexes
@@ -25,6 +18,13 @@ Work top to bottom. One item at a time. Tick `[x]` when done and log it in `PROG
 - [ ] Rate limiting (Redis store) on auth routes
 - [ ] Tests: auth + squads (Vitest + Supertest + mongodb-memory-server)
 - [ ] `.env.example` for both apps
+### Client
+- [x] Migrate client to TypeScript (`tsconfig`, rename files, type the slices and player data)
+- [x] Add Prettier, Husky + lint-staged
+- [x] Restructure to feature folders (see ARCHITECTURE.md)
+- [ ] Add TanStack Query + axios instance with refresh interceptor
+- [ ] Replace localStorage auth with API auth (login, register, logout, `/me`)
+- [ ] Squads: save/load/delete via API, working share links `/squad/:id`
 
 ## Phase 2 — Game + UI overhaul
 - [ ] Design tokens (`tokens.css`) + shadcn/ui setup
