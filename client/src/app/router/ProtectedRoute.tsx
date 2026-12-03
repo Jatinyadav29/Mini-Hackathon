@@ -2,11 +2,11 @@ import { useAppSelector } from "@/app/hooks";
 import type { ReactNode } from "react";
 import { Navigate } from "react-router";
 
-interface ProtectedRoutesProps {
+interface ProtectedRouteProps {
   children: ReactNode;
 }
 
-const ProtectedRoutes = ({ children }: ProtectedRoutesProps) => {
+const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
   const currentUser = useAppSelector((state) => state.auth.currentUser);
 
   if (!currentUser) {
@@ -16,4 +16,4 @@ const ProtectedRoutes = ({ children }: ProtectedRoutesProps) => {
   return children;
 };
 
-export default ProtectedRoutes;
+export default ProtectedRoute;

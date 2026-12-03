@@ -1,6 +1,6 @@
 import { useAppDispatch, useAppSelector } from "@/app/hooks";
 import { useNavigate } from "react-router";
-import { deleteSquad } from "../Redux/Features/draftSlice";
+import { deleteSquad } from "@/features/draft/draftSlice";
 import { Trash2, Eye, Plus, Calendar } from "lucide-react";
 
 export default function Collection() {

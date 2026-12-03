@@ -1,14 +1,14 @@
 import { Routes, Route } from "react-router";
-import Home from "../pages/Home";
-import Login from "../pages/Login";
-import Register from "../pages/Register";
-import Draft from "../pages/Draft";
-import Collection from "../pages/Collection";
-import SquadViewer from "../pages/SquadViewer";
-import About from "../pages/About";
-import NotFound from "../pages/NotFound";
-import ProtectedRoutes from "./ProtectedRoutes";
-import PublicRoutes from "./PublicRoutes";
+import Home from "@/features/marketing/pages/Home";
+import Login from "@/features/auth/pages/Login";
+import Register from "@/features/auth/pages/Register";
+import Draft from "@/features/draft/pages/Draft";
+import Collection from "@/features/squads/pages/Collection";
+import SquadViewer from "@/features/squads/pages/SquadViewer";
+import About from "@/features/marketing/pages/About";
+import NotFound from "@/components/NotFound";
+import ProtectedRoute from "./ProtectedRoute";
+import PublicRoute from "./PublicRoute";
 
 const AppRoutes = () => {
   return (
@@ -18,50 +18,50 @@ const AppRoutes = () => {
       <Route
         path="/login"
         element={
-          <PublicRoutes>
+          <PublicRoute>
             <Login />
-          </PublicRoutes>
+          </PublicRoute>
         }
       />
       <Route
         path="/register"
         element={
-          <PublicRoutes>
+          <PublicRoute>
             <Register />
-          </PublicRoutes>
+          </PublicRoute>
         }
       />
 
       <Route
         path="/draft"
         element={
-          <ProtectedRoutes>
+          <ProtectedRoute>
             <Draft />
-          </ProtectedRoutes>
+          </ProtectedRoute>
         }
       />
       <Route
         path="/collection"
         element={
-          <ProtectedRoutes>
+          <ProtectedRoute>
             <Collection />
-          </ProtectedRoutes>
+          </ProtectedRoute>
         }
       />
       <Route
         path="/squad/:squadId"
         element={
-          <ProtectedRoutes>
+          <ProtectedRoute>
             <SquadViewer />
-          </ProtectedRoutes>
+          </ProtectedRoute>
         }
       />
       <Route
         path="/about"
         element={
-          <ProtectedRoutes>
+          <ProtectedRoute>
             <About />
-          </ProtectedRoutes>
+          </ProtectedRoute>
         }
       />
 

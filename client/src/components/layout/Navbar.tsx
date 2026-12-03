@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router";
 import { useAppDispatch, useAppSelector } from "@/app/hooks";
-import { logoutUser } from "../Redux/Features/authSlice";
-import { clearAllSquadData } from "../Redux/Features/draftSlice";
+import { logoutUser } from "@/features/auth/authSlice";
+import { clearAllSquadData } from "@/features/draft/draftSlice";
 import { LogOut, AlertTriangle, X, Menu } from "lucide-react";
 
 export default function Navbar() {

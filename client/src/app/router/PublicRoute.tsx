@@ -2,11 +2,11 @@ import { useAppSelector } from "@/app/hooks";
 import type { ReactNode } from "react";
 import { Navigate } from "react-router";
 
-interface PublicRoutesProps {
+interface PublicRouteProps {
   children: ReactNode;
 }
 
-const PublicRoutes = ({ children }: PublicRoutesProps) => {
+const PublicRoute = ({ children }: PublicRouteProps) => {
   const currentUser = useAppSelector((state) => state.auth.currentUser);
 
   if (currentUser) {
@@ -16,4 +16,4 @@ const PublicRoutes = ({ children }: PublicRoutesProps) => {
   return children;
 };
 
-export default PublicRoutes;
+export default PublicRoute;

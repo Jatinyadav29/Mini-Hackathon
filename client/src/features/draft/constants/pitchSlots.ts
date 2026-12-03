@@ -1,0 +1,81 @@
+import type { PitchSlot } from "@/types";
+
+export const PITCH_SLOTS: PitchSlot[] = [
+  {
+    id: "slot_lw",
+    label: "Left Wing",
+    category: "FWD",
+    row: "FWD",
+    posCode: "LW",
+  },
+  {
+    id: "slot_st",
+    label: "Striker",
+    category: "FWD",
+    row: "FWD",
+    posCode: "ST",
+  },
+  {
+    id: "slot_rw",
+    label: "Right Wing",
+    category: "FWD",
+    row: "FWD",
+    posCode: "RW",
+  },
+  {
+    id: "slot_cm1",
+    label: "Left Mid",
+    category: "MID",
+    row: "MID",
+    posCode: "CM",
+  },
+  {
+    id: "slot_cm2",
+    label: "Central Mid",
+    category: "MID",
+    row: "MID",
+    posCode: "CAM",
+  },
+  {
+    id: "slot_cam",
+    label: "Right Mid",
+    category: "MID",
+    row: "MID",
+    posCode: "CM",
+  },
+  {
+    id: "slot_lb",
+    label: "Left Back",
+    category: "DEF",
+    row: "DEF",
+    posCode: "LB",
+  },
+  {
+    id: "slot_cb1",
+    label: "Center Back 1",
+    category: "DEF",
+    row: "DEF",
+    posCode: "CB",
+  },
+  {
+    id: "slot_cb2",
+    label: "Center Back 2",
+    category: "DEF",
+    row: "DEF",
+    posCode: "CB",
+  },
+  {
+    id: "slot_rb",
+    label: "Right Back",
+    category: "DEF",
+    row: "DEF",
+    posCode: "RB",
+  },
+  {
+    id: "slot_gk",
+    label: "Goalkeeper",
+    category: "GK",
+    row: "GK",
+    posCode: "GK",
+  },
+];
