@@ -31,3 +31,6 @@ coverage
 
 # Seed data (Kaggle CSV + seed cache), see server/README.md
 server/data/
+
+# Local design references (third-party art, not ours to commit)
+reference images/
