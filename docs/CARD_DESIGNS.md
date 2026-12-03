@@ -1,0 +1,129 @@
+# Card Designs
+
+Multiple **original** player-card designs, not one. Each design is a *variant* with its own frame shape, material, and motion. All variants share the same anatomy and props, so swapping a design is just a different `variant`.
+
+> FC-inspired, never FC-copied: no EA logos, fonts, or exact frame art. No code copied from GPL projects. Write our own CSS.
+
+## Shared anatomy
+```
+┌──────────────┐  frame (clip-path shape per variant)
+│ 91        🇫🇷 │  rating (Kodchasan) · position · nation flag
+│ ST            │
+│   [cutout]    │  player image (Cloudinary, transparent PNG)
+│  K. MBAPPÉ    │  name (Outfit, uppercase, tracking)
+│ PAC 97 SHO 90 │  6 stats, 2 rows (hidden on `mini`)
+│ PAS 80 DRI 92 │
+│ DEF 36 PHY 78 │
+└──────────────┘
+  + .shine layer (material effect)  + .glare layer (follows pointer)
+```
+
+## Component contract
+```tsx
+<PlayerCard
+  player={player}
+  variant?: CardVariant      // auto-resolved if omitted
+  size?: 'mini' | 'sm' | 'md' | 'lg'   // mini = pitch chip, lg = showcase/detail
+  interactive?: boolean      // tilt + glare (auto-off on touch & reduced motion)
+  faceDown?: boolean         // for draft reveal
+  selected?: boolean
+  layoutId?: string          // for card→slot flight
+/>
+```
+- The root element gets `data-variant="prism"` and CSS vars `--mx --my` (pointer %, 0–100), `--rx --ry` (tilt deg), `--hyp` (distance from center, 0–1). One `usePointerTilt()` hook writes them via `requestAnimationFrame`, eased back with a Motion spring on leave.
+- Each variant = one CSS file `client/src/styles/cards/<variant>.css` scoped by `[data-variant="<variant>"]`, plus an entry in `cardVariants.ts` (label, shape, text colors, which layers it uses).
+- Sizes: `mini` 64×88, `sm` 120×168, `md` 180×252, `lg` 300×420 (ratio 5:7).
+
+## Auto-resolution (`resolveVariant(player)`)
+First match wins:
+1. `player.cardVariant` (explicitly set in DB): icon, hero, nation, neon, frost…
+2. rating ≥ 90 → `obsidian`
+3. rating 86–89 → `prism`
+4. rating 75–85 → `crown`
+5. rating 65–74 → `chrome`
+6. else → `forged`
+
+The user can also pick a **card theme** for the whole squad view (e.g. all `nation`), stored per squad.
+
+---
+
+## The variants
+
+### 1. Forged (bronze, OVR < 65)
+- **Look:** brushed bronze, warm and matte, darker bottom.
+- **Shape:** classic rounded shield, notched top corners.
+- **Technique:** `repeating-linear-gradient` (1px lines, very low alpha) over a bronze `linear-gradient`; slight `filter: contrast(1.05)`.
+- **Motion:** soft glare only.
+
+### 2. Chrome (silver, 65–74)
+- **Look:** polished silver with a cool blue tint.
+- **Shape:** same shield, thinner border.
+- **Technique:** `conic-gradient` metal from `--mx`/`--my`, so the reflection rotates as you tilt.
+- **Motion:** a light streak sweeps across on hover (translateX on a skewed gradient bar).
+
+### 3. Crown (gold, 75–85)
+- **Look:** rich gold, embossed inner frame line, subtle crown/laurel pattern watermark (our own SVG).
+- **Shape:** shield with a pointed bottom.
+- **Technique:** layered golds + `inset` box-shadow bevel + SVG pattern at 6% opacity.
+- **Motion:** diagonal light streak + glare.
+
+### 4. Prism (rare holo, 86–89)
+- **Look:** gold base with a rainbow holographic foil that shifts with the angle.
+- **Shape:** shield.
+- **Technique:** `.shine` = repeating rainbow `linear-gradient` with `background-position` driven by `--mx/--my`, `mix-blend-mode: color-dodge`, `filter: brightness() contrast()` tied to `--hyp`. Masked to the art area only (`mask-image`).
+- **Motion:** full tilt, glare, holo shift. On touch, a slow auto-shimmer.
+
+### 5. Obsidian (elite, 90+)
+- **Look:** black volcanic glass, thin gold hairlines, faint ember particles drifting up.
+- **Shape:** sharper, angular shield (hexagonal top).
+- **Technique:** dark radial gradient + noise (SVG `feTurbulence` data-URI) + gold `border-image`; embers = 6–10 absolutely positioned dots animated with transform/opacity.
+- **Motion:** embers loop, a gold rim light follows the pointer, a heavy "thud" scale on reveal.
+
+### 6. Neon (in-form / special event)
+- **Look:** near-black card with an animated glowing gradient border (cyan → magenta), synthwave grid floor behind the player.
+- **Shape:** rounded rectangle (deliberately different silhouette).
+- **Technique:** `@property --angle` + `conic-gradient(from var(--angle))` border animated 0→360deg; perspective grid via `linear-gradient` lines with `transform: rotateX(60deg)`; `drop-shadow` glow on text.
+- **Motion:** border spins, grid scrolls slowly, flicker on reveal.
+
+### 7. Marble (icons / legends)
+- **Look:** white-cream marble with gold leaf veins, serif-ish rating badge, museum-plaque feel.
+- **Shape:** arched top (like a monument).
+- **Technique:** SVG `feTurbulence` + `feColorMatrix` marble texture, gold veins via a second turbulence layer with `mix-blend-mode: multiply`; dark text for contrast.
+- **Motion:** gold leaf glints at a few hot spots near the pointer.
+
+### 8. Frost (future stars / young talents)
+- **Look:** icy glassmorphism, pale blue, crystalline sparkle.
+- **Shape:** rounded shield with a beveled glass edge.
+- **Technique:** `backdrop-filter: blur()` over a blurred copy of the player image, white inner border, sparkle = tiny star SVGs scaled in/out.
+- **Motion:** sparkles twinkle, the glass edge catches light with tilt.
+
+### 9. Nation (World Cup themed)
+- **Look:** colours pulled from the player's nation (2–3 colours from a `nationPalette` map), big faded nation code in the background, stripe pattern.
+- **Shape:** classic shield.
+- **Technique:** CSS vars `--n1 --n2 --n3` set inline from the palette; diagonal stripes via `repeating-linear-gradient`.
+- **Motion:** a waving flag effect (`clip-path` wave or SVG displacement) on hover.
+
+### 10. Halftone (hero / captain)
+- **Look:** comic-book pop art: halftone dots, thick ink outline, bold offset shadow, "speed lines" behind the player.
+- **Shape:** slightly skewed card (`transform: skew(-3deg)` on the frame, the content counter-skewed).
+- **Technique:** `radial-gradient` dot pattern, `repeating-conic-gradient` speed lines, hard `box-shadow: 6px 6px 0 #000`.
+- **Motion:** pop/scale with overshoot on reveal, speed lines rotate slowly.
+
+---
+
+## Card motion catalogue
+| Moment | Effect |
+|---|---|
+| Hover (desktop) | tilt ≤ 12°, glare follows pointer, scale 1.04 |
+| Pick from picker | `layoutId` flight to pitch slot; others fade out and drop |
+| Draft reveal | 5 face-down cards deal in (GSAP stagger), flip one by one (`rotateY` 180° with backface hidden); 86+ gets a light burst behind it, 90+ a short "walkout" (screen dims, beam of light, nation flag, then card) |
+| Remove from slot | card shrinks + fades, slot plus-icon pops in |
+| Squad complete | shine sweeps across all 11 cards in sequence + confetti |
+| Showcase (detail drawer) | `lg` card + stat radar chart, idle slow float |
+
+## Build order
+1. `PlayerCard` base + anatomy + sizes + `usePointerTilt` (no variants yet).
+2. Forged, Chrome, Crown (cheap and shared).
+3. Prism + Obsidian (the showpieces).
+4. Neon, Marble, Frost, Nation, Halftone.
+5. `/dev/cards` playground route (dev-only): every variant × size, toggle tilt / reduced motion / face-down. Used for visual QA and contrast checks.

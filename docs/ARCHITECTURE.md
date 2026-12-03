@@ -1,0 +1,79 @@
+# Architecture
+
+## Monorepo layout (target)
+```
+client/
+  src/
+    app/            # providers, router, query client, store
+    features/
+      auth/         # pages, hooks, api
+      draft/        # pitch, slot, picker, draft-mode reveal
+      squads/       # collection, viewer, share, remix
+      community/    # feed, likes, comments, leaderboard
+      match/        # squad-vs-squad sim (Phase 3+)
+    components/
+      cards/        # PlayerCard + variants (see CARD_DESIGNS.md)
+      ui/           # shadcn primitives
+      motion/       # shared motion presets, reduced-motion helpers
+    lib/            # axios instance, utils, chemistry calc (shared logic)
+    styles/         # tokens.css, cards/*.css
+server/
+  src/
+    config/         # env (zod-validated), db, redis, logger
+    modules/
+      auth/  users/  players/  squads/  drafts/  community/
+        *.routes.ts  *.controller.ts  *.service.ts  *.model.ts  *.schema.ts
+    middleware/     # auth guard, error handler, validate, rate limit
+    sockets/        # Phase 4
+    scripts/        # seed players
+    app.ts  server.ts
+  tests/
+docs/
+docker-compose.yml  (Phase 4)
+.github/workflows/  (Phase 4)
+```
+
+## Data models (MongoDB)
+```ts
+User      { _id, name, email (unique), passwordHash?, googleId?, avatar, emailVerified, coins, createdAt }
+Player    { _id, slug, name, nation, nationCode, league, club, positions: string[] /* primary first */,
+            rating, stats: { pac, sho, pas, dri, def, phy }, price, imageUrl, cardVariant?, tags: string[] }
+Squad     { _id, owner, name, formation, slots: { slotId, player }[], ovr, chemistry, mode: 'free'|'draft'|'budget',
+            visibility: 'private'|'public', likesCount, remixedFrom?, createdAt, updatedAt }
+Draft     { _id, owner, formation, picks: { slotId, candidates: ObjectId[], chosen? }[], status, seed, expiresAt }
+Like      { user, squad }               // unique compound index
+Comment   { user, squad, body, createdAt }
+RefreshToken { user, tokenHash, family, expiresAt, revokedAt? }
+```
+Indexes: `Player{positions,rating}`, `Player{nation}`, `Player{league}`, text index on `Player.name`; `Squad{visibility,likesCount}`, `Squad{owner,createdAt}`.
+
+## API (v1, prefix `/api/v1`)
+```
+POST   /auth/register | /auth/login | /auth/refresh | /auth/logout
+GET    /auth/me
+GET    /auth/google  /auth/google/callback
+POST   /auth/verify-email  /auth/forgot-password  /auth/reset-password
+
+GET    /players?position=&nation=&league=&minRating=&maxRating=&q=&cursor=&limit=
+GET    /players/:id
+GET    /meta/formations  /meta/nations  /meta/leagues
+
+GET    /squads/me
+POST   /squads              PATCH /squads/:id      DELETE /squads/:id
+GET    /squads/:id          (public or owner)
+POST   /squads/:id/remix
+POST   /squads/:id/like     DELETE /squads/:id/like
+GET    /squads/:id/comments POST /squads/:id/comments
+GET    /leaderboard?period=week|all&sort=likes|ovr|chemistry
+
+POST   /drafts              (start; server picks candidates)
+POST   /drafts/:id/pick     { slotId, playerId }  (must be one of the candidates)
+POST   /drafts/:id/finish   → creates Squad
+```
+Response shape: `{ data, meta? }` on success, `{ error: { code, message, details? } }` on failure.
+
+## Key flows
+- **Auth**: access token in memory (client), refresh token in httpOnly cookie. Axios interceptor retries once after `/auth/refresh`. Refresh tokens rotate; reuse of a revoked token revokes the whole family.
+- **Draft mode**: server generates candidates using a seeded RNG weighted by rating, so the client can't reroll. Picks are validated server-side.
+- **Chemistry**: a pure function in a shared module (`calcChemistry(formation, slots)`), unit-tested, used by both client (live preview) and server (source of truth on save).
+- **Caching**: Redis caches `/players` query pages (keyed by normalised query) and the leaderboard (TTL 60s).

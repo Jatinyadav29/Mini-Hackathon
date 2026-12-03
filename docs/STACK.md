@@ -1,0 +1,47 @@
+# Stack
+
+Only these libraries are approved. Propose additions in `DECISIONS.md` first.
+
+## Client (`client/`)
+| Area | Choice | Notes |
+|---|---|---|
+| Framework | React 19 + Vite | existing |
+| Language | TypeScript | migrate from JS in Phase 1 |
+| Styling | Tailwind CSS v4 + CSS custom properties | card variants use plain CSS files |
+| UI primitives | shadcn/ui (Radix) | dialogs, drawers, tooltips, tabs |
+| Routing | React Router v7 | existing |
+| Server state | TanStack Query v5 | all API data |
+| Client state | Redux Toolkit | active draft / UI only |
+| Forms | react-hook-form + Zod (`@hookform/resolvers`) | |
+| HTTP | axios (one instance, interceptors for refresh) | existing dep |
+| UI motion | **Motion** (`motion`, import from `motion/react`) | layout/`layoutId`, AnimatePresence, springs, gestures |
+| Sequenced motion | **GSAP** + `@gsap/react` (`useGSAP`) | draft reveal, landing hero, SplitText, Flip, ScrollTrigger. Free incl. all plugins |
+| Drag & drop | dnd-kit | pitch slot swapping |
+| Micro animations | dotLottie (`@lottiefiles/dotlottie-react`) | loaders, empty states |
+| Optional | Rive (`@rive-app/react-canvas`), React Three Fiber + drei | Phase 4 only |
+| Extras | canvas-confetti, Lenis, html-to-image, Recharts (stat radar) | |
+| Icons | lucide-react | drop react-icons over time |
+| Realtime | socket.io-client | Phase 4 |
+| Tests | Vitest + Testing Library, Playwright (e2e) | |
+| Errors | Sentry | |
+
+## Server (`server/`)
+| Area | Choice |
+|---|---|
+| Runtime | Node 20+ |
+| Framework | Express 5 + TypeScript |
+| DB | MongoDB + Mongoose |
+| Cache / rate-limit / sessions | Redis (ioredis) |
+| Validation | Zod |
+| Auth | JWT access (15m) + refresh (7d, rotating, httpOnly cookie), bcrypt, Passport Google OAuth |
+| Email | Nodemailer |
+| Media | Cloudinary (player cutouts) |
+| Realtime | Socket.IO (Phase 4) |
+| AI | LLM API for AI squad builder (Phase 4) |
+| Security | helmet, cors, express-rate-limit (Redis store), cookie-parser |
+| Logging | pino + pino-http |
+| Tests | Vitest + Supertest + mongodb-memory-server |
+| Docs | OpenAPI (zod-to-openapi) |
+
+## Tooling / DevOps
+ESLint + Prettier, Husky + lint-staged, Docker + Docker Compose (api, mongo, redis), GitHub Actions (lint → test → build), Vercel (client), Render or EC2 (server), Sentry.
