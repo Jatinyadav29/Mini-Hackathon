@@ -124,7 +124,7 @@ describe("POST /squads", () => {
     expect(res.body.error.details.map((d: { path: string }) => d.path)).toContain(path);
   });
 
-  it("rejects the same player twice", async () => {
+  it("rejects the same player twice, whatever the id's letter case", async () => {
     const res = await request(app)
       .post(api)
       .set("Authorization", alice.auth)
@@ -132,7 +132,7 @@ describe("POST /squads", () => {
         squadBody({
           slots: [
             { slotId: "st", player: striker },
-            { slotId: "lw", player: striker },
+            { slotId: "lw", player: striker.toUpperCase() },
           ],
         }),
       );

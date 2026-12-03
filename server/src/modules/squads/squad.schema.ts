@@ -1,7 +1,11 @@
 import { z } from "zod";
 import { FORMATIONS, SQUAD_SIZE, SQUAD_VISIBILITIES } from "./squad.constants.js";
 
-const objectId = z.string().regex(/^[a-f0-9]{24}$/i, "Must be a valid id");
+/** Lower-cased once here, so the duplicate check and the services compare ids as plain strings. */
+const objectId = z
+  .string()
+  .regex(/^[a-f0-9]{24}$/i, "Must be a valid id")
+  .transform((id) => id.toLowerCase());
 
 const slotsSchema = z
   .array(z.strictObject({ slotId: z.string().trim().min(1).max(20), player: objectId }))
@@ -13,11 +17,11 @@ const slotsSchema = z
       if (seenSlots.has(slotId)) {
         ctx.addIssue({ code: "custom", message: "Slot used twice", path: [i, "slotId"] });
       }
-      if (seenPlayers.has(player.toLowerCase())) {
+      if (seenPlayers.has(player)) {
         ctx.addIssue({ code: "custom", message: "Player picked twice", path: [i, "player"] });
       }
       seenSlots.add(slotId);
-      seenPlayers.add(player.toLowerCase());
+      seenPlayers.add(player);
     });
   });
 
