@@ -1,71 +1,37 @@
 import { Routes, Route } from "react-router";
+import AppShell from "@/components/layout/AppShell";
+import NotFound from "@/components/NotFound";
 import Home from "@/features/marketing/pages/Home";
+import About from "@/features/marketing/pages/About";
 import Login from "@/features/auth/pages/Login";
 import Register from "@/features/auth/pages/Register";
 import Draft from "@/features/draft/pages/Draft";
 import Collection from "@/features/squads/pages/Collection";
 import SquadViewer from "@/features/squads/pages/SquadViewer";
-import About from "@/features/marketing/pages/About";
-import NotFound from "@/components/NotFound";
 import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
 
+/** The route table. Which shell a route sits under decides whether it gets the footer. */
 const AppRoutes = () => {
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
+      <Route element={<AppShell withFooter />}>
+        <Route path="/" element={<Home />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/draft" element={<Draft />} />
+          <Route path="/collection" element={<Collection />} />
+          <Route path="/squad/:squadId" element={<SquadViewer />} />
+          <Route path="/about" element={<About />} />
+        </Route>
+      </Route>
 
-      <Route
-        path="/login"
-        element={
-          <PublicRoute>
-            <Login />
-          </PublicRoute>
-        }
-      />
-      <Route
-        path="/register"
-        element={
-          <PublicRoute>
-            <Register />
-          </PublicRoute>
-        }
-      />
-
-      <Route
-        path="/draft"
-        element={
-          <ProtectedRoute>
-            <Draft />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/collection"
-        element={
-          <ProtectedRoute>
-            <Collection />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/squad/:squadId"
-        element={
-          <ProtectedRoute>
-            <SquadViewer />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/about"
-        element={
-          <ProtectedRoute>
-            <About />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route path="*" element={<NotFound />} />
+      <Route element={<AppShell withFooter={false} />}>
+        <Route element={<PublicRoute />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+        </Route>
+        <Route path="*" element={<NotFound />} />
+      </Route>
     </Routes>
   );
 };

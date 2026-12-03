@@ -1,19 +1,15 @@
 import { useAppSelector } from "@/app/hooks";
-import type { ReactNode } from "react";
-import { Navigate } from "react-router";
+import { Navigate, Outlet } from "react-router";
 
-interface ProtectedRouteProps {
-  children: ReactNode;
-}
-
-const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
+/** Layout route: renders the matched child route, or redirects. */
+const ProtectedRoute = () => {
   const currentUser = useAppSelector((state) => state.auth.currentUser);
 
   if (!currentUser) {
     return <Navigate to="/login" replace />;
   }
 
-  return children;
+  return <Outlet />;
 };
 
 export default ProtectedRoute;
