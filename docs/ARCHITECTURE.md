@@ -5,7 +5,7 @@
 client/
   src/
     main.tsx        # Vite entry: Redux Provider + BrowserRouter around <AppRoutes />
-    app/            # store.ts (+ RootState/AppDispatch), hooks.ts (typed hooks), router/ (AppRoutes, ProtectedRoute, PublicRoute layout routes); query client later
+    app/            # store.ts (+ RootState/AppDispatch), hooks.ts (typed hooks), router/ (AppRoutes, ProtectedRoute, PublicRoute layout routes), queryClient.ts
     features/       # each: pages/, components/, <name>Slice.ts; relative imports inside, "@/..." across
       auth/         # pages/Login, pages/Register, authSlice; hooks + api later
       draft/        # pages/Draft, components/{PitchSlotCard,PlayerPickerModal}, draftSlice
@@ -22,7 +22,7 @@ client/
       motion/       # shared motion presets, reduced-motion helpers
     data/           # worldcup_players.json (until the API serves players)
     types/          # shared domain types (Player, PitchSlot, Squad, User)
-    lib/            # formation.ts (FORMATION_433), squad.ts (averageRating), player.ts (avatar URL, country code); later axios, chemistry
+    lib/            # formation.ts (FORMATION_433), squad.ts (averageRating), player.ts (avatar URL, country code), api/ (axios `api` + refresh interceptor, in-memory access token, `getApiError`); later chemistry
     styles/         # index.css; later tokens.css, cards/*.css
 server/
   src/

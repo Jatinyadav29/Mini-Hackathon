@@ -112,3 +112,12 @@ Fills in 008's "source TBD".
 ### 021 — Env examples (2026-12-04)
 - **Client: `VITE_API_URL` in `client/.env.local`.** It's the full base URL including `/api/v1` (`http://localhost:4000/api/v1`), so the axios instance uses it as is. `.env.local` rather than `.env` because Vite loads it in every mode and it is the usual "local only" file (both are gitignored). It's typed in `src/vite-env.d.ts` as optional, and the axios item decides the fallback. It's a build-time value on Vercel. No proxy: `localhost:5173` and `localhost:4000` are the same site, so the `lax` refresh cookie works (015).
 - **Server: a test keeps `.env.example` honest.** `env.test.ts` parses the file with Node's `util.parseEnv`, fills in `JWT_ACCESS_SECRET` and expects `parseEnv()` to accept it and every key the API reads to be listed. Seed-only vars (`CLOUDINARY_URL`, `THESPORTSDB_API_KEY`) stay in the same file, under their own heading.
+
+### 022 — API client (2026-12-04)
+- **One axios instance in `lib/api/`, access token in a module variable.** Not Redux (it's not UI state, and the interceptor must read it outside React) and never localStorage (XSS). A reload has no token, so the session comes back through `refreshSession()` and the cookie.
+- **Refresh only for requests that sent a token.** A 401 without one means "signed out", and a 401 from login/register/refresh/logout is the real answer. That avoids a refresh on every anonymous 401 and any loop through `/auth/refresh` itself.
+- **One refresh at a time, and nothing sent with a dead token during it.** Refresh tokens are single-use, so a second concurrent refresh would look like reuse and revoke the family (015). `refreshSession()` keeps one promise, the request interceptor waits on it, and a 401 for a token that has since been replaced is just resent.
+- **Only a 401 from `/auth/refresh` ends the session.** A network error or 429 leaves the token alone and the original 401 goes to the caller. The UI learns about the end through `onSessionExpired()`, so `lib/` doesn't import the store or the query client.
+- **Production default `/api/v1` (same origin).** Matches the Vercel-rewrite option in 015, which keeps the `lax` cookie first-party. `VITE_API_URL` overrides it.
+- **Query defaults.** `staleTime` 30s. No retry on 4xx, since it would fail the same way (and a retried 429 makes it worse). Mutations never retry, as they aren't all idempotent.
+- **Client tests: Vitest with a fake axios adapter** (no MSW, not in STACK). Testing Library comes when components get tests.

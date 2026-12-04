@@ -1,2 +1,2 @@
-cd client && npm run build
+cd client && npm test && npm run build
 cd ../server && npm run typecheck && npm test && npm run build

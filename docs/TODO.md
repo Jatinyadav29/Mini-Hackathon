@@ -22,7 +22,7 @@ Work top to bottom. One item at a time. Tick `[x]` when done and log it in `PROG
 - [x] Migrate client to TypeScript (`tsconfig`, rename files, type the slices and player data)
 - [x] Add Prettier, Husky + lint-staged
 - [x] Restructure to feature folders (see ARCHITECTURE.md)
-- [ ] Add TanStack Query + axios instance with refresh interceptor
+- [x] Add TanStack Query + axios instance with refresh interceptor
 - [ ] Replace localStorage auth with API auth (login, register, logout, `/me`)
 - [ ] Squads: save/load/delete via API, working share links `/squad/:id`
 
