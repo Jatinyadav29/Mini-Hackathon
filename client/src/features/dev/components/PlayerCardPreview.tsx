@@ -3,10 +3,11 @@ import { CARD_VARIANTS } from "@/components/cards/cardVariants";
 import type { CardSize } from "@/components/cards/cardVariants";
 import type { CardVariant } from "@/types";
 import { SAMPLE_PLAYERS } from "../samplePlayers";
+import RevealDemo from "./RevealDemo";
 
 const SIZES: CardSize[] = ["mini", "sm", "md", "lg"];
 /** Variants with their materials built so far (CARD_DESIGNS.md build order). */
-const BUILT: CardVariant[] = ["forged", "chrome", "crown"];
+const BUILT: CardVariant[] = ["forged", "chrome", "crown", "prism", "obsidian"];
 const [star, ...rest] = SAMPLE_PLAYERS;
 
 /**
@@ -46,14 +47,14 @@ const PlayerCardPreview = () => (
             <PlayerCard key={size} player={rest[0]} variant={v} size={size} />
           ))}
           <PlayerCard player={rest[0]} variant={v} size="sm" selected />
-          <PlayerCard player={rest[0]} variant={v} size="sm" faceDown />
+          <RevealDemo player={rest[0]} variant={v} />
         </div>
       </div>
     ))}
 
     <div>
       <h3 className="mb-4 text-title text-fg">
-        Every variant (materials so far: Forged, Chrome, Crown)
+        Every variant (materials so far: Forged, Chrome, Crown, Prism, Obsidian)
       </h3>
       <div className="flex flex-wrap gap-5">
         {(Object.keys(CARD_VARIANTS) as CardVariant[]).map((v) => (

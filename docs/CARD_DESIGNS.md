@@ -70,7 +70,7 @@ The user can also pick a **card theme** for the whole squad view (e.g. all `nati
 ### 4. Prism (rare holo, 86–89)
 - **Look:** gold base with a rainbow holographic foil that shifts with the angle.
 - **Shape:** shield.
-- **Technique:** `.shine` = repeating rainbow `linear-gradient` with `background-position` driven by `--mx/--my`, `mix-blend-mode: color-dodge`, `filter: brightness() contrast()` tied to `--hyp`. Masked to the art area only (`mask-image`).
+- **Technique:** `.shine` = a static layer masked to the art area (`mask-image`) and blended with `overlay`; inside it an oversized repeating rainbow `linear-gradient` moves against `--px/--py` by transform. Strength follows `--hyp` through opacity. (Built with `overlay`, not `color-dodge`: dodge clips a light gold base to white. See DECISIONS 028.)
 - **Motion:** full tilt, glare, holo shift. On touch, a slow auto-shimmer.
 
 ### 5. Obsidian (elite, 90+)
@@ -124,6 +124,6 @@ The user can also pick a **card theme** for the whole squad view (e.g. all `nati
 ## Build order
 1. `PlayerCard` base + anatomy + sizes + `usePointerTilt` (no variants yet). ✅ Base gives every variant its tier colours from tokens; materials and shapes come with each variant.
 2. Forged, Chrome, Crown (cheap and shared). ✅ Shapes live in `styles/cards/shapes.css` (`data-shape`), reused by later variants.
-3. Prism + Obsidian (the showpieces).
+3. Prism + Obsidian (the showpieces). ✅ Shapes `shield` and `angular` are written in em on the 10×14em card; idle loops hang off `data-ambient` (on screen, motion allowed, not `mini`).
 4. Neon, Marble, Frost, Nation, Halftone.
 5. `/dev/cards` playground route (dev-only): every variant × size, toggle tilt / reduced motion / face-down. Used for visual QA and contrast checks.

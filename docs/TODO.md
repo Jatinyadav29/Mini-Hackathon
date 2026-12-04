@@ -30,7 +30,7 @@ Work top to bottom. One item at a time. Tick `[x]` when done and log it in `PROG
 - [x] Design tokens (`tokens.css`) + shadcn/ui setup
 - [x] PlayerCard base + `usePointerTilt` + sizes (CARD_DESIGNS.md build step 1)
 - [x] Variants: Forged, Chrome, Crown
-- [ ] Variants: Prism, Obsidian
+- [x] Variants: Prism, Obsidian
 - [ ] Variants: Neon, Marble, Frost, Nation, Halftone
 - [ ] `/dev/cards` playground
 - [ ] Formations: 4-3-3, 4-4-2, 4-2-3-1, 3-5-2, 4-1-2-1-2 (data-driven slot coordinates)
