@@ -5,6 +5,8 @@ import type { CardVariant } from "@/types";
 import { SAMPLE_PLAYERS } from "../samplePlayers";
 
 const SIZES: CardSize[] = ["mini", "sm", "md", "lg"];
+/** Variants with their materials built so far (CARD_DESIGNS.md build order). */
+const BUILT: CardVariant[] = ["forged", "chrome", "crown"];
 const [star, ...rest] = SAMPLE_PLAYERS;
 
 /**
@@ -36,9 +38,22 @@ const PlayerCardPreview = () => (
       </div>
     </div>
 
+    {BUILT.map((v) => (
+      <div key={v} data-preview={v}>
+        <h3 className="mb-4 text-title text-fg">{CARD_VARIANTS[v].label}</h3>
+        <div className="flex flex-wrap items-end gap-6">
+          {SIZES.map((size) => (
+            <PlayerCard key={size} player={rest[0]} variant={v} size={size} />
+          ))}
+          <PlayerCard player={rest[0]} variant={v} size="sm" selected />
+          <PlayerCard player={rest[0]} variant={v} size="sm" faceDown />
+        </div>
+      </div>
+    ))}
+
     <div>
       <h3 className="mb-4 text-title text-fg">
-        Every variant (tier colours only, no materials yet)
+        Every variant (materials so far: Forged, Chrome, Crown)
       </h3>
       <div className="flex flex-wrap gap-5">
         {(Object.keys(CARD_VARIANTS) as CardVariant[]).map((v) => (

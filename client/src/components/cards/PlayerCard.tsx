@@ -3,9 +3,13 @@ import { cn } from "@/lib/utils";
 import type { CardVariant, Player } from "@/types";
 import CardBack from "./CardBack";
 import CardFront from "./CardFront";
-import { resolveVariant, type CardSize } from "./cardVariants";
+import { CARD_VARIANTS, resolveVariant, type CardSize } from "./cardVariants";
 import { usePointerTilt } from "./usePointerTilt";
 import "@/styles/cards/base.css";
+import "@/styles/cards/shapes.css";
+import "@/styles/cards/forged.css";
+import "@/styles/cards/chrome.css";
+import "@/styles/cards/crown.css";
 
 export interface PlayerCardProps {
   player: Player;
@@ -38,6 +42,7 @@ const PlayerCard = ({
   className,
 }: PlayerCardProps) => {
   const resolved = variant ?? resolveVariant(player);
+  const meta = CARD_VARIANTS[resolved];
   const { ref, active, handlers } = usePointerTilt<HTMLDivElement>({ enabled: interactive });
   const label = faceDown
     ? "Face-down card"
@@ -50,6 +55,7 @@ const PlayerCard = ({
       role="img"
       aria-label={label}
       data-variant={resolved}
+      data-shape={meta.shape}
       data-size={size}
       data-selected={selected || undefined}
       data-face-down={faceDown || undefined}
@@ -61,6 +67,7 @@ const PlayerCard = ({
         <div className="card-face card-front">
           <CardFront player={player} size={size} />
           <span className="card-shine" aria-hidden />
+          {meta.layers.streak && <span className="card-streak" aria-hidden />}
           <span className="card-glare" aria-hidden />
         </div>
         {faceDown !== undefined && (

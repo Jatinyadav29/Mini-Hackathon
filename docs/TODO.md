@@ -29,7 +29,7 @@ Work top to bottom. One item at a time. Tick `[x]` when done and log it in `PROG
 ## Phase 2 — Game + UI overhaul
 - [x] Design tokens (`tokens.css`) + shadcn/ui setup
 - [x] PlayerCard base + `usePointerTilt` + sizes (CARD_DESIGNS.md build step 1)
-- [ ] Variants: Forged, Chrome, Crown
+- [x] Variants: Forged, Chrome, Crown
 - [ ] Variants: Prism, Obsidian
 - [ ] Variants: Neon, Marble, Frost, Nation, Halftone
 - [ ] `/dev/cards` playground
