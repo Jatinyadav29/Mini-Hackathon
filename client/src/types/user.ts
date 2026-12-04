@@ -10,3 +10,21 @@ export interface User {
   /** Legacy fallback read by the Navbar; never set by the current register form. */
   username?: string;
 }
+
+/** A user as the API returns it (`/auth/*`). */
+export interface ApiUser {
+  id: string;
+  name: string;
+  email: string;
+  avatar: string;
+  emailVerified: boolean;
+  coins: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Body of register, login and refresh. */
+export interface Session {
+  user: ApiUser;
+  accessToken: string;
+}
