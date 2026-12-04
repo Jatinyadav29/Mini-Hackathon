@@ -19,6 +19,7 @@ import { useAppDispatch } from "@/app/hooks";
 import Pitch from "@/components/pitch/Pitch";
 import { formationSlots, type Formation } from "@/lib/formation";
 import { spring } from "@/lib/motion";
+import type { Chemistry } from "@/lib/chemistry";
 import type { PitchSlot, Player, SquadPlayers } from "@/types";
 import { moveSlotPlayer, removeSlotPlayer } from "../draftSlice";
 import { pitchAnnouncements, pitchInstructions } from "../pitchAnnouncements";
@@ -29,6 +30,8 @@ import PitchSlotCard from "./PitchSlotCard";
 interface DraftPitchProps {
   formation: Formation;
   picks: SquadPlayers;
+  /** Live chemistry of `picks` (lines + badges). */
+  chemistry: Chemistry;
   /** Open the picker for this slot (empty: pick, filled: replace). */
   onPickSlot: (slot: PitchSlot) => void;
 }
@@ -49,7 +52,7 @@ const dropAnimation: DropAnimation = { duration: 250, easing: "cubic-bezier(.16,
  * page still scrolls), keyboard with Space/Enter + arrows. Cards fly between slots with
  * `spring.flight`; under reduced motion Motion drops the flights and the overlay just vanishes.
  */
-export default function DraftPitch({ formation, picks, onPickSlot }: DraftPitchProps) {
+export default function DraftPitch({ formation, picks, chemistry, onPickSlot }: DraftPitchProps) {
   const dispatch = useAppDispatch();
   const reducedMotion = useReducedMotion();
   const [dragging, setDragging] = useState<Player | null>(null);
@@ -92,6 +95,7 @@ export default function DraftPitch({ formation, picks, onPickSlot }: DraftPitchP
       >
         <Pitch
           formation={formation}
+          chemistry={chemistry}
           renderSlot={(slot) => {
             const player = picks[slot.id];
             return (

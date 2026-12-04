@@ -16,13 +16,13 @@ client/
       match/        # squad-vs-squad sim (Phase 3+)
     components/
       layout/       # AppShell (navbar + <Outlet/> + optional footer), Navbar, Footer
-      pitch/        # Pitch (night pitch markings, styles/pitch.css; slots placed by formation x/y, each a size container; renderSlot prop), EmptySlot
+      pitch/        # Pitch (night pitch markings, styles/pitch.css; slots placed by formation x/y, each a size container; renderSlot prop; optional chemistry → ChemistryLines + ChemistryBadge), EmptySlot
       NotFound.tsx  # shared 404
       cards/        # PlayerCard (+ CardFront/CardBack/CardArt), cardVariants.ts (CARD_VARIANTS registry, resolveVariant, CardSize), usePointerTilt + tilt.ts; variant CSS in styles/cards/
       ui/           # shadcn primitives
       motion/       # useFinePointer (hover + fine pointer); later more reduced-motion helpers. Presets: lib/motion.ts
     types/          # shared domain types (Player, PitchSlot, Squad, User)
-    lib/            # formation.ts (FORMATIONS, FORMATION_SLOTS with x/y per slot, remapPicks), squad.ts (averageRating, squadPlayers, toSlots), player.ts (avatar URL, country code, flag), legacyStorage.ts, api/ (axios `api` + refresh interceptor, in-memory access token, `getApiError`); later chemistry
+    lib/            # formation.ts (FORMATIONS, FORMATION_SLOTS with x/y per slot, remapPicks), squad.ts (averageRating, squadPlayers, toSlots), player.ts (avatar URL, country code, flag), legacyStorage.ts, chemistry.ts (byte-identical copy of the server's, `calcChemistry` + `FORMATION_LINKS`; `squadChemistry()` in squad.ts adapts the picks), api/ (axios `api` + refresh interceptor, in-memory access token, `getApiError`)
     styles/         # index.css, tokens.css, cards/base.css (+ one <variant>.css per variant)
 server/
   src/
@@ -96,5 +96,5 @@ Response shape: `{ data, meta? }` on success, `{ error: { code, message, details
 ## Key flows
 - **Auth**: access token in memory (client), sent as `Authorization: Bearer`. The refresh token is an opaque httpOnly cookie on `/api/v1/auth`. Register/login/refresh return `{ data: { user, accessToken } }`, so on page load the client calls `/auth/refresh` once to restore the session. The axios interceptor retries once after `/auth/refresh` on a 401 and must share one in-flight refresh across requests. Refresh tokens rotate, and reuse of a revoked token revokes the whole family (DECISIONS 015).
 - **Draft mode**: server generates candidates using a seeded RNG weighted by rating, so the client can't reroll. Picks are validated server-side.
-- **Chemistry**: a pure function in a shared module (`calcChemistry(formation, slots)`), unit-tested, used by both client (live preview) and server (source of truth on save).
+- **Chemistry**: a pure function (`calcChemistry(formation, slots)`) in `server/src/modules/squads/chemistry.ts`, copied byte-for-byte to `client/src/lib/chemistry.ts` (a client test checks). Unit-tested on the server, used by both client (live preview, lines, badges) and server (stored on save). Rules: DECISIONS 033.
 - **Caching**: Redis caches `/players` query pages (keyed by normalised query) and the leaderboard (TTL 60s).

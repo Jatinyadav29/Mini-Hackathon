@@ -1,5 +1,6 @@
 import { AppError } from "../../lib/AppError.js";
 import { PlayerModel } from "../players/player.model.js";
+import { calcChemistry } from "./chemistry.js";
 import { FORMATION_SLOTS, MAX_SQUADS_PER_USER, type Formation } from "./squad.constants.js";
 import { SquadModel, type SquadDocument } from "./squad.model.js";
 import type { CreateSquadBody, SlotInput, UpdateSquadBody } from "./squad.schema.js";
@@ -15,8 +16,8 @@ function slotError(index: number, message: string) {
 
 /**
  * Checks the slots against the formation and the Player collection, and returns the squad's
- * OVR: the rounded average rating of the picked players (0 when empty), the same rule as the
- * client's `averageRating`. Chemistry stays 0 until `calcChemistry()` lands (Phase 2).
+ * OVR (the rounded average rating of the picked players, 0 when empty, the same rule as the
+ * client's `averageRating`) and its chemistry (`calcChemistry`, the same function the client runs).
  */
 async function checkSlots(formation: Formation, slots: readonly SlotInput[]) {
   const validIds = new Set(FORMATION_SLOTS[formation].map((slot) => slot.id));
@@ -25,17 +26,25 @@ async function checkSlots(formation: Formation, slots: readonly SlotInput[]) {
   });
 
   const ids = slots.map((slot) => slot.player);
-  const players = await PlayerModel.find({ _id: { $in: ids } }, { rating: 1 }).lean();
-  const ratingById = new Map(players.map((p) => [p._id.toHexString(), p.rating]));
-  const missing = ids.findIndex((id) => !ratingById.has(id.toLowerCase()));
+  const players = await PlayerModel.find(
+    { _id: { $in: ids } },
+    { rating: 1, nation: 1, league: 1, club: 1, positions: 1 },
+  ).lean();
+  const byId = new Map(players.map((p) => [p._id.toHexString(), p]));
+  const missing = ids.findIndex((id) => !byId.has(id.toLowerCase()));
   if (missing !== -1) {
     throw new AppError(400, "VALIDATION_ERROR", "Request validation failed", [
       { path: `body.slots.${missing}.player`, message: "Player not found" },
     ]);
   }
 
-  const total = ids.reduce((sum, id) => sum + (ratingById.get(id.toLowerCase()) ?? 0), 0);
-  return { ovr: ids.length > 0 ? Math.round(total / ids.length) : 0, chemistry: 0 };
+  const total = ids.reduce((sum, id) => sum + (byId.get(id.toLowerCase())?.rating ?? 0), 0);
+  const playerBySlot = new Map(slots.map((s) => [s.slotId, byId.get(s.player.toLowerCase())]));
+  const chemistry = calcChemistry(
+    formation,
+    FORMATION_SLOTS[formation].map((slot) => ({ ...slot, player: playerBySlot.get(slot.id) })),
+  );
+  return { ovr: ids.length > 0 ? Math.round(total / ids.length) : 0, chemistry: chemistry.total };
 }
 
 function populated(squad: SquadDocument) {

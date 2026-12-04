@@ -1,4 +1,6 @@
 import type { Player, Squad, SquadPlayers } from "@/types";
+import { calcChemistry, type Chemistry } from "./chemistry";
+import { DEFAULT_FORMATION, FORMATION_SLOTS, isFormation } from "./formation";
 
 /** Rounded average rating of the given players; 0 when empty. Same rule as the server's OVR. */
 export const averageRating = (players: Player[]): number =>
@@ -15,3 +17,19 @@ export const squadPlayers = (squad: Squad): SquadPlayers =>
 /** The draft's picks as the API's `slots`. */
 export const toSlots = (players: SquadPlayers) =>
   Object.entries(players).map(([slotId, player]) => ({ slotId, player: player.id }));
+
+/**
+ * Live chemistry of the picks, the same `calcChemistry` the server stores on save. An unknown
+ * formation is drawn as the default, so it scores as the default too.
+ */
+export function squadChemistry(formation: string, players: SquadPlayers): Chemistry {
+  const known = isFormation(formation) ? formation : DEFAULT_FORMATION;
+  return calcChemistry(
+    known,
+    FORMATION_SLOTS[known].map((slot) => ({
+      id: slot.id,
+      position: slot.posCode,
+      player: players[slot.id],
+    })),
+  );
+}

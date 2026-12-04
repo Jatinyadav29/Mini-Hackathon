@@ -76,7 +76,7 @@ describe("POST /squads", () => {
       visibility: "private",
       mode: "free",
       ovr: 89, // round((91 + 86) / 2)
-      chemistry: 0,
+      chemistry: 2, // both in position, no link between gk and st: 1 each
       likesCount: 0,
       owner: { id: alice.id, name: "Alice" },
       slots: [
@@ -91,7 +91,23 @@ describe("POST /squads", () => {
 
   it("allows an empty squad", async () => {
     const squad = await createSquad(alice.auth, { slots: [] });
-    expect(squad).toMatchObject({ slots: [], ovr: 0 });
+    expect(squad).toMatchObject({ slots: [], ovr: 0, chemistry: 0 });
+  });
+
+  it("computes chemistry from links between neighbouring slots", async () => {
+    const lcb = await makePlayer("Left Back Half", 80, ["CB"]);
+    const rcb = await makePlayer("Right Back Half", 80, ["CB"]);
+    const squad = await createSquad(alice.auth, {
+      slots: [
+        { slotId: "gk", player: keeper },
+        { slotId: "lcb", player: lcb },
+        { slotId: "rcb", player: rcb },
+        { slotId: "st", player: striker },
+      ],
+    });
+    // Same nation, league and club: gk-lcb, gk-rcb, lcb-rcb are 3s. gk averages 3 over 2
+    // neighbours (3 chem); each CB has 6 over 4 neighbours = 1.5 (3 chem); st has none (1).
+    expect(squad).toMatchObject({ chemistry: 10 });
   });
 
   it("requires a signed-in user", async () => {
@@ -278,7 +294,7 @@ describe("PATCH /squads/:id", () => {
       .set("Authorization", alice.auth)
       .send({ formation: "4-4-2", slots: [{ slotId: "lst", player: striker }] });
     expect(good.status).toBe(200);
-    expect(good.body.data).toMatchObject({ formation: "4-4-2", ovr: 91 });
+    expect(good.body.data).toMatchObject({ formation: "4-4-2", ovr: 91, chemistry: 1 });
   });
 
   it("rejects an empty body", async () => {

@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/app/hooks";
 import { useNavigate } from "react-router";
 import { setSlotPlayer, setSquadName, setFormation, resetDraft, clearDraft } from "../draftSlice";
 import { RotateCcw, Save, ShieldAlert } from "lucide-react";
 import type { PitchSlot, Player } from "@/types";
 import { getApiError } from "@/lib/api";
-import { averageRating, toSlots } from "@/lib/squad";
+import { MAX_SQUAD_CHEMISTRY } from "@/lib/chemistry";
+import { averageRating, squadChemistry, toSlots } from "@/lib/squad";
 import { useCreateSquad } from "@/features/squads/hooks/useCreateSquad";
 import FormationPicker from "../components/FormationPicker";
 import DraftPitch from "../components/DraftPitch";
@@ -25,6 +26,7 @@ export default function Draft() {
   const lockedPlayerIds = Object.values(activeDraft).map((p) => p.id);
 
   const totalRating = averageRating(Object.values(activeDraft));
+  const chemistry = useMemo(() => squadChemistry(formation, activeDraft), [formation, activeDraft]);
 
   const handleSelectPlayer = (player: Player) => {
     if (!activeSlot) return;
@@ -81,6 +83,18 @@ export default function Draft() {
                 {totalRating > 0 ? totalRating : "--"}
               </span>
             </div>
+            <div className="flex-1 rounded-2xl border border-slate-800/80 bg-black/80 px-4 py-2 text-center sm:flex-initial sm:px-6 sm:py-2.5">
+              <span className="block font-['Kodchasan'] text-[11px] text-zinc-400 sm:text-xs">
+                Chemistry
+              </span>
+              <span
+                data-testid="chemistry-total"
+                className="font-['Kodchasan'] text-base font-bold text-chem-3 sm:text-xl"
+              >
+                {chemistry.total}
+                <span className="text-xs text-zinc-500 sm:text-sm"> / {MAX_SQUAD_CHEMISTRY}</span>
+              </span>
+            </div>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -112,7 +126,12 @@ export default function Draft() {
 
         <FormationPicker value={formation} onChange={(f) => dispatch(setFormation(f))} />
 
-        <DraftPitch formation={formation} picks={activeDraft} onPickSlot={setActiveSlot} />
+        <DraftPitch
+          formation={formation}
+          picks={activeDraft}
+          chemistry={chemistry}
+          onPickSlot={setActiveSlot}
+        />
       </div>
 
       {activeSlot && (
