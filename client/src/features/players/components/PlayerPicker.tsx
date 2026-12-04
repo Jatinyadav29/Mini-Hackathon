@@ -14,6 +14,7 @@ import { usePlayers } from "../hooks/usePlayers";
 import { activeFilterCount, DEFAULT_FILTERS, toPlayerQuery } from "../pickerFilters";
 import PickerFilterBar from "./PickerFilterBar";
 import PickerResults from "./PickerResults";
+import PlayerDetailSheet from "./PlayerDetailSheet";
 
 interface PlayerPickerProps {
   /** The slot being filled; `null` closes the picker. */
@@ -71,6 +72,9 @@ export default function PlayerPicker({
   }, [queryKey]);
 
   const current = shownSlot ? picks[shownSlot.id] : undefined;
+  // A candidate opened in the detail sheet, which stacks on top of this one.
+  const [inspected, setInspected] = useState<Player | null>(null);
+  if (inspected && !slot) setInspected(null);
 
   return (
     <Sheet open={slot !== null} onOpenChange={(open) => !open && onClose()}>
@@ -114,9 +118,21 @@ export default function PlayerPicker({
                   hasFilters={activeFilterCount(filters) > 0}
                   onClearFilters={() => setFilters(DEFAULT_FILTERS)}
                   onSelect={onSelect}
+                  onInspect={setInspected}
                 />
               </MotionConfig>
             </div>
+            <PlayerDetailSheet
+              player={inspected}
+              onClose={() => setInspected(null)}
+              action={{
+                label: `${current ? "Swap in" : "Pick"} for ${shownSlot.label}`,
+                onSelect: (player) => {
+                  setInspected(null);
+                  onSelect(player);
+                },
+              }}
+            />
           </>
         )}
       </SheetContent>

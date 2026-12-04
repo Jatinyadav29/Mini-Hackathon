@@ -21,6 +21,7 @@ interface PickerResultsProps {
   hasFilters: boolean;
   onClearFilters: () => void;
   onSelect: (player: Player) => void;
+  onInspect: (player: Player) => void;
 }
 
 const GRID =
@@ -40,6 +41,7 @@ export default function PickerResults({
   hasFilters,
   onClearFilters,
   onSelect,
+  onInspect,
 }: PickerResultsProps) {
   const candidates = useMemo(
     () =>
@@ -118,6 +120,7 @@ export default function PickerResults({
             gain={chemistryGain(formation, picks, slot.id, player)}
             slotLabel={slot.label}
             onSelect={onSelect}
+            onInspect={onInspect}
           />
         ))}
         {players.isFetchingNextPage && skeletons(4)}
