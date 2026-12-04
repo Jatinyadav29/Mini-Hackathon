@@ -1,10 +1,10 @@
+import { Link } from "react-router";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { BRAND, CHEMISTRY, PITCH, STATUS, SURFACES, TEXT, TIERS } from "../designTokens";
 import ContrastTable from "../components/ContrastTable";
 import LayoutTokens from "../components/LayoutTokens";
 import MotionTokens from "../components/MotionTokens";
-import PlayerCardPreview from "../components/PlayerCardPreview";
 import PrimitivesShowcase from "../components/PrimitivesShowcase";
 import Section from "../components/Section";
 import ShapeTokens from "../components/ShapeTokens";
@@ -124,9 +124,14 @@ const DesignSheet = () => (
           <Section
             id="cards"
             title="Player card"
-            description="PlayerCard base (components/cards). Hover a card on a mouse to tilt it; touch and reduced motion stay flat. Variant materials come in the next items."
+            description="Every variant, size and state lives in its own playground."
           >
-            <PlayerCardPreview />
+            <Link
+              to="/dev/cards"
+              className="inline-block rounded-control bg-surface px-4 py-2 text-small text-fg ring-1 ring-line hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              Open the card playground →
+            </Link>
           </Section>
         </div>
       </div>

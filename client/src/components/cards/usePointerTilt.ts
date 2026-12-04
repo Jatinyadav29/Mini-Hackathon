@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, type PointerEvent } from "react";
-import { animate, useReducedMotion, type AnimationPlaybackControls } from "motion/react";
+import { animate, useReducedMotionConfig, type AnimationPlaybackControls } from "motion/react";
 import { spring } from "@/lib/motion";
 import { useFinePointer } from "@/components/motion/useFinePointer";
 import { HOVER_SCALE, REST, mixTilt, tiltFromPointer, writeTilt, type TiltState } from "./tilt";
@@ -26,7 +26,7 @@ export function usePointerTilt<T extends HTMLElement>({
   const frame = useRef(0);
   const anim = useRef<AnimationPlaybackControls | null>(null);
 
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useReducedMotionConfig();
   const finePointer = useFinePointer();
   const active = enabled && finePointer && !reducedMotion;
 

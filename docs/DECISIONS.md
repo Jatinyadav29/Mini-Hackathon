@@ -182,3 +182,8 @@ Fills in 008's "source TBD".
 - **Reveal motion is per variant** (`reveal: "thud" | "pop" | "flicker"`, `useRevealMotion`). Flicker animates opacity, which Motion hands to WAAPI, so it runs on the compositor and never shows in `style`.
 - **Marble's rating uses system serifs** (Iowan Old Style / Palatino / Georgia) instead of adding a web font, since STACK only lists Outfit and Kodchasan.
 - **Contrast measurement hides glyphs, not elements.** Hiding with `visibility` also hid backgrounds that belong to the text (Halftone's caption bar, the initials circle) and gave false failures. Text colour is now set to transparent, and the initials circle is sampled inside the circle, not its square box.
+
+### 030 — `/dev/cards` playground (2026-12-04)
+- **State in the URL, not React state.** QA scripts and contrast checks can open an exact view (`?v=obsidian&s=lg&rm=on`) without clicking through it.
+- **Reduced motion is forced through `MotionConfig`.** Card hooks read `useReducedMotionConfig()` instead of `useReducedMotion()`. Without a `MotionConfig` it's the same OS setting; with one, the playground (or a future in-app setting) can force it on or off. Card CSS keys off `data-tilt`/`data-ambient` (set from JS), not the media query, so the override covers the CSS loops too.
+- **`/dev/design` no longer previews cards.** One place for card QA; the design sheet links to it.

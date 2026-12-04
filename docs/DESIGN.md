@@ -10,7 +10,7 @@ Locked in Phase 2 (DECISIONS 025):
 - **Words in Outfit, numbers in Kodchasan.** Big moments use `display-sport` (heavy, uppercase, slanted) instead of a new font.
 - **Colour lives on the cards.** Chrome stays blue/neutral so the tier colours (bronze → obsidian) carry rarity.
 
-Source of truth for values: `client/src/styles/tokens.css` (CSS), `client/src/lib/motion.ts` (JS motion). Change the doc and the file together. Dev preview: `/dev/design` (dev server only) shows every token, live contrast ratios and every primitive.
+Source of truth for values: `client/src/styles/tokens.css` (CSS), `client/src/lib/motion.ts` (JS motion). Change the doc and the file together. Dev preview: `/dev/design` (dev server only) shows every token, live contrast ratios and every primitive; `/dev/cards` shows every card variant × size with toggles.
 
 ## Colour (dark only)
 ### Background layers
