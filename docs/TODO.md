@@ -37,7 +37,7 @@ Work top to bottom. One item at a time. Tick `[x]` when done and log it in `PROG
 - [x] Pitch redesign + dnd-kit drag/swap between slots
 - [x] Chemistry: shared `calcChemistry()` + unit tests + animated chemistry lines
 - [x] Draft mode: server `/drafts` endpoints + 5-card GSAP reveal + walkout for 90+
-- [ ] Player picker: filters, search, infinite scroll, skeletons
+- [x] Player picker: filters, search, infinite scroll, skeletons
 - [ ] Player detail drawer: `lg` card + stat radar
 - [ ] Landing page redesign (GSAP hero, SplitText)
 - [ ] Page transitions, empty/error states, reduced-motion pass

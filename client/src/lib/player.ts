@@ -10,7 +10,7 @@ export const countryCode = (player: Player): string =>
   player.nation ? player.nation.slice(0, 3).toUpperCase() : "N/A";
 
 /** Flag emoji from a two-letter nation code ("ar" → 🇦🇷). Home nations (`gb-eng`) get a ball. */
-export const flagEmoji = (player: Player): string =>
+export const flagEmoji = (player: Pick<Player, "nationCode">): string =>
   /^[a-z]{2}$/.test(player.nationCode)
     ? String.fromCodePoint(...[...player.nationCode].map((c) => 0x1f1e6 - 97 + c.charCodeAt(0)))
     : "⚽";

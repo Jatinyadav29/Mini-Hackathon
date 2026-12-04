@@ -1,0 +1,125 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { MotionConfig } from "motion/react";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { spring } from "@/lib/motion";
+import type { PitchSlot, Player, SquadPlayers } from "@/types";
+import { useDebouncedValue } from "../hooks/useDebouncedValue";
+import { usePlayers } from "../hooks/usePlayers";
+import { activeFilterCount, DEFAULT_FILTERS, toPlayerQuery } from "../pickerFilters";
+import PickerFilterBar from "./PickerFilterBar";
+import PickerResults from "./PickerResults";
+
+interface PlayerPickerProps {
+  /** The slot being filled; `null` closes the picker. */
+  slot: PitchSlot | null;
+  formation: string;
+  /** Current picks, for each candidate's chemistry gain. */
+  picks: SquadPlayers;
+  onSelect: (player: Player) => void;
+  onClose: () => void;
+  /**
+   * Where focus goes once the sheet has closed (the slot it was opened from). Radix only
+   * restores focus to a `SheetTrigger`, and the slot's element may have been replaced by then.
+   */
+  returnFocus?: (slotId: string) => void;
+}
+
+const SEARCH_DEBOUNCE_MS = 250;
+
+/**
+ * Side sheet for picking a player into a slot: search, filters, an infinite grid of `sm` cards
+ * with the chemistry each would add. Nation and league filters carry over between slots.
+ */
+export default function PlayerPicker({
+  slot,
+  formation,
+  picks,
+  onSelect,
+  onClose,
+  returnFocus,
+}: PlayerPickerProps) {
+  // Keep showing the last slot while the sheet animates closed.
+  const [shownSlot, setShownSlot] = useState(slot);
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  if (slot && slot.id !== shownSlot?.id) {
+    setShownSlot(slot);
+    setFilters((f) => ({ ...DEFAULT_FILTERS, nation: f.nation, league: f.league }));
+  }
+
+  const search = useDebouncedValue(filters.search, SEARCH_DEBOUNCE_MS);
+  const query = useMemo(
+    () => (shownSlot ? toPlayerQuery({ ...filters, search }, shownSlot) : {}),
+    [filters, search, shownSlot],
+  );
+  const players = usePlayers(query, { enabled: shownSlot !== null });
+
+  const excludeIds = useMemo(
+    () => new Set(Object.values(picks).map((player) => player.id)),
+    [picks],
+  );
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const queryKey = JSON.stringify(query);
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [queryKey]);
+
+  const current = shownSlot ? picks[shownSlot.id] : undefined;
+
+  return (
+    <Sheet open={slot !== null} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent
+        side="right"
+        className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl"
+        // On touch, focusing the search box would throw the keyboard over the results.
+        onOpenAutoFocus={(e) => {
+          if (window.matchMedia("(pointer: coarse)").matches) e.preventDefault();
+        }}
+        onCloseAutoFocus={(e) => {
+          if (!returnFocus || !shownSlot) return;
+          e.preventDefault();
+          returnFocus(shownSlot.id);
+        }}
+      >
+        {shownSlot && (
+          <>
+            <SheetHeader className="gap-3 border-b border-line p-4 pr-14 sm:p-5 sm:pr-14">
+              <div>
+                <SheetTitle>
+                  {current ? "Replace" : "Pick"} {shownSlot.label}
+                </SheetTitle>
+                <SheetDescription>
+                  {current
+                    ? `${current.name} is in this slot now. Chemistry shows the change if you swap.`
+                    : "Chemistry under each card is what they would add to your squad."}
+                </SheetDescription>
+              </div>
+              <PickerFilterBar slot={shownSlot} filters={filters} onChange={setFilters} />
+            </SheetHeader>
+            <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5">
+              <MotionConfig reducedMotion="user" transition={{ type: "spring", ...spring.flight }}>
+                <PickerResults
+                  players={players}
+                  slot={shownSlot}
+                  formation={formation}
+                  picks={picks}
+                  excludeIds={excludeIds}
+                  scrollRef={scrollRef}
+                  hasFilters={activeFilterCount(filters) > 0}
+                  onClearFilters={() => setFilters(DEFAULT_FILTERS)}
+                  onSelect={onSelect}
+                />
+              </MotionConfig>
+            </div>
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}

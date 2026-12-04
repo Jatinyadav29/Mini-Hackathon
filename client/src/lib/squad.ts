@@ -33,3 +33,14 @@ export function squadChemistry(formation: string, players: SquadPlayers): Chemis
     })),
   );
 }
+
+/** How much squad chemistry changes if `candidate` takes `slotId`. */
+export function chemistryGain(
+  formation: string,
+  picks: SquadPlayers,
+  slotId: string,
+  candidate: Player,
+): number {
+  const before = squadChemistry(formation, picks).total;
+  return squadChemistry(formation, { ...picks, [slotId]: candidate }).total - before;
+}

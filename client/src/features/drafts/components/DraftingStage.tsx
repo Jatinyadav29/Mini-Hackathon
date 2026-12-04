@@ -8,15 +8,14 @@ import { averageRating, squadChemistry } from "@/lib/squad";
 import { cn } from "@/lib/utils";
 import type { Draft, Player } from "@/types";
 import { openSlot, pickPlayer } from "../api/draftsApi";
-import { chemistryGain, draftPicks, openPick } from "../draftPlay";
+import ChemGain from "@/components/pitch/ChemGain";
+import { chemistryGain } from "@/lib/squad";
+import { draftPicks, openPick } from "../draftPlay";
 import { useDraftMutation } from "../hooks/useDraftMutation";
 import { useFinishDraft } from "../hooks/useFinishDraft";
 import DraftModeSlot from "./DraftModeSlot";
 import FinishPanel from "./FinishPanel";
 import PackReveal from "./PackReveal";
-
-const gainClass = (gain: number) =>
-  gain >= 3 ? "text-chem-3" : gain >= 1 ? "text-chem-2" : gain === 0 ? "text-dim" : "text-danger";
 
 /** Draft status "drafting": the pitch, one pack per empty slot, then save. */
 export default function DraftingStage({ draft }: { draft: Draft }) {
@@ -140,15 +139,9 @@ export default function DraftingStage({ draft }: { draft: Draft }) {
           pending={pick.isPending}
           error={pick.error ? getApiError(pick.error).message : null}
           layoutPrefix="pack-"
-          renderMeta={(player) => {
-            const gain = chemistryGain(formation, picks, pending.slotId, player);
-            return (
-              <span className={gainClass(gain)}>
-                {gain > 0 ? "+" : ""}
-                {gain} chem
-              </span>
-            );
-          }}
+          renderMeta={(player) => (
+            <ChemGain gain={chemistryGain(formation, picks, pending.slotId, player)} />
+          )}
           onConfirm={onPick}
           onHide={() => setHiddenSlot(pending.slotId)}
         />

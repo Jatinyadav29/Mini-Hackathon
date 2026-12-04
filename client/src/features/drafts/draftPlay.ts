@@ -1,6 +1,5 @@
 import { positionFit } from "@/lib/chemistry";
 import { formationSlots, positionGroup } from "@/lib/formation";
-import { squadChemistry } from "@/lib/squad";
 import type { Draft, PitchSlot, Player, SquadPlayers } from "@/types";
 
 /** The draft's picked players keyed by slot id. */
@@ -39,14 +38,3 @@ export const revealOrder = (players: readonly Pick<Player, "rating">[]): number[
     .map((p, i) => ({ rating: p.rating, i }))
     .sort((a, b) => a.rating - b.rating || a.i - b.i)
     .map((x) => x.i);
-
-/** How much squad chemistry changes if `candidate` takes `slotId`. */
-export function chemistryGain(
-  formation: string,
-  picks: SquadPlayers,
-  slotId: string,
-  candidate: Player,
-): number {
-  const before = squadChemistry(formation, picks).total;
-  return squadChemistry(formation, { ...picks, [slotId]: candidate }).total - before;
-}

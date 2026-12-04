@@ -9,8 +9,8 @@ import { MAX_SQUAD_CHEMISTRY } from "@/lib/chemistry";
 import { averageRating, squadChemistry, toSlots } from "@/lib/squad";
 import { useCreateSquad } from "@/features/squads/hooks/useCreateSquad";
 import FormationPicker from "@/components/pitch/FormationPicker";
+import PlayerPicker from "@/features/players/components/PlayerPicker";
 import DraftPitch from "../components/DraftPitch";
-import PlayerPickerModal from "../components/PlayerPickerModal";
 
 export default function Draft() {
   const dispatch = useAppDispatch();
@@ -23,7 +23,6 @@ export default function Draft() {
   const createSquad = useCreateSquad();
 
   const draftedCount = Object.keys(activeDraft).length;
-  const lockedPlayerIds = Object.values(activeDraft).map((p) => p.id);
 
   const totalRating = averageRating(Object.values(activeDraft));
   const chemistry = useMemo(() => squadChemistry(formation, activeDraft), [formation, activeDraft]);
@@ -134,14 +133,20 @@ export default function Draft() {
         />
       </div>
 
-      {activeSlot && (
-        <PlayerPickerModal
-          slot={activeSlot}
-          excludeIds={lockedPlayerIds}
-          onSelect={handleSelectPlayer}
-          onClose={() => setActiveSlot(null)}
-        />
-      )}
+      <PlayerPicker
+        slot={activeSlot}
+        formation={formation}
+        picks={activeDraft}
+        onSelect={handleSelectPlayer}
+        onClose={() => setActiveSlot(null)}
+        returnFocus={(slotId) => {
+          // The filled card (a dnd-kit draggable), else the empty slot's button.
+          const slot = document.querySelector(`[data-slot="${slotId}"]`);
+          slot
+            ?.querySelector<HTMLElement>('[aria-roledescription="draggable player"], button')
+            ?.focus();
+        }}
+      />
     </div>
   );
 }
