@@ -233,3 +233,8 @@ Fills in 008's "source TBD".
 - **Focus is returned by hand.** Radix restores focus only to a `SheetTrigger`. The sheet records the active element when it opens and refocuses it on close, unless the footer action ran (then the picker that is closing at the same time decides where focus goes).
 - **The `lg` card keeps ambient loops on.** It's the only animating holo card on screen (picker cards have them off, pitch cards are `mini`), within DESIGN.md's limit of about 2.
 
+### 037 — Landing page (2026-12-04)
+- **Fictional showcase players, not API data.** The hero and card showcase render made-up players with our own SVG kit cutouts (`showcase.ts`), so the intro is deterministic, works with the API down, never shows real likenesses, and doesn't swap cards mid-animation.
+- **Home is lazy.** It's the only eager route that would pull GSAP + SplitText + ScrollTrigger into the main bundle; lazy-loading keeps them out of every other page (Suspense fallback is a plain `bg-bg` screen).
+- **No Skip on the hero intro.** DESIGN.md asks for Skip on long sequences; the hero is ~2.2s and never blocks: the actions are visible and clickable by ~1s.
+- **SplitText `autoSplit` + tween returned from `onSplit`.** Line masks must match real lines after the webfont loads and on resize; autoSplit re-splits and keeps the tween's progress. Under reduced motion nothing is split (plain text, no aria rewrite).
