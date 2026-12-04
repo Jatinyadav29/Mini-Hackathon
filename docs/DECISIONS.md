@@ -225,3 +225,11 @@ Fills in 008's "source TBD".
 - **Candidates share the pitch card's `layoutId`** (`pitch-<id>`), so picking flies the card from the sheet into the slot.
 - **Search text is sent only if it survives the server's fold** (`toSearchName`). Otherwise `q` is dropped instead of causing a 400.
 
+### 036 — Player detail drawer (2026-12-04)
+- **Sheet, not a page or route.** The drawer shows the `Player` it is handed (picker results, squad players), so there is no fetch and no `/players/:id` route yet. Add a deep link when something needs to share one.
+- **Stacks on the picker** (nested Radix dialog) rather than replacing it, so Escape goes back to the results with filters and scroll kept. Its footer action picks straight from the drawer.
+- **Recharts with its own animation off.** Recharts animates the polygon's points, which isn't `transform`/`opacity`. The chart grows in as one piece with Motion instead. Colours come from CSS on Recharts' class names, because SVG presentation attributes can't read our custom properties. `accessibilityLayer` is off (no tooltip to drive) and the chart is a `role="img"` with every stat in its label.
+- **Lazy body.** `PlayerDetailBody` (and Recharts with it) is a `lazy()` chunk behind a skeleton, so the viewer and builder don't pay for the chart until a drawer opens.
+- **Focus is returned by hand.** Radix restores focus only to a `SheetTrigger`. The sheet records the active element when it opens and refocuses it on close, unless the footer action ran (then the picker that is closing at the same time decides where focus goes).
+- **The `lg` card keeps ambient loops on.** It's the only animating holo card on screen (picker cards have them off, pitch cards are `mini`), within DESIGN.md's limit of about 2.
+

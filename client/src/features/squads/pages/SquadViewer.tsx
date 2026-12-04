@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import { ArrowLeft, ShieldAlert, Calendar } from "lucide-react";
 import { getApiError } from "@/lib/api";
@@ -5,6 +6,8 @@ import { MAX_SQUAD_CHEMISTRY } from "@/lib/chemistry";
 import { squadChemistry, squadPlayers } from "@/lib/squad";
 import Pitch from "@/components/pitch/Pitch";
 import { useSession } from "@/features/auth/hooks/useSession";
+import PlayerDetailSheet from "@/features/players/components/PlayerDetailSheet";
+import type { Player } from "@/types";
 import ViewSlotCard from "../components/ViewSlotCard";
 import ShareControls from "../components/ShareControls";
 import { useSquad } from "../hooks/useSquad";
@@ -15,6 +18,7 @@ export default function SquadViewer() {
   const navigate = useNavigate();
   const { user } = useSession();
   const { data: squad, isPending, error, refetch } = useSquad(squadId);
+  const [inspected, setInspected] = useState<Player | null>(null);
   // Signed-out visitors (share links) have no collection to go back to.
   const backTo = user ? "/collection" : "/";
 
@@ -132,8 +136,11 @@ export default function SquadViewer() {
         <Pitch
           formation={squad.formation}
           chemistry={chemistry}
-          renderSlot={(slot) => <ViewSlotCard slot={slot} player={players[slot.id]} />}
+          renderSlot={(slot) => (
+            <ViewSlotCard slot={slot} player={players[slot.id]} onInspect={setInspected} />
+          )}
         />
+        <PlayerDetailSheet player={inspected} onClose={() => setInspected(null)} />
       </div>
     </div>
   );

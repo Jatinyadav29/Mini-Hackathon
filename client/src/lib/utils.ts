@@ -4,7 +4,8 @@ import { extendTailwindMerge } from "tailwind-merge";
 /**
  * tailwind-merge only knows Tailwind's stock theme. Without this, our own
  * font sizes (text-h1) would be read as colours and `cn("text-h1", "text-dim")`
- * would drop one of them. Keep these lists in step with styles/tokens.css.
+ * would drop one of them, and `bg-floodlight` (an image) would knock out the
+ * background colour beside it. Keep these lists in step with styles/tokens.css.
  */
 const twMerge = extendTailwindMerge({
   extend: {
@@ -27,6 +28,9 @@ const twMerge = extendTailwindMerge({
       shadow: ["e1", "e2", "e3", "glow", "glow-volt", "glow-gold", "glow-danger"],
       font: ["ui", "num"],
       ease: ["glide", "swift", "surge", "pop"],
+    },
+    classGroups: {
+      "bg-image": [{ bg: ["floodlight"] }],
     },
   },
 });
