@@ -24,6 +24,7 @@ Multiple **original** player-card designs, not one. Each design is a *variant* w
   player={player}
   variant?: CardVariant      // auto-resolved if omitted
   size?: 'mini' | 'sm' | 'md' | 'lg'   // mini = pitch chip, lg = showcase/detail
+  fluid?: boolean            // fill the nearest @container's width (pitch slots), layout stays the size's
   interactive?: boolean      // tilt + glare (auto-off on touch & reduced motion)
   faceDown?: boolean         // for draft reveal
   selected?: boolean

@@ -8,7 +8,7 @@ client/
     app/            # store.ts (+ RootState/AppDispatch), hooks.ts (typed hooks), router/ (AppRoutes, ProtectedRoute, PublicRoute layout routes, SessionSplash), queryClient.ts
     features/       # each: pages/, components/, <name>Slice.ts; relative imports inside, "@/..." across
       auth/         # pages/{Login,Register}, api/{authApi,session} (session query, init), hooks/{useSession,useLogin,useRegister,useLogout}
-      draft/        # pages/Draft, components/{PitchSlotCard,PlayerPickerModal (players from the API)}, draftSlice (active picks only)
+      draft/        # pages/Draft, components/{DraftPitch (dnd context), PitchSlotCard, DraggableCard, DragCard, PlayerPickerModal (players from the API)}, pitchKeyboard.ts (arrow keys → nearest slot), pitchAnnouncements.ts, draftSlice (active picks only)
       players/      # api/playersApi, hooks/usePlayers (infinite query per position group)
       squads/       # pages/{Collection,SquadViewer (public route)}, components/{ViewSlotCard,ShareControls}, api/squadsApi (+ squadKeys), hooks/{useMySquads,useSquad,useCreateSquad,useUpdateSquad,useDeleteSquad}; remix later
       marketing/    # pages/{Home,About}
@@ -16,7 +16,7 @@ client/
       match/        # squad-vs-squad sim (Phase 3+)
     components/
       layout/       # AppShell (navbar + <Outlet/> + optional footer), Navbar, Footer
-      pitch/        # Pitch (markings + slots placed by formation x/y, renderSlot prop), PlayerTile (filled slot)
+      pitch/        # Pitch (night pitch markings, styles/pitch.css; slots placed by formation x/y, each a size container; renderSlot prop), EmptySlot
       NotFound.tsx  # shared 404
       cards/        # PlayerCard (+ CardFront/CardBack/CardArt), cardVariants.ts (CARD_VARIANTS registry, resolveVariant, CardSize), usePointerTilt + tilt.ts; variant CSS in styles/cards/
       ui/           # shadcn primitives

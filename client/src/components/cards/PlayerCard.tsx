@@ -30,6 +30,11 @@ export interface PlayerCardProps {
   variant?: CardVariant;
   /** mini 64×88 (pitch chip) · sm 120×168 · md 180×252 · lg 300×420. */
   size?: CardSize;
+  /**
+   * Fill the width of the nearest size container (`@container`) instead of the size's fixed
+   * width. The layout stays the size's (pitch slots use a fluid `mini`).
+   */
+  fluid?: boolean;
   /** Pointer tilt + glare. Defaults to on except for `mini`; always off on touch and with reduced motion. */
   interactive?: boolean;
   /** Pass a boolean to render the back face (draft reveal). Leave unset for cards that never flip. */
@@ -58,6 +63,7 @@ const PlayerCard = ({
   player,
   variant,
   size = "md",
+  fluid = false,
   interactive = size !== "mini",
   faceDown,
   selected = false,
@@ -88,6 +94,7 @@ const PlayerCard = ({
       data-variant={resolved}
       data-shape={meta.shape}
       data-size={size}
+      data-fluid={fluid || undefined}
       data-selected={selected || undefined}
       data-face-down={faceDown || undefined}
       data-tilt={active || undefined}
