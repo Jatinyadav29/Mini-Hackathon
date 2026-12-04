@@ -101,3 +101,9 @@ Fills in 008's "source TBD".
 - **429 uses the normal error shape** (`RATE_LIMITED`, `details.retryAfter` seconds) so the client needn't read headers. CORS doesn't expose `Retry-After`. The draft-8 `RateLimit` headers are still sent.
 - **`TRUST_PROXY`** (number of proxy hops, default 0) sets Express `trust proxy`. Behind Render it must be 1, or every request shares the proxy's IP and one bucket. Left at 0, a spoofed `X-Forwarded-For` is ignored.
 - **`createApp({ redis, rateLimit })`.** Limiters are built per app (each needs its own store), so the auth router became `createAuthRouter(limit)`. Tests that hit auth routes many times pass `rateLimit: false` explicitly, instead of a hidden test-env switch.
+
+### 020 — Refresh for a deleted user (2026-12-04)
+- **`POST /auth/refresh` checks that the user exists.** After the token is spent, the owner is looked up, and a missing user is a 401 `USER_NOT_FOUND` ("User does not exist"), so the client can tell "account gone" from "session expired" (`REFRESH_TOKEN_INVALID`).
+- **401, not 404.** Like every other failed refresh, the session is over, so the client's refresh interceptor signs out on any 401 from `/auth/refresh`. The cookie is cleared as usual.
+- **No family revoke.** `consume()` has already spent the family's only live token, so revoking the family did nothing. The user's other logins hit the same check on their next refresh.
+

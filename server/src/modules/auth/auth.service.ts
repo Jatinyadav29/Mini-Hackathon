@@ -50,11 +50,9 @@ export async function refresh(raw: string | undefined): Promise<Session> {
   if (!raw) throw AppError.unauthorized("No refresh token");
   const { user: userId, family } = await refreshTokens.consume(raw);
 
+  // The token is already spent, so a deleted account can't keep a session alive.
   const user = await UserModel.findById(userId);
-  if (!user) {
-    await refreshTokens.revokeFamily(family);
-    throw refreshTokens.invalidRefreshToken();
-  }
+  if (!user) throw new AppError(401, "USER_NOT_FOUND", "User does not exist");
   return startSession(user, family);
 }
 

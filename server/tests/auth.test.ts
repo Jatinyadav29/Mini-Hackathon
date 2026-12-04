@@ -294,14 +294,22 @@ describe("auth edge cases", () => {
     );
   });
 
-  it("refuses to refresh for a deleted user", async () => {
+  it("refuses to refresh for a deleted user with USER_NOT_FOUND", async () => {
     const { res, cookie } = await registerUser();
     await UserModel.deleteOne({ _id: res.body.data.user.id });
 
     const refresh = await request(app).post("/api/v1/auth/refresh").set("Cookie", cookie);
     expect(refresh.status).toBe(401);
-    expect(refresh.body.error.code).toBe("REFRESH_TOKEN_INVALID");
+    expect(refresh.body.error).toMatchObject({
+      code: "USER_NOT_FOUND",
+      message: "User does not exist",
+    });
+    expect(refresh.body.data).toBeUndefined();
     expect(refreshSetCookie(refresh)).toMatch(/refresh_token=;/);
+
+    // The presented token is spent, so it can't be retried once the error is seen.
+    const retry = await request(app).post("/api/v1/auth/refresh").set("Cookie", cookie);
+    expect(retry.body.error.code).toBe("REFRESH_TOKEN_REUSED");
   });
 
   it("401s /me for a valid token whose user no longer exists", async () => {
