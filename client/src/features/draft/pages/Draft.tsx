@@ -8,7 +8,7 @@ import { getApiError } from "@/lib/api";
 import { MAX_SQUAD_CHEMISTRY } from "@/lib/chemistry";
 import { averageRating, squadChemistry, toSlots } from "@/lib/squad";
 import { useCreateSquad } from "@/features/squads/hooks/useCreateSquad";
-import FormationPicker from "../components/FormationPicker";
+import FormationPicker from "@/components/pitch/FormationPicker";
 import DraftPitch from "../components/DraftPitch";
 import PlayerPickerModal from "../components/PlayerPickerModal";
 

@@ -1,7 +1,12 @@
 import { AppError } from "../../lib/AppError.js";
 import { PlayerModel } from "../players/player.model.js";
 import { calcChemistry } from "./chemistry.js";
-import { FORMATION_SLOTS, MAX_SQUADS_PER_USER, type Formation } from "./squad.constants.js";
+import {
+  FORMATION_SLOTS,
+  MAX_SQUADS_PER_USER,
+  type Formation,
+  type SquadMode,
+} from "./squad.constants.js";
 import { SquadModel, type SquadDocument } from "./squad.model.js";
 import type { CreateSquadBody, SlotInput, UpdateSquadBody } from "./squad.schema.js";
 
@@ -76,7 +81,8 @@ export async function listMine(userId: string) {
   return SquadModel.find({ owner: userId }).sort({ createdAt: -1 }).populate(POPULATE);
 }
 
-export async function createSquad(userId: string, body: CreateSquadBody) {
+/** `mode` is server-owned: the API creates `free` squads, `/drafts/:id/finish` creates `draft` ones. */
+export async function createSquad(userId: string, body: CreateSquadBody, mode: SquadMode = "free") {
   const count = await SquadModel.countDocuments({ owner: userId });
   if (count >= MAX_SQUADS_PER_USER) {
     throw new AppError(
@@ -86,7 +92,7 @@ export async function createSquad(userId: string, body: CreateSquadBody) {
     );
   }
   const computed = await checkSlots(body.formation, body.slots);
-  const squad = await SquadModel.create({ ...body, ...computed, owner: userId, mode: "free" });
+  const squad = await SquadModel.create({ ...body, ...computed, owner: userId, mode });
   return populated(squad);
 }
 

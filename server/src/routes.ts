@@ -1,6 +1,7 @@
 import { Router } from "express";
 import type { Limiter } from "./middleware/rateLimit.js";
 import { createAuthRouter } from "./modules/auth/auth.routes.js";
+import { draftsRouter } from "./modules/drafts/drafts.routes.js";
 import { healthRouter } from "./modules/health/health.routes.js";
 import { playersRouter } from "./modules/players/players.routes.js";
 import { squadsRouter } from "./modules/squads/squads.routes.js";
@@ -13,6 +14,7 @@ export function createApiRouter({ limit }: { limit: Limiter }) {
   router.use("/auth", createAuthRouter(limit));
   router.use("/players", playersRouter);
   router.use("/squads", squadsRouter);
+  router.use("/drafts", draftsRouter);
 
   return router;
 }

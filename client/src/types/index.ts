@@ -3,3 +3,4 @@ export type { CardVariant, Player, PlayerStats, Position, PositionGroup } from "
 export type { PitchSlot } from "./pitch";
 export type { Squad, SquadPlayers, SquadVisibility } from "./squad";
 export type { Session, User } from "./user";
+export type { Draft, DraftPick, DraftStatus } from "./draft";
