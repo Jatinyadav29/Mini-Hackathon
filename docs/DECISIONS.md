@@ -108,3 +108,7 @@ Fills in 008's "source TBD".
 - **No family revoke.** `consume()` has already spent the family's only live token, so revoking the family did nothing. The user's other logins hit the same check on their next refresh.
 - **`GET /auth/me` returns the same error.** Both go through one `requireUser()` in `auth.service.ts`, so a deleted user is `USER_NOT_FOUND` everywhere (was `UNAUTHORIZED` "User no longer exists" on `/me`). Adds to the error codes in 015.
 
+
+### 021 — Env examples (2026-12-04)
+- **Client: `VITE_API_URL` in `client/.env.local`.** It's the full base URL including `/api/v1` (`http://localhost:4000/api/v1`), so the axios instance uses it as is. `.env.local` rather than `.env` because Vite loads it in every mode and it is the usual "local only" file (both are gitignored). It's typed in `src/vite-env.d.ts` as optional, and the axios item decides the fallback. It's a build-time value on Vercel. No proxy: `localhost:5173` and `localhost:4000` are the same site, so the `lax` refresh cookie works (015).
+- **Server: a test keeps `.env.example` honest.** `env.test.ts` parses the file with Node's `util.parseEnv`, fills in `JWT_ACCESS_SECRET` and expects `parseEnv()` to accept it and every key the API reads to be listed. Seed-only vars (`CLOUDINARY_URL`, `THESPORTSDB_API_KEY`) stay in the same file, under their own heading.

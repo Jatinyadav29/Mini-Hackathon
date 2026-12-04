@@ -17,7 +17,7 @@ Work top to bottom. One item at a time. Tick `[x]` when done and log it in `PROG
 - [x] Squads module: CRUD + ownership checks + visibility
 - [x] Rate limiting (Redis store) on auth routes
 - [x] Tests: auth + squads (Vitest + Supertest + mongodb-memory-server)
-- [ ] `.env.example` for both apps
+- [x] `.env.example` for both apps
 ### Client
 - [x] Migrate client to TypeScript (`tsconfig`, rename files, type the slices and player data)
 - [x] Add Prettier, Husky + lint-staged

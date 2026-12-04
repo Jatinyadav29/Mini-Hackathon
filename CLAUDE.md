@@ -29,7 +29,7 @@ docs/     Project docs (source of truth for plan + progress)
 
 ## Commands
 ```bash
-# client
+# client (copy client/.env.example to client/.env.local first)
 cd client && npm install && npm run dev      # http://localhost:5173
 cd client && npm run build && npm run lint
 
