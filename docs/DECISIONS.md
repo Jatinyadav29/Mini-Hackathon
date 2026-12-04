@@ -106,4 +106,5 @@ Fills in 008's "source TBD".
 - **`POST /auth/refresh` checks that the user exists.** After the token is spent, the owner is looked up, and a missing user is a 401 `USER_NOT_FOUND` ("User does not exist"), so the client can tell "account gone" from "session expired" (`REFRESH_TOKEN_INVALID`).
 - **401, not 404.** Like every other failed refresh, the session is over, so the client's refresh interceptor signs out on any 401 from `/auth/refresh`. The cookie is cleared as usual.
 - **No family revoke.** `consume()` has already spent the family's only live token, so revoking the family did nothing. The user's other logins hit the same check on their next refresh.
+- **`GET /auth/me` returns the same error.** Both go through one `requireUser()` in `auth.service.ts`, so a deleted user is `USER_NOT_FOUND` everywhere (was `UNAUTHORIZED` "User no longer exists" on `/me`). Adds to the error codes in 015.
 

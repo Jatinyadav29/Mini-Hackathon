@@ -312,7 +312,7 @@ describe("auth edge cases", () => {
     expect(retry.body.error.code).toBe("REFRESH_TOKEN_REUSED");
   });
 
-  it("401s /me for a valid token whose user no longer exists", async () => {
+  it("401s /me with USER_NOT_FOUND for a valid token whose user no longer exists", async () => {
     const { res, accessToken } = await registerUser();
     await UserModel.deleteOne({ _id: res.body.data.user.id });
 
@@ -320,7 +320,7 @@ describe("auth edge cases", () => {
       .get("/api/v1/auth/me")
       .set("Authorization", `Bearer ${accessToken}`);
     expect(me.status).toBe(401);
-    expect(me.body.error.code).toBe("UNAUTHORIZED");
+    expect(me.body.error).toMatchObject({ code: "USER_NOT_FOUND", message: "User does not exist" });
   });
 
   it("reports an expired access token as TOKEN_EXPIRED so the client knows to refresh", async () => {
