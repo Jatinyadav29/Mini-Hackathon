@@ -1,9 +1,8 @@
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
-import { useAppDispatch } from "@/app/hooks";
-import { registerUser } from "@/features/auth/authSlice";
-import { User, Mail, Lock, CheckCircle2, ArrowRight } from "lucide-react";
-import type { User as AppUser } from "@/types";
+import { getApiError, getFieldErrors } from "@/lib/api";
+import { User, Mail, Lock, CheckCircle2, ArrowRight, ShieldAlert } from "lucide-react";
+import { useRegister } from "../hooks/useRegister";
 
 interface RegisterFormValues {
   name: string;
@@ -12,30 +11,47 @@ interface RegisterFormValues {
   confirmPassword: string;
 }
 
-// Lives outside the component so the React Compiler lint doesn't read
-// `Date.now()` as an impure call during render (it only runs on submit).
-const createUser = ({ name, email, password }: RegisterFormValues): AppUser => ({
-  id: Date.now().toString(),
-  name,
-  email,
-  password,
-});
+const FIELDS = ["name", "email", "password"] as const;
+const isField = (key: string): key is (typeof FIELDS)[number] =>
+  (FIELDS as readonly string[]).includes(key);
 
 export default function Register() {
-  const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const registerUser = useRegister();
 
   const {
     register,
     handleSubmit,
     getValues,
+    setError,
     formState: { errors },
   } = useForm<RegisterFormValues>({ mode: "onChange" });
 
-  const onSubmit = (data: RegisterFormValues) => {
-    dispatch(registerUser(createUser(data)));
-    navigate("/draft");
-  };
+  // Success needs no handling here: PublicRoute redirects once the session is set.
+  const onSubmit = ({ name, email, password }: RegisterFormValues) =>
+    registerUser.mutate(
+      { name, email, password },
+      {
+        onError: (error) => {
+          const apiError = getApiError(error);
+          if (apiError.code === "EMAIL_TAKEN") {
+            setError("email", { message: apiError.message });
+          }
+          for (const [field, message] of Object.entries(getFieldErrors(apiError))) {
+            if (isField(field)) setError(field, { message });
+          }
+        },
+      },
+    );
+
+  // Shown above the form unless it was attached to a field.
+  const apiError = registerUser.error ? getApiError(registerUser.error) : null;
+  const formError =
+    apiError &&
+    apiError.code !== "EMAIL_TAKEN" &&
+    Object.keys(getFieldErrors(apiError)).length === 0
+      ? apiError.message
+      : null;
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-x-hidden bg-[#000000] p-4 font-['Outfit'] text-slate-100 selection:bg-blue-600 selection:text-white sm:p-6">
@@ -62,7 +78,14 @@ export default function Register() {
 
         <div className="space-y-5 p-6 sm:p-8">
           <p className="text-xs leading-relaxed text-zinc-400 sm:text-sm">
-            Enter your details to start drafting custom line-ups.
+            {formError ? (
+              <span className="flex items-center gap-1.5 font-semibold text-red-400">
+                <ShieldAlert className="h-4 w-4 shrink-0" />
+                {formError}
+              </span>
+            ) : (
+              "Enter your details to start drafting custom line-ups."
+            )}
           </p>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
@@ -76,6 +99,7 @@ export default function Register() {
                   {...register("name", {
                     required: "Name is required",
                     minLength: { value: 3, message: "Enter full name" },
+                    maxLength: { value: 50, message: "Use at most 50 characters" },
                   })}
                   type="text"
                   placeholder="Manager Name"
@@ -121,8 +145,8 @@ export default function Register() {
                   {...register("password", {
                     required: "Password is required",
                     minLength: {
-                      value: 6,
-                      message: "Password must be at least 6 characters",
+                      value: 8,
+                      message: "Password must be at least 8 characters",
                     },
                   })}
                   type="password"
@@ -163,9 +187,10 @@ export default function Register() {
 
             <button
               type="submit"
-              className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 py-3.5 font-['Kodchasan'] text-xs font-bold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500 active:scale-95 sm:text-sm"
+              disabled={registerUser.isPending}
+              className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 py-3.5 font-['Kodchasan'] text-xs font-bold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500 active:scale-95 disabled:cursor-wait disabled:opacity-60 sm:text-sm"
             >
-              <span>Create Account</span>
+              <span>{registerUser.isPending ? "Creating Account…" : "Create Account"}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </form>

@@ -31,3 +31,18 @@ export function getApiError(error: unknown): ApiError {
   }
   return { code: "UNKNOWN_ERROR", message: "Something went wrong. Please try again." };
 }
+
+/**
+ * Per-field messages from a 400 `VALIDATION_ERROR` (`details: [{ path: "body.email", message }]`),
+ * keyed by field name (`email`), ready for react-hook-form's `setError`.
+ */
+export function getFieldErrors(error: ApiError): Record<string, string> {
+  if (error.code !== "VALIDATION_ERROR" || !Array.isArray(error.details)) return {};
+  const fields: Record<string, string> = {};
+  for (const issue of error.details as { path?: unknown; message?: unknown }[]) {
+    if (typeof issue.path !== "string" || typeof issue.message !== "string") continue;
+    const field = issue.path.replace(/^body\./, "");
+    fields[field] ??= issue.message;
+  }
+  return fields;
+}

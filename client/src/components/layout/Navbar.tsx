@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router";
-import { useAppDispatch, useAppSelector } from "@/app/hooks";
-import { logoutUser } from "@/features/auth/authSlice";
+import { useAppDispatch } from "@/app/hooks";
+import { useSession } from "@/features/auth/hooks/useSession";
+import { useLogout } from "@/features/auth/hooks/useLogout";
 import { clearAllSquadData } from "@/features/draft/draftSlice";
 import { LogOut, AlertTriangle, X, Menu } from "lucide-react";
 
@@ -26,7 +27,8 @@ const mobileLinkClass = ({ isActive }: { isActive: boolean }) =>
 export default function Navbar() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const currentUser = useAppSelector((state) => state.auth.currentUser);
+  const { user: currentUser } = useSession();
+  const logout = useLogout();
 
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -35,10 +37,9 @@ export default function Navbar() {
 
   const handleConfirmLogout = () => {
     dispatch(clearAllSquadData());
-    dispatch(logoutUser());
+    logout.mutate(undefined, { onSettled: () => navigate("/login") });
     setShowLogoutModal(false);
     setMobileMenuOpen(false);
-    navigate("/login");
   };
 
   return (
@@ -70,7 +71,7 @@ export default function Navbar() {
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 animate-pulse rounded-full bg-blue-500" />
               <span className="text-xs font-medium tracking-wide text-zinc-300">
-                {currentUser.name || currentUser.username}
+                {currentUser.name}
               </span>
             </div>
 
@@ -99,9 +100,7 @@ export default function Navbar() {
             <div className="flex items-center justify-between py-1">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-blue-500" />
-                <span className="text-md font-semibold text-zinc-200">
-                  {currentUser.name || currentUser.username}
-                </span>
+                <span className="text-md font-semibold text-zinc-200">{currentUser.name}</span>
               </div>
               <button
                 onClick={() => {

@@ -121,3 +121,11 @@ Fills in 008's "source TBD".
 - **Production default `/api/v1` (same origin).** Matches the Vercel-rewrite option in 015, which keeps the `lax` cookie first-party. `VITE_API_URL` overrides it.
 - **Query defaults.** `staleTime` 30s. No retry on 4xx, since it would fail the same way (and a retried 429 makes it worse). Mutations never retry, as they aren't all idempotent.
 - **Client tests: Vitest with a fake axios adapter** (no MSW, not in STACK). Testing Library comes when components get tests.
+
+### 023 — Client session (2026-12-04)
+- **The user is query data, not Redux.** `["session"]` holds `User | null` with `staleTime: Infinity`. Login, register, logout and expiry write it with `setQueryData`, so it's never refetched. No `authSlice` (CLAUDE.md: server data never in Redux).
+- **Restore by refreshing.** After a reload there's no token, so `loadSession()` calls `/auth/refresh`, and the cookie says whether there's a session. The cost is one 401 per signed-out page load. A readable "has session" cookie would avoid it, but it would need server changes and can go stale.
+- **An unreachable API counts as signed out** (after the query's network retries). The login form then shows the network error, instead of the app hanging on a splash.
+- **Redirects live in the guards.** `ProtectedRoute` sends `state.from` to `/login`, and `PublicRoute` sends a signed-in user to `from ?? "/draft"`. The forms only set the session, so the redirect logic is in one place.
+- **Sign-out clears every query but `["session"]`**, then sets it to `null`. Removing the session query too would orphan its mounted observers, which would never see the `null`.
+- **v1 localStorage accounts are deleted on startup.** They held plaintext passwords and can't be migrated (no hashing on the client, and those emails were never verified).
