@@ -1,4 +1,5 @@
 import bcrypt from "bcrypt";
+import type { Types } from "mongoose";
 import { env } from "../../config/env.js";
 import { AppError } from "../../lib/AppError.js";
 import { isDuplicateKeyError } from "../../lib/db/mongoErrors.js";
@@ -15,6 +16,13 @@ export interface Session {
   user: UserDocument;
   accessToken: string;
   refreshToken: refreshTokens.IssuedRefreshToken;
+}
+
+/** The one place a missing (deleted) user becomes an error, for refresh and /me alike. */
+async function requireUser(userId: string | Types.ObjectId): Promise<UserDocument> {
+  const user = await UserModel.findById(userId);
+  if (!user) throw new AppError(401, "USER_NOT_FOUND", "User does not exist");
+  return user;
 }
 
 async function startSession(user: UserDocument, family?: string): Promise<Session> {
@@ -50,12 +58,8 @@ export async function refresh(raw: string | undefined): Promise<Session> {
   if (!raw) throw AppError.unauthorized("No refresh token");
   const { user: userId, family } = await refreshTokens.consume(raw);
 
-  const user = await UserModel.findById(userId);
-  if (!user) {
-    await refreshTokens.revokeFamily(family);
-    throw refreshTokens.invalidRefreshToken();
-  }
-  return startSession(user, family);
+  // consume() already spent the token, so there's nothing to revoke if the user is gone.
+  return startSession(await requireUser(userId), family);
 }
 
 /** Always succeeds: logging out without (or with an unknown) token is a no-op. */
@@ -63,8 +67,4 @@ export async function logout(raw: string | undefined) {
   if (raw) await refreshTokens.revokeFamilyOf(raw);
 }
 
-export async function getUser(userId: string) {
-  const user = await UserModel.findById(userId);
-  if (!user) throw AppError.unauthorized("User no longer exists");
-  return user;
-}
+export const getUser = requireUser;

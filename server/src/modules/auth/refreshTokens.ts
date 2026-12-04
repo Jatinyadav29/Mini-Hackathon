@@ -16,10 +16,10 @@ export interface IssuedRefreshToken {
 
 const hash = (raw: string) => createHash("sha256").update(raw).digest("hex");
 
-export const invalidRefreshToken = () =>
+const invalidRefreshToken = () =>
   new AppError(401, "REFRESH_TOKEN_INVALID", "Session expired, please log in again");
 
-export async function revokeFamily(family: string) {
+async function revokeFamily(family: string) {
   await RefreshTokenModel.updateMany({ family, revokedAt: null }, { revokedAt: new Date() });
 }
 
