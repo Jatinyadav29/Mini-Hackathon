@@ -14,14 +14,14 @@ const NAV_LINKS = [
 ];
 
 const desktopLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `text-md relative py-1 font-medium transition-all ${
+  `text-md relative py-1 font-medium transition-transform ${
     isActive
       ? "font-semibold text-white after:absolute after:-bottom-1 after:left-1/2 after:h-1 after:w-10 after:-translate-x-1/2 after:rounded-full after:bg-blue-500 after:content-['']"
       : "text-zinc-400 hover:text-zinc-200"
   }`;
 
 const mobileLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `text-md font-medium transition ${
+  `text-md font-medium transition-transform ${
     isActive ? "font-semibold text-blue-500" : "text-zinc-400 hover:text-white"
   }`;
 
@@ -45,7 +45,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b-2 border-zinc-900/80 bg-[#000000]/80 px-4 py-4 font-['Outfit'] backdrop-blur-md transition-all sm:px-8">
+      <header className="sticky top-0 z-40 border-b-2 border-zinc-900/80 bg-[#000000]/80 px-4 py-4 font-['Outfit'] backdrop-blur-md transition-transform sm:px-8">
         <div className="mx-auto flex max-w-7xl items-center justify-between">
           <div
             onClick={() => {
@@ -78,7 +78,7 @@ export default function Navbar() {
 
             <button
               onClick={() => setShowLogoutModal(true)}
-              className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-zinc-400 transition hover:text-red-400 active:scale-95"
+              className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-zinc-400 transition-transform hover:text-red-400 active:scale-95"
               title="Logout"
             >
               <LogOut className="h-3.5 w-3.5" />
@@ -89,7 +89,7 @@ export default function Navbar() {
           <div className="flex items-center md:hidden">
             <button
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="cursor-pointer p-1 text-zinc-300 transition hover:text-white"
+              className="cursor-pointer p-1 text-zinc-300 transition-transform hover:text-white"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -157,13 +157,13 @@ export default function Navbar() {
             <div className="flex gap-3 pt-2">
               <button
                 onClick={() => setShowLogoutModal(false)}
-                className="text-md flex-1 cursor-pointer px-4 py-2.5 font-medium text-zinc-400 transition hover:text-white"
+                className="text-md flex-1 cursor-pointer px-4 py-2.5 font-medium text-zinc-400 transition-transform hover:text-white"
               >
                 Cancel
               </button>
               <button
                 onClick={handleConfirmLogout}
-                className="text-md flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-red-600 px-4 py-2.5 font-bold text-white shadow-lg shadow-red-950/40 transition hover:bg-red-500"
+                className="text-md flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-red-600 px-4 py-2.5 font-bold text-white shadow-lg shadow-red-950/40 transition-transform hover:bg-red-500"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span>Yes, Logout</span>

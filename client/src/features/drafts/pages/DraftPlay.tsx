@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { MotionConfig } from "motion/react";
-import { LoaderCircle, RotateCcw, ShieldAlert } from "lucide-react";
+import { LoaderCircle, RotateCcw } from "lucide-react";
+import ApiErrorView from "@/components/feedback/ApiErrorView";
 import { Button } from "@/components/ui/button";
 import { getApiError } from "@/lib/api";
 import { startDraft } from "../api/draftsApi";
@@ -27,15 +27,7 @@ export default function DraftPlay() {
       </p>
     );
   } else if (error) {
-    body = (
-      <div className="space-y-3 py-24 text-center text-sm text-dim">
-        <ShieldAlert className="mx-auto size-10 text-danger" aria-hidden />
-        <p>{getApiError(error).message}</p>
-        <Button variant="outline" onClick={() => refetch()}>
-          Try again
-        </Button>
-      </div>
-    );
+    body = <ApiErrorView error={error} onRetry={() => void refetch()} />;
   } else if (!draft) {
     body = (
       <StartScreen onStart={() => start.mutate()} pending={start.isPending} error={startError} />
@@ -74,12 +66,9 @@ export default function DraftPlay() {
     );
   }
 
-  // Motion's default config ignores the OS setting; "user" makes cards and PackReveal follow it.
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-bg px-3 pt-4 pb-24 font-ui text-fg sm:px-6 sm:pt-6 md:px-8">
-        <div className="mx-auto max-w-7xl space-y-4">{body}</div>
-      </div>
-    </MotionConfig>
+    <div className="min-h-screen bg-bg px-3 pt-4 pb-24 font-ui text-fg sm:px-6 sm:pt-6 md:px-8">
+      <div className="mx-auto max-w-7xl space-y-4">{body}</div>
+    </div>
   );
 }

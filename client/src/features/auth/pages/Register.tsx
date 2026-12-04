@@ -103,7 +103,7 @@ export default function Register() {
                   })}
                   type="text"
                   placeholder="Manager Name"
-                  className="w-full rounded-2xl border border-white/40 bg-black/80 py-2.5 pr-4 pl-11 text-xs text-white transition focus:border-blue-600 focus:outline-none sm:text-sm"
+                  className="w-full rounded-2xl border border-white/40 bg-black/80 py-2.5 pr-4 pl-11 text-xs text-white transition-transform focus:border-blue-600 focus:outline-none sm:text-sm"
                 />
               </div>
               {errors.name && (
@@ -127,7 +127,7 @@ export default function Register() {
                   })}
                   type="email"
                   placeholder="manager@example.com"
-                  className="w-full rounded-2xl border border-white/40 bg-black/80 py-2.5 pr-4 pl-11 text-xs text-white transition focus:border-blue-600 focus:outline-none sm:text-sm"
+                  className="w-full rounded-2xl border border-white/40 bg-black/80 py-2.5 pr-4 pl-11 text-xs text-white transition-transform focus:border-blue-600 focus:outline-none sm:text-sm"
                 />
               </div>
               {errors.email && (
@@ -151,7 +151,7 @@ export default function Register() {
                   })}
                   type="password"
                   placeholder="••••••••"
-                  className="w-full rounded-2xl border border-white/40 bg-black/80 py-2.5 pr-4 pl-11 text-xs text-white transition focus:border-blue-600 focus:outline-none sm:text-sm"
+                  className="w-full rounded-2xl border border-white/40 bg-black/80 py-2.5 pr-4 pl-11 text-xs text-white transition-transform focus:border-blue-600 focus:outline-none sm:text-sm"
                 />
               </div>
               {errors.password && (
@@ -175,7 +175,7 @@ export default function Register() {
                   })}
                   type="password"
                   placeholder="••••••••"
-                  className="w-full rounded-2xl border border-white/40 bg-black/80 py-2.5 pr-4 pl-11 text-xs text-white transition focus:border-blue-600 focus:outline-none sm:text-sm"
+                  className="w-full rounded-2xl border border-white/40 bg-black/80 py-2.5 pr-4 pl-11 text-xs text-white transition-transform focus:border-blue-600 focus:outline-none sm:text-sm"
                 />
               </div>
               {errors.confirmPassword && (
@@ -188,7 +188,7 @@ export default function Register() {
             <button
               type="submit"
               disabled={registerUser.isPending}
-              className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 py-3.5 font-['Kodchasan'] text-xs font-bold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500 active:scale-95 disabled:cursor-wait disabled:opacity-60 sm:text-sm"
+              className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 py-3.5 font-['Kodchasan'] text-xs font-bold text-white shadow-lg shadow-blue-600/30 transition-transform hover:bg-blue-500 active:scale-95 disabled:cursor-wait disabled:opacity-60 sm:text-sm"
             >
               <span>{registerUser.isPending ? "Creating Account…" : "Create Account"}</span>
               <ArrowRight className="h-4 w-4" />

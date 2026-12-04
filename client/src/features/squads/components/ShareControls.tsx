@@ -22,7 +22,7 @@ export default function ShareControls({ squad }: { squad: Squad }) {
         <button
           onClick={() => update.mutate({ visibility: isPublic ? "private" : "public" })}
           disabled={update.isPending}
-          className="flex cursor-pointer items-center gap-1.5 rounded-2xl border border-slate-800 bg-slate-900 px-3.5 py-2.5 font-['Kodchasan'] text-xs font-semibold text-zinc-300 transition hover:bg-slate-800 active:scale-95 disabled:cursor-wait disabled:opacity-60 sm:text-sm"
+          className="flex cursor-pointer items-center gap-1.5 rounded-2xl border border-slate-800 bg-slate-900 px-3.5 py-2.5 font-['Kodchasan'] text-xs font-semibold text-zinc-300 transition-transform hover:bg-slate-800 active:scale-95 disabled:cursor-wait disabled:opacity-60 sm:text-sm"
           title={isPublic ? "Anyone with the link can view" : "Only you can view"}
         >
           {isPublic ? <Globe className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
@@ -31,7 +31,7 @@ export default function ShareControls({ squad }: { squad: Squad }) {
         {isPublic && (
           <button
             onClick={copyLink}
-            className="flex cursor-pointer items-center gap-1.5 rounded-2xl bg-blue-600 px-3.5 py-2.5 font-['Kodchasan'] text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95 sm:text-sm"
+            className="flex cursor-pointer items-center gap-1.5 rounded-2xl bg-blue-600 px-3.5 py-2.5 font-['Kodchasan'] text-xs font-bold text-white transition-transform hover:bg-blue-500 active:scale-95 sm:text-sm"
           >
             {copied ? <Check className="h-4 w-4" /> : <Link2 className="h-4 w-4" />}
             <span>{copied ? "Copied" : "Copy Link"}</span>

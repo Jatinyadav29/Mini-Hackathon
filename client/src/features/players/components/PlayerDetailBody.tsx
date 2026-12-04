@@ -1,4 +1,3 @@
-import { MotionConfig } from "motion/react";
 import { Badge } from "@/components/ui/badge";
 import { flagEmoji } from "@/lib/player";
 import type { Player } from "@/types";
@@ -28,7 +27,7 @@ export default function PlayerDetailBody({ player }: { player: Player }) {
   ];
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       {/* Keyed so a new player gets the entrance again. */}
       <div key={player.id} className="space-y-6">
         <ShowcaseCard player={player} />
@@ -66,6 +65,6 @@ export default function PlayerDetailBody({ player }: { player: Player }) {
           <StatRadar player={player} />
         </section>
       </div>
-    </MotionConfig>
+    </>
   );
 }

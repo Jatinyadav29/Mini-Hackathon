@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router";
 import AppShell from "@/components/layout/AppShell";
 import NotFound from "@/components/NotFound";
+import PageFallback from "@/components/feedback/PageFallback";
 import About from "@/features/marketing/pages/About";
 import Login from "@/features/auth/pages/Login";
 import Register from "@/features/auth/pages/Register";
@@ -65,7 +66,7 @@ const AppRoutes = () => {
           <Route
             path="/draft/play"
             element={
-              <Suspense fallback={null}>
+              <Suspense fallback={<PageFallback />}>
                 <DraftPlay />
               </Suspense>
             }

@@ -22,7 +22,7 @@ export default function FormationPicker({ value, onChange }: FormationPickerProp
             aria-pressed={selected}
             onClick={() => !selected && onChange(formation)}
             className={cn(
-              "cursor-pointer rounded-xl border px-3 py-1.5 font-['Kodchasan'] text-xs font-bold transition active:scale-95 sm:text-sm",
+              "cursor-pointer rounded-xl border px-3 py-1.5 font-['Kodchasan'] text-xs font-bold transition-transform active:scale-95 sm:text-sm",
               selected
                 ? "border-blue-500 bg-blue-600 text-white"
                 : "border-slate-800 bg-slate-900 text-zinc-300 hover:border-blue-500/60 hover:text-white",
