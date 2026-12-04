@@ -40,7 +40,7 @@ Work top to bottom. One item at a time. Tick `[x]` when done and log it in `PROG
 - [x] Player picker: filters, search, infinite scroll, skeletons
 - [x] Player detail drawer: `lg` card + stat radar
 - [x] Landing page redesign (GSAP hero, SplitText)
-- [ ] Page transitions, empty/error states, reduced-motion pass
+- [x] Page transitions, empty/error states, reduced-motion pass
 
 ## Phase 3 — Community + modes
 - [ ] Public/private squads, likes, comments

@@ -1,7 +1,8 @@
 import { useMemo, type RefObject } from "react";
-import { RotateCcw, SearchX, ShieldAlert } from "lucide-react";
+import { SearchX, Users } from "lucide-react";
+import ApiErrorView from "@/components/feedback/ApiErrorView";
+import StatusView from "@/components/feedback/StatusView";
 import { Button } from "@/components/ui/button";
-import { getApiError } from "@/lib/api";
 import { chemistryGain } from "@/lib/squad";
 import type { PitchSlot, Player, SquadPlayers } from "@/types";
 import type { usePlayers } from "../hooks/usePlayers";
@@ -71,35 +72,30 @@ export default function PickerResults({
 
   if (players.isError && !players.isFetchNextPageError) {
     return (
-      <div
-        role="alert"
-        className="flex flex-col items-center gap-3 py-16 text-center text-small text-dim"
-      >
-        <ShieldAlert aria-hidden className="size-10 text-danger" />
-        <p>{getApiError(players.error).message}</p>
-        <Button variant="outline" size="sm" onClick={() => void players.refetch()}>
-          <RotateCcw aria-hidden /> Try again
-        </Button>
-      </div>
+      <ApiErrorView size="inline" error={players.error} onRetry={() => void players.refetch()} />
     );
   }
 
   if (candidates.length === 0 && !players.hasNextPage) {
     return (
-      <div className="flex flex-col items-center gap-3 py-16 text-center">
-        <SearchX aria-hidden className="size-10 text-faint" />
-        <p className="text-title text-fg">No players found</p>
-        <p className="max-w-64 text-small text-dim">
-          {hasFilters
+      <StatusView
+        tone="empty"
+        size="inline"
+        icon={hasFilters ? SearchX : Users}
+        title="No players found"
+        description={
+          hasFilters
             ? "Nobody matches these filters. Try widening the position or clearing a filter."
-            : "Every player for this position is already on your pitch."}
-        </p>
-        {hasFilters && (
-          <Button variant="secondary" size="sm" onClick={onClearFilters}>
-            Clear filters
-          </Button>
-        )}
-      </div>
+            : "Every player for this position is already on your pitch."
+        }
+        actions={
+          hasFilters && (
+            <Button variant="secondary" size="sm" onClick={onClearFilters}>
+              Clear filters
+            </Button>
+          )
+        }
+      />
     );
   }
 

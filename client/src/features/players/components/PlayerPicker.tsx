@@ -107,7 +107,7 @@ export default function PlayerPicker({
               <PickerFilterBar slot={shownSlot} filters={filters} onChange={setFilters} />
             </SheetHeader>
             <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5">
-              <MotionConfig reducedMotion="user" transition={{ type: "spring", ...spring.flight }}>
+              <MotionConfig transition={{ type: "spring", ...spring.flight }}>
                 <PickerResults
                   players={players}
                   slot={shownSlot}

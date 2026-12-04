@@ -1,10 +1,14 @@
-import { useNavigate } from "react-router";
-import { Trash2, Eye, Plus, Calendar, Globe, Lock, ShieldAlert } from "lucide-react";
+import { Link, useNavigate } from "react-router";
+import { Trash2, Eye, Plus, Calendar, Globe, Lock, ShieldAlert, Shirt } from "lucide-react";
+import ApiErrorView from "@/components/feedback/ApiErrorView";
+import StatusView from "@/components/feedback/StatusView";
+import { Button } from "@/components/ui/button";
 import { getApiError } from "@/lib/api";
 import { flagEmoji } from "@/lib/player";
 import { squadPlayers } from "@/lib/squad";
 import { useMySquads } from "../hooks/useMySquads";
 import { useDeleteSquad } from "../hooks/useDeleteSquad";
+import SquadCardSkeleton from "../components/SquadCardSkeleton";
 
 export default function Collection() {
   const navigate = useNavigate();
@@ -32,7 +36,7 @@ export default function Collection() {
 
             <button
               onClick={() => navigate("/draft")}
-              className="flex cursor-pointer items-center justify-center gap-2 rounded-full bg-blue-600 px-4 py-2.5 font-['Kodchasan'] text-xs font-bold whitespace-nowrap text-white shadow-lg shadow-blue-600/30 transition duration-200 hover:bg-blue-500 active:scale-95 sm:px-6 sm:py-3 sm:text-sm md:text-base"
+              className="flex cursor-pointer items-center justify-center gap-2 rounded-full bg-blue-600 px-4 py-2.5 font-['Kodchasan'] text-xs font-bold whitespace-nowrap text-white shadow-lg shadow-blue-600/30 transition-transform duration-200 hover:bg-blue-500 active:scale-95 sm:px-6 sm:py-3 sm:text-sm md:text-base"
             >
               <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
               <span>New Draft</span>
@@ -48,20 +52,17 @@ export default function Collection() {
         )}
 
         {squads.isPending ? (
-          <p className="py-16 text-center text-sm text-zinc-500" role="status">
-            Loading your squads…
-          </p>
-        ) : squads.isError ? (
-          <div className="space-y-3 py-16 text-center text-sm text-zinc-400">
-            <ShieldAlert className="mx-auto h-10 w-10 text-red-400" />
-            <p>{getApiError(squads.error).message}</p>
-            <button
-              onClick={() => squads.refetch()}
-              className="cursor-pointer rounded-xl border border-slate-700 px-4 py-2 font-['Kodchasan'] text-xs font-bold text-zinc-200 hover:border-blue-500"
-            >
-              Try Again
-            </button>
+          <div
+            role="status"
+            aria-label="Loading your squads"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 md:gap-8 lg:grid-cols-3"
+          >
+            {Array.from({ length: 3 }, (_, i) => (
+              <SquadCardSkeleton key={i} />
+            ))}
           </div>
+        ) : squads.isError ? (
+          <ApiErrorView error={squads.error} onRetry={() => void squads.refetch()} />
         ) : savedSquads.length > 0 ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 md:gap-8 lg:grid-cols-3">
             {savedSquads.map((squad) => {
@@ -71,12 +72,12 @@ export default function Collection() {
               return (
                 <div
                   key={squad.id}
-                  className="group flex flex-col justify-between space-y-5 rounded-3xl border border-slate-800 bg-slate-900/40 p-5 shadow-xl transition duration-300 hover:border-blue-600/60 hover:shadow-2xl hover:shadow-blue-600/10 sm:space-y-6 sm:p-6 md:p-8"
+                  className="group flex flex-col justify-between space-y-5 rounded-3xl border border-slate-800 bg-slate-900/40 p-5 shadow-xl transition-transform duration-300 hover:border-blue-600/60 hover:shadow-2xl hover:shadow-blue-600/10 sm:space-y-6 sm:p-6 md:p-8"
                 >
                   <div className="space-y-4 sm:space-y-6">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 space-y-1">
-                        <h2 className="truncate text-lg font-bold text-white transition duration-200 group-hover:text-blue-500 sm:text-xl md:text-2xl">
+                        <h2 className="truncate text-lg font-bold text-white transition-transform duration-200 group-hover:text-blue-500 sm:text-xl md:text-2xl">
                           {squad.name}
                         </h2>
                         <p className="flex items-center gap-1.5 font-['Kodchasan'] text-xs text-zinc-400 sm:gap-2 sm:text-sm">
@@ -121,7 +122,7 @@ export default function Collection() {
                   <div className="flex items-center justify-between gap-3 border-t border-slate-800/80 pt-4 sm:pt-6">
                     <button
                       onClick={() => navigate(`/squad/${squad.id}`)}
-                      className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-blue-600 px-3 py-2.5 font-['Kodchasan'] text-xs font-bold text-white shadow-md transition hover:bg-blue-500 active:scale-95 sm:px-4 sm:py-3 sm:text-sm md:text-base"
+                      className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-blue-600 px-3 py-2.5 font-['Kodchasan'] text-xs font-bold text-white shadow-md transition-transform hover:bg-blue-500 active:scale-95 sm:px-4 sm:py-3 sm:text-sm md:text-base"
                     >
                       <Eye className="h-4 w-4" />
                       <span>View Pitch</span>
@@ -130,7 +131,7 @@ export default function Collection() {
                     <button
                       onClick={() => deleteSquad.mutate(squad.id)}
                       disabled={isDeleting}
-                      className="flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-red-500/20 bg-red-500/10 px-3 py-2.5 font-['Kodchasan'] text-xs font-semibold text-red-400 transition hover:bg-red-600 hover:text-white active:scale-95 disabled:cursor-wait disabled:opacity-60 sm:gap-2 sm:px-4 sm:py-3 sm:text-sm md:text-base"
+                      className="flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-red-500/20 bg-red-500/10 px-3 py-2.5 font-['Kodchasan'] text-xs font-semibold text-red-400 transition-transform hover:bg-red-600 hover:text-white active:scale-95 disabled:cursor-wait disabled:opacity-60 sm:gap-2 sm:px-4 sm:py-3 sm:text-sm md:text-base"
                       title="Delete Squad"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -142,23 +143,22 @@ export default function Collection() {
             })}
           </div>
         ) : (
-          <div className="mx-auto my-8 max-w-xl space-y-5 rounded-3xl border border-slate-800 bg-slate-900/30 p-8 text-center sm:my-12 sm:space-y-6 sm:p-12 md:p-16">
-            <div className="space-y-2">
-              <h3 className="text-xl font-bold text-white sm:text-2xl">No Saved Squads Found</h3>
-              <p className="px-2 text-xs leading-relaxed text-zinc-400 sm:text-sm md:text-base">
-                You haven't locked in any tactical line-ups yet. Head to the pitch, draft your 11
-                players, and save your squad to view it here.
-              </p>
-            </div>
-
-            <button
-              onClick={() => navigate("/draft")}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-blue-600 px-6 py-3 font-['Kodchasan'] text-xs font-bold text-white shadow-lg shadow-blue-600/30 transition duration-200 hover:bg-blue-500 active:scale-95 sm:px-8 sm:py-3.5 sm:text-sm md:text-base"
-            >
-              <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
-              <span>Start Drafting Now</span>
-            </button>
-          </div>
+          <StatusView
+            tone="empty"
+            icon={Shirt}
+            title="No squads yet"
+            description="Draft an XI from packs or build one freely, then save it to find it here."
+            actions={
+              <>
+                <Button variant="volt" size="lg" asChild>
+                  <Link to="/draft/play">Start a draft</Link>
+                </Button>
+                <Button variant="outline" size="lg" asChild>
+                  <Link to="/draft">Free build</Link>
+                </Button>
+              </>
+            }
+          />
         )}
       </div>
     </div>

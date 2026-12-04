@@ -14,7 +14,7 @@ import {
   type DragStartEvent,
   type DropAnimation,
 } from "@dnd-kit/core";
-import { MotionConfig, useReducedMotion } from "motion/react";
+import { MotionConfig, useReducedMotionConfig } from "motion/react";
 import { useAppDispatch } from "@/app/hooks";
 import Pitch from "@/components/pitch/Pitch";
 import { formationSlots, type Formation } from "@/lib/formation";
@@ -54,7 +54,7 @@ const dropAnimation: DropAnimation = { duration: 250, easing: "cubic-bezier(.16,
  */
 export default function DraftPitch({ formation, picks, chemistry, onPickSlot }: DraftPitchProps) {
   const dispatch = useAppDispatch();
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useReducedMotionConfig();
   const [dragging, setDragging] = useState<Player | null>(null);
   // The card just dropped skips its layout flight: the overlay already carried it there.
   const [dropped, setDropped] = useState<string | null>(null);
@@ -84,7 +84,7 @@ export default function DraftPitch({ formation, picks, chemistry, onPickSlot }: 
   };
 
   return (
-    <MotionConfig reducedMotion="user" transition={{ type: "spring", ...spring.flight }}>
+    <MotionConfig transition={{ type: "spring", ...spring.flight }}>
       <DndContext
         sensors={sensors}
         collisionDetection={collision}
