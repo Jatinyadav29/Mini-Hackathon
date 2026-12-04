@@ -54,6 +54,9 @@ const GROUP: Record<Position, PositionGroup> = {
   ST: "FWD",
 };
 
+/** The line (GK/DEF/MID/FWD) a position belongs to. */
+export const positionGroup = (position: Position): PositionGroup => GROUP[position];
+
 /** A slot at `x`/`y` (see `PitchSlot` for the axes). */
 const spot = (id: string, x: number, y: number): PitchSlot => {
   const { label, posCode } = SLOT_INFO[id];

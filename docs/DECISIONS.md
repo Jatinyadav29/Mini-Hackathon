@@ -209,3 +209,9 @@ Fills in 008's "source TBD".
 - **Links come with the chemistry, not the pitch.** The server has no slot coordinates, but it needs the links to score, so they live in the shared module, not next to the client's `x`/`y`.
 - **Stored vs live.** The server computes and stores `chemistry` on every create, and on updates that change slots or formation (as with OVR). The draft page and the squad viewer compute it live from the picks, so squads saved before this change (stored 0) still show their real value. They store the right value on their next save.
 - **Lines are `%` coordinates, not a viewBox.** A `viewBox="0 0 100 100"` stretched with `preserveAspectRatio="none"` needs `non-scaling-stroke`, and with that Motion's `pathLength` leaves the lines dashed. Percent lengths with no viewBox keep strokes in real pixels. A line is keyed by its slots and strength, so a new or changed link draws itself in. Strength shows as colour (`--chem-*`) and stroke width, so it doesn't rely on colour alone.
+
+### 034 — Draft mode packs (2026-12-04)
+- **Packs are drawn when opened**, not all at start: `POST /drafts/:id/open` draws one slot's pack from `hash(seed, slotId)`, stores it, and refuses a second open pack, so players can't browse ahead or reroll. Added `/current`, `/captain` and `/open` to the planned contract.
+- **Captain first, then formation.** The client suggests the captain's slot (`bestSlotFor`) and the server only checks that the slot belongs to the formation (fit isn't enforced, same as free mode).
+- **Rating bands, not raw rating weights**, so 90+ cards (walkouts) stay rare regardless of the pool's shape.
+- **Reduced motion comes from Motion's config** (`useReducedMotionConfig` under `MotionConfig reducedMotion="user"`), not `gsap.matchMedia`, so cards and the reveal follow the same switch.

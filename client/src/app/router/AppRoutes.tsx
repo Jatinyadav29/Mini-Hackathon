@@ -21,6 +21,9 @@ const CardPlayground = import.meta.env.DEV
   ? lazy(() => import("@/features/dev/pages/CardPlayground"))
   : null;
 
+// Draft mode pulls in GSAP; load it with the page.
+const DraftPlay = lazy(() => import("@/features/drafts/pages/DraftPlay"));
+
 /** The route table. Which shell a route sits under decides whether it gets the footer. */
 const AppRoutes = () => {
   return (
@@ -52,6 +55,14 @@ const AppRoutes = () => {
         <Route path="/squad/:squadId" element={<SquadViewer />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/draft" element={<Draft />} />
+          <Route
+            path="/draft/play"
+            element={
+              <Suspense fallback={null}>
+                <DraftPlay />
+              </Suspense>
+            }
+          />
           <Route path="/collection" element={<Collection />} />
           <Route path="/about" element={<About />} />
         </Route>

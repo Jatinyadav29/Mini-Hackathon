@@ -36,7 +36,7 @@ Work top to bottom. One item at a time. Tick `[x]` when done and log it in `PROG
 - [x] Formations: 4-3-3, 4-4-2, 4-2-3-1, 3-5-2, 4-1-2-1-2 (data-driven slot coordinates)
 - [x] Pitch redesign + dnd-kit drag/swap between slots
 - [x] Chemistry: shared `calcChemistry()` + unit tests + animated chemistry lines
-- [ ] Draft mode: server `/drafts` endpoints + 5-card GSAP reveal + walkout for 90+
+- [x] Draft mode: server `/drafts` endpoints + 5-card GSAP reveal + walkout for 90+
 - [ ] Player picker: filters, search, infinite scroll, skeletons
 - [ ] Player detail drawer: `lg` card + stat radar
 - [ ] Landing page redesign (GSAP hero, SplitText)

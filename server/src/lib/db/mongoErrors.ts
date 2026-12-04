@@ -31,6 +31,11 @@ export function fromMongoError(err: unknown): AppError | undefined {
       : new AppError(400, "BAD_REQUEST", `Invalid value for ${err.path}`);
   }
 
+  if (err instanceof mongoose.Error.VersionError) {
+    // Optimistic concurrency (e.g. two picks on one draft at once): the later save loses.
+    return new AppError(409, "CONFLICT", "Changed by another request, reload and try again");
+  }
+
   if (isDuplicateKeyError(err)) {
     const fields = Object.keys(err.keyValue ?? {});
     const label = fields.length > 0 ? fields.join(", ") : "Resource";

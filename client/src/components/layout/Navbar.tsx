@@ -7,7 +7,8 @@ import { clearDraft } from "@/features/draft/draftSlice";
 import { LogOut, AlertTriangle, X, Menu } from "lucide-react";
 
 const NAV_LINKS = [
-  { to: "/draft", label: "Draft Pitch", mobileLabel: "Draft Pitch" },
+  { to: "/draft/play", label: "Draft", mobileLabel: "Draft Mode" },
+  { to: "/draft", label: "Build", mobileLabel: "Free Build" },
   { to: "/collection", label: "Collection", mobileLabel: "Collection Vault" },
   { to: "/about", label: "About", mobileLabel: "About The Project" },
 ];
@@ -61,7 +62,7 @@ export default function Navbar() {
 
           <nav className="hidden items-center gap-8 md:flex">
             {NAV_LINKS.map(({ to, label }) => (
-              <NavLink key={to} to={to} className={desktopLinkClass}>
+              <NavLink key={to} to={to} end className={desktopLinkClass}>
                 {label}
               </NavLink>
             ))}
@@ -119,6 +120,7 @@ export default function Navbar() {
                 <NavLink
                   key={to}
                   to={to}
+                  end
                   onClick={() => setMobileMenuOpen(false)}
                   className={mobileLinkClass}
                 >
