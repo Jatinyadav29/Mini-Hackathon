@@ -19,6 +19,19 @@ export type Position =
 /** What `GET /players?position=` also accepts, and the line a pitch slot belongs to. */
 export type PositionGroup = "FWD" | "MID" | "DEF" | "GK";
 
+/** Card designs from docs/CARD_DESIGNS.md (server: `CARD_VARIANTS` in players/player.constants.ts). */
+export type CardVariant =
+  | "forged"
+  | "chrome"
+  | "crown"
+  | "prism"
+  | "obsidian"
+  | "neon"
+  | "marble"
+  | "frost"
+  | "nation"
+  | "halftone";
+
 export interface PlayerStats {
   pac: number;
   sho: number;
@@ -44,6 +57,7 @@ export interface Player {
   stats: PlayerStats;
   price: number;
   imageUrl: string;
-  cardVariant?: string;
+  /** Set in the DB to force a design; otherwise resolved from the rating. */
+  cardVariant?: CardVariant;
   tags: string[];
 }

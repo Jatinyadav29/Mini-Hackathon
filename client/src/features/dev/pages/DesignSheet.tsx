@@ -4,6 +4,7 @@ import { BRAND, CHEMISTRY, PITCH, STATUS, SURFACES, TEXT, TIERS } from "../desig
 import ContrastTable from "../components/ContrastTable";
 import LayoutTokens from "../components/LayoutTokens";
 import MotionTokens from "../components/MotionTokens";
+import PlayerCardPreview from "../components/PlayerCardPreview";
 import PrimitivesShowcase from "../components/PrimitivesShowcase";
 import Section from "../components/Section";
 import ShapeTokens from "../components/ShapeTokens";
@@ -20,6 +21,7 @@ const INDEX = [
   ["layout", "Layout"],
   ["contrast", "Contrast"],
   ["primitives", "Primitives"],
+  ["cards", "Player card"],
 ] as const;
 
 /**
@@ -117,6 +119,14 @@ const DesignSheet = () => (
             description="shadcn/ui (Radix), themed from the tokens. components/ui/*"
           >
             <PrimitivesShowcase />
+          </Section>
+
+          <Section
+            id="cards"
+            title="Player card"
+            description="PlayerCard base (components/cards). Hover a card on a mouse to tilt it; touch and reduced motion stay flat. Variant materials come in the next items."
+          >
+            <PlayerCardPreview />
           </Section>
         </div>
       </div>

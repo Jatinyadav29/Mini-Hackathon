@@ -1,0 +1,45 @@
+import type { CardVariant, Player } from "@/types";
+
+/** mini 64×88 (pitch chip) · sm 120×168 · md 180×252 · lg 300×420, all 5:7. */
+export type CardSize = "mini" | "sm" | "md" | "lg";
+
+/** Frame silhouettes. The base card is a plain rounded rect; variants clip their own shape. */
+export type CardShape =
+  "shield" | "shield-notched" | "shield-pointed" | "angular" | "rounded" | "arched" | "skewed";
+
+export interface CardVariantMeta {
+  label: string;
+  shape: CardShape;
+  /** Which effect layers the variant paints (CARD_DESIGNS.md). The base always renders both. */
+  layers: { shine: boolean; glare: boolean };
+}
+
+/** One entry per variant. Typed as a full Record, so adding a variant forces an entry here. */
+export const CARD_VARIANTS: Record<CardVariant, CardVariantMeta> = {
+  forged: { label: "Forged", shape: "shield-notched", layers: { shine: false, glare: true } },
+  chrome: { label: "Chrome", shape: "shield-notched", layers: { shine: true, glare: true } },
+  crown: { label: "Crown", shape: "shield-pointed", layers: { shine: true, glare: true } },
+  prism: { label: "Prism", shape: "shield", layers: { shine: true, glare: true } },
+  obsidian: { label: "Obsidian", shape: "angular", layers: { shine: true, glare: true } },
+  neon: { label: "Neon", shape: "rounded", layers: { shine: true, glare: false } },
+  marble: { label: "Marble", shape: "arched", layers: { shine: true, glare: true } },
+  frost: { label: "Frost", shape: "shield", layers: { shine: true, glare: true } },
+  nation: { label: "Nation", shape: "shield", layers: { shine: false, glare: true } },
+  halftone: { label: "Halftone", shape: "skewed", layers: { shine: false, glare: false } },
+};
+
+const isCardVariant = (value: unknown): value is CardVariant =>
+  typeof value === "string" && Object.hasOwn(CARD_VARIANTS, value);
+
+/**
+ * Picks a card design (CARD_DESIGNS.md → Auto-resolution). First match wins:
+ * an explicit `cardVariant` from the DB, then by rating.
+ */
+export function resolveVariant(player: Pick<Player, "rating" | "cardVariant">): CardVariant {
+  if (isCardVariant(player.cardVariant)) return player.cardVariant;
+  if (player.rating >= 90) return "obsidian";
+  if (player.rating >= 86) return "prism";
+  if (player.rating >= 75) return "crown";
+  if (player.rating >= 65) return "chrome";
+  return "forged";
+}
