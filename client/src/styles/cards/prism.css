@@ -1,0 +1,72 @@
+/*
+ * Prism (rare holo, OVR 86–89). Gold base with a rainbow holographic foil that
+ * shifts with the angle. Shape: shield.
+ *
+ * The holo is two parts: .card-shine is static, masked to the art area and
+ * blended with overlay (color-dodge clips a light gold base to white); its ::before is an oversized repeating rainbow that
+ * moves against the pointer by transform, so the colours slide across the foil
+ * without a repaint. Strength follows --hyp through opacity (compositor-only),
+ * not a per-frame filter. With no pointer (touch, interactive={false}) the
+ * rainbow drifts on its own while on screen ([data-ambient]); with reduced
+ * motion it stands still.
+ */
+
+.player-card[data-variant="prism"] {
+  --frame-w: 0.2em;
+  --card-rim: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--tier-prism), white 50%),
+    var(--tier-prism) 30%,
+    color-mix(in oklab, var(--tier-prism), black 40%) 62%,
+    color-mix(in oklab, var(--tier-prism-hi), var(--tier-prism) 40%) 88%,
+    var(--tier-prism)
+  );
+}
+
+.player-card[data-variant="prism"] .card-front {
+  /* Foil grain: fine diagonal lines, barely there. */
+  --card-material: repeating-linear-gradient(
+    55deg,
+    rgb(255 255 255 / 0.07) 0 1px,
+    transparent 1px 4px
+  );
+}
+
+.player-card[data-variant="prism"] .card-shine {
+  z-index: 0;
+  overflow: hidden;
+  opacity: calc(0.65 + var(--hyp) * 0.35);
+  mix-blend-mode: overlay;
+  /* Art area only: full strength behind the cutout, gone before the name. */
+  mask-image: linear-gradient(180deg, black 0 44%, transparent 58%);
+}
+
+.player-card[data-variant="prism"] .card-shine::before {
+  content: "";
+  position: absolute;
+  inset: -60%;
+  background: repeating-linear-gradient(
+    115deg,
+    rgb(255 92 120 / 0.55) 0%,
+    rgb(255 200 80 / 0.55) 3%,
+    rgb(120 255 170 / 0.55) 6%,
+    rgb(90 200 255 / 0.6) 9%,
+    rgb(170 120 255 / 0.55) 12%,
+    rgb(255 92 120 / 0.55) 15%
+  );
+  filter: saturate(1.2);
+  transform: translate(calc((0.5 - var(--px)) * 30%), calc((0.5 - var(--py)) * 18%));
+}
+
+@keyframes prism-drift {
+  from {
+    transform: translate(-9%, -4%);
+  }
+  to {
+    transform: translate(9%, 4%);
+  }
+}
+
+.player-card[data-variant="prism"][data-ambient]:not([data-tilt]) .card-shine::before {
+  animation: prism-drift 7s var(--ease-surge) infinite alternate;
+}

@@ -16,7 +16,12 @@
  * its points by --i × 0.414 to stay --i away from the outer edge.
  */
 
-.player-card:is([data-shape="shield-notched"], [data-shape="shield-pointed"]) {
+.player-card:is(
+  [data-shape="shield-notched"],
+  [data-shape="shield-pointed"],
+  [data-shape="shield"],
+  [data-shape="angular"]
+) {
   /* Top corners are cut at 45° (--notch); bottom corners chamfered (--corner). */
   --notch: 1.05em;
   --corner: 0.45em;
@@ -31,7 +36,12 @@
   filter: drop-shadow(0 0.45em 0.6em rgb(0 0 0 / 0.5));
 }
 
-.player-card:is([data-shape="shield-notched"], [data-shape="shield-pointed"])[data-selected] {
+.player-card:is(
+    [data-shape="shield-notched"],
+    [data-shape="shield-pointed"],
+    [data-shape="shield"],
+    [data-shape="angular"]
+  )[data-selected] {
   /* A crisp ring in four offsets, then the brand glow. Only on selected cards. */
   --ring: 0.1em;
   filter: drop-shadow(var(--ring) 0 0 var(--brand-bright))
@@ -41,17 +51,35 @@
     drop-shadow(0 0.5em 1em rgb(42 99 246 / 0.55));
 }
 
-.player-card:is([data-shape="shield-notched"], [data-shape="shield-pointed"]) .card-face {
+.player-card:is(
+    [data-shape="shield-notched"],
+    [data-shape="shield-pointed"],
+    [data-shape="shield"],
+    [data-shape="angular"]
+  )
+  .card-face {
   --i: 0em;
   border-radius: 0;
   box-shadow: none;
 }
 
-.player-card:is([data-shape="shield-notched"], [data-shape="shield-pointed"]) .card-front {
+.player-card:is(
+    [data-shape="shield-notched"],
+    [data-shape="shield-pointed"],
+    [data-shape="shield"],
+    [data-shape="angular"]
+  )
+  .card-front {
   background: var(--card-rim);
 }
 
-.player-card:is([data-shape="shield-notched"], [data-shape="shield-pointed"]) .card-front::before {
+.player-card:is(
+    [data-shape="shield-notched"],
+    [data-shape="shield-pointed"],
+    [data-shape="shield"],
+    [data-shape="angular"]
+  )
+  .card-front::before {
   --i: var(--frame-w);
   content: "";
   position: absolute;
@@ -108,4 +136,73 @@
 /* Back face: keep the inner frame clear of the point. */
 .player-card[data-shape="shield-pointed"] .card-back-mark {
   bottom: 1.7em;
+}
+
+/*
+ * shield and angular are written in em on the 10em × 14em card (font-size is
+ * --card-w / 10), so no percentages are needed and every point's inset factor
+ * is exact. The factors are each vertex's miter: how far it moves for 1em of
+ * inset on both neighbouring edges.
+ */
+
+/* shield: a low crest at the top centre, chamfered shoulders, a rounded point at the bottom. */
+.player-card[data-shape="shield"] .card-face,
+.player-card[data-shape="shield"] .card-front::before {
+  clip-path: polygon(
+    5em calc(var(--i) * 1.007),
+    calc(8.9em - var(--i) * 0.461) calc(0.45em + var(--i) * 0.953),
+    calc(10em - var(--i)) calc(1.55em + var(--i) * 0.414),
+    calc(10em - var(--i)) calc(11.9em - var(--i) * 0.545),
+    calc(7.6em - var(--i) * 0.388) calc(13.45em - var(--i) * 0.94),
+    5em calc(14em - var(--i) * 1.022),
+    calc(2.4em + var(--i) * 0.388) calc(13.45em - var(--i) * 0.94),
+    var(--i) calc(11.9em - var(--i) * 0.545),
+    var(--i) calc(1.55em + var(--i) * 0.414),
+    calc(1.1em + var(--i) * 0.461) calc(0.45em + var(--i) * 0.953)
+  );
+}
+
+/* angular: a hexagonal top (steep shoulders) and steep bottom chamfers. */
+.player-card[data-shape="angular"] .card-face,
+.player-card[data-shape="angular"] .card-front::before {
+  clip-path: polygon(
+    calc(1.3em + var(--i) * 0.543) var(--i),
+    calc(8.7em - var(--i) * 0.543) var(--i),
+    calc(10em - var(--i)) calc(2em + var(--i) * 0.296),
+    calc(10em - var(--i)) calc(12.2em - var(--i) * 0.303),
+    calc(8.8em - var(--i) * 0.535) calc(14em - var(--i)),
+    calc(1.2em + var(--i) * 0.535) calc(14em - var(--i)),
+    var(--i) calc(12.2em - var(--i) * 0.303),
+    var(--i) calc(2em + var(--i) * 0.296)
+  );
+}
+
+/* Keep the rating clear of the shoulders, and the stats clear of the bottom. */
+.player-card:is([data-shape="shield"], [data-shape="angular"]):not([data-size="mini"]) .card-head {
+  top: 0.9em;
+  left: 0.9em;
+}
+.player-card[data-shape="shield"] .card-stats {
+  bottom: 1.75em;
+  left: 0.6em;
+  right: 0.6em;
+}
+.player-card[data-shape="angular"] .card-stats {
+  bottom: 1.45em;
+  left: 0.65em;
+  right: 0.65em;
+}
+.player-card:is([data-shape="shield"], [data-shape="angular"])[data-size="mini"] .card-head {
+  top: 0.85em;
+  left: 0.7em;
+}
+.player-card:is([data-shape="shield"], [data-shape="angular"])[data-size="mini"] .card-name {
+  bottom: 1.3em;
+}
+
+.player-card[data-shape="shield"] .card-back-mark {
+  inset: 1.1em 0.7em 1.9em;
+}
+.player-card[data-shape="angular"] .card-back-mark {
+  inset: 1.3em 0.7em 1.3em;
 }

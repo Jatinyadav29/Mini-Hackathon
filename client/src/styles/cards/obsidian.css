@@ -1,0 +1,150 @@
+/*
+ * Obsidian (elite, OVR 90+). Black volcanic glass with grain, a thin gold rim
+ * and an inner gold hairline. Shape: angular. Motion: embers drift up while the
+ * card is on screen ([data-ambient], CardEmbers), a gold rim light follows the
+ * pointer, and the card lands with spring.thud when revealed (useRevealThud).
+ */
+
+.player-card[data-variant="obsidian"] {
+  --frame-w: 0.16em;
+  /* Antique gold at rest, so the pointer's rim light (below) has room to brighten it. */
+  --card-rim: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--tier-obsidian-hi), white 15%),
+    color-mix(in oklab, var(--tier-obsidian-hi), black 30%) 35%,
+    color-mix(in oklab, var(--tier-obsidian-hi), black 60%) 70%,
+    color-mix(in oklab, var(--tier-obsidian-hi), black 25%)
+  );
+  /* The inner hairline: a ring this far in from the outer edge. */
+  --ring-out: calc(var(--frame-w) + 0.32em);
+  --ring-in: calc(var(--ring-out) + 0.05em);
+}
+
+.player-card[data-variant="obsidian"] .card-front {
+  /* Replaces the base face: glass, not a tier gradient. */
+  --card-face-bg:
+    /* Grain: our own feTurbulence noise, white at very low alpha. */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")
+      0 0 / 8em 8em,
+    /* Glassy reflection band. */
+    linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.05) 42%, transparent 52%),
+    /* Lighter glass behind the art, ember warmth from below. */
+    radial-gradient(110% 70% at 72% 22%, rgb(46 44 60 / 0.9), transparent 70%),
+    radial-gradient(80% 45% at 50% 108%, rgb(214 140 60 / 0.16), transparent 70%),
+    linear-gradient(180deg, #13131b, var(--tier-obsidian) 55%, #050507);
+}
+
+/* Inner gold hairline: the outline at --ring-out, then at --ring-in traced backwards (the hole). */
+.player-card[data-variant="obsidian"] .card-front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(240 214 150 / 0.8),
+    rgb(214 178 94 / 0.35) 55%,
+    rgb(240 214 150 / 0.6)
+  );
+  clip-path: polygon(
+    calc(1.3em + var(--ring-out) * 0.543) var(--ring-out),
+    calc(8.7em - var(--ring-out) * 0.543) var(--ring-out),
+    calc(10em - var(--ring-out)) calc(2em + var(--ring-out) * 0.296),
+    calc(10em - var(--ring-out)) calc(12.2em - var(--ring-out) * 0.303),
+    calc(8.8em - var(--ring-out) * 0.535) calc(14em - var(--ring-out)),
+    calc(1.2em + var(--ring-out) * 0.535) calc(14em - var(--ring-out)),
+    var(--ring-out) calc(12.2em - var(--ring-out) * 0.303),
+    var(--ring-out) calc(2em + var(--ring-out) * 0.296),
+    calc(1.3em + var(--ring-out) * 0.543) var(--ring-out),
+    calc(1.3em + var(--ring-in) * 0.543) var(--ring-in),
+    var(--ring-in) calc(2em + var(--ring-in) * 0.296),
+    var(--ring-in) calc(12.2em - var(--ring-in) * 0.303),
+    calc(1.2em + var(--ring-in) * 0.535) calc(14em - var(--ring-in)),
+    calc(8.8em - var(--ring-in) * 0.535) calc(14em - var(--ring-in)),
+    calc(10em - var(--ring-in)) calc(12.2em - var(--ring-in) * 0.303),
+    calc(10em - var(--ring-in)) calc(2em + var(--ring-in) * 0.296),
+    calc(8.7em - var(--ring-in) * 0.543) var(--ring-in),
+    calc(1.3em + var(--ring-in) * 0.543) var(--ring-in)
+  );
+}
+
+.player-card[data-variant="obsidian"][data-size="mini"] .card-front::after {
+  display: none;
+}
+
+/* Gold rating on the glass. */
+.player-card[data-variant="obsidian"] .card-rating {
+  color: var(--tier-obsidian-hi);
+}
+
+/*
+ * Rim light: a gold spot under the face (z-index -1 sits between the rim paint
+ * and the face layer), so only the frame shows it. It's centred on the pointer
+ * by transform and fades in with the hover scale.
+ */
+.player-card[data-variant="obsidian"] .card-shine {
+  z-index: -1;
+  inset: -50%;
+  background: radial-gradient(
+    circle at center,
+    rgb(255 246 214) 0%,
+    rgb(244 206 120 / 0.85) 16%,
+    transparent 34%
+  );
+  opacity: 0;
+  transform: translate(calc((var(--px) - 0.5) * 50%), calc((var(--py) - 0.5) * 50%));
+}
+.player-card[data-variant="obsidian"][data-tilt] .card-shine {
+  opacity: calc((var(--s) - 1) / 0.04);
+}
+
+/* White overlay does little on black; a dimmer screen glare reads as glass. */
+.player-card[data-variant="obsidian"] .card-glare {
+  mix-blend-mode: screen;
+}
+.player-card[data-variant="obsidian"][data-tilt] .card-glare {
+  opacity: calc((var(--s) - 1) / 0.04 * (0.08 + var(--hyp) * 0.12));
+}
+
+/* Embers: tiny warm dots behind the art and text, rising and fading out. */
+.card-embers {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.card-embers span {
+  position: absolute;
+  bottom: 4%;
+  left: var(--ember-x);
+  width: calc(0.17em * var(--ember-size));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 222 150), rgb(255 140 50 / 0.6) 45%, transparent 70%);
+  opacity: 0;
+}
+
+@keyframes ember-rise {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  45% {
+    transform: translate(-0.35em, -4.5em) scale(0.8);
+  }
+  75% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate(0.4em, -9.5em) scale(0.45);
+    opacity: 0;
+  }
+}
+
+.player-card[data-ambient] .card-embers span {
+  animation: ember-rise var(--ember-dur) linear var(--ember-delay) infinite;
+}
