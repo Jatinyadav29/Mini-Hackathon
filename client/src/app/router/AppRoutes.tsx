@@ -2,7 +2,6 @@ import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router";
 import AppShell from "@/components/layout/AppShell";
 import NotFound from "@/components/NotFound";
-import Home from "@/features/marketing/pages/Home";
 import About from "@/features/marketing/pages/About";
 import Login from "@/features/auth/pages/Login";
 import Register from "@/features/auth/pages/Register";
@@ -21,8 +20,9 @@ const CardPlayground = import.meta.env.DEV
   ? lazy(() => import("@/features/dev/pages/CardPlayground"))
   : null;
 
-// Draft mode pulls in GSAP; load it with the page.
+// Draft mode and the landing pull in GSAP; load it with the page.
 const DraftPlay = lazy(() => import("@/features/drafts/pages/DraftPlay"));
+const Home = lazy(() => import("@/features/marketing/pages/Home"));
 
 /** The route table. Which shell a route sits under decides whether it gets the footer. */
 const AppRoutes = () => {
@@ -50,7 +50,14 @@ const AppRoutes = () => {
       )}
 
       <Route element={<AppShell withFooter />}>
-        <Route path="/" element={<Home />} />
+        <Route
+          path="/"
+          element={
+            <Suspense fallback={<div className="min-h-screen bg-bg" />}>
+              <Home />
+            </Suspense>
+          }
+        />
         {/* Public: share links must open signed out. The API decides who may see a squad. */}
         <Route path="/squad/:squadId" element={<SquadViewer />} />
         <Route element={<ProtectedRoute />}>
