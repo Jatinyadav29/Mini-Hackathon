@@ -27,7 +27,7 @@ Work top to bottom. One item at a time. Tick `[x]` when done and log it in `PROG
 - [x] Squads: save/load/delete via API, working share links `/squad/:id`
 
 ## Phase 2 — Game + UI overhaul
-- [ ] Design tokens (`tokens.css`) + shadcn/ui setup
+- [x] Design tokens (`tokens.css`) + shadcn/ui setup
 - [ ] PlayerCard base + `usePointerTilt` + sizes (CARD_DESIGNS.md build step 1)
 - [ ] Variants: Forged, Chrome, Crown
 - [ ] Variants: Prism, Obsidian

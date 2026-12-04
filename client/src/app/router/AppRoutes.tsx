@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router";
 import AppShell from "@/components/layout/AppShell";
 import NotFound from "@/components/NotFound";
@@ -11,10 +12,27 @@ import SquadViewer from "@/features/squads/pages/SquadViewer";
 import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
 
+// Dev-only token sheet. In a production build import.meta.env.DEV is the
+// literal `false`, so this branch and the lazy chunk are dropped entirely.
+const DesignSheet = import.meta.env.DEV
+  ? lazy(() => import("@/features/dev/pages/DesignSheet"))
+  : null;
+
 /** The route table. Which shell a route sits under decides whether it gets the footer. */
 const AppRoutes = () => {
   return (
     <Routes>
+      {DesignSheet && (
+        <Route
+          path="/dev/design"
+          element={
+            <Suspense fallback={null}>
+              <DesignSheet />
+            </Suspense>
+          }
+        />
+      )}
+
       <Route element={<AppShell withFooter />}>
         <Route path="/" element={<Home />} />
         {/* Public: share links must open signed out. The API decides who may see a squad. */}

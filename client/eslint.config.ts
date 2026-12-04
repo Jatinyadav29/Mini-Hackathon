@@ -20,6 +20,12 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // shadcn/ui files export their cva variants (buttonVariants...) next to the
+    // component. Fast refresh falls back to a full reload for these, which is fine.
+    files: ["src/components/ui/**/*.tsx"],
+    rules: { "react-refresh/only-export-components": "off" },
+  },
   // Must stay last: turns off ESLint rules that conflict with Prettier.
   eslintConfigPrettier,
 ]);

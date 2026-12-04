@@ -8,7 +8,7 @@ Only these libraries are approved. Propose additions in `DECISIONS.md` first.
 | Framework | React 19 + Vite | existing |
 | Language | TypeScript | migrate from JS in Phase 1 |
 | Styling | Tailwind CSS v4 + CSS custom properties | card variants use plain CSS files |
-| UI primitives | shadcn/ui (Radix) | dialogs, drawers, tooltips, tabs |
+| UI primitives | shadcn/ui (Radix) | dialogs, drawers, tooltips, tabs. Runtime deps: `radix-ui`, `class-variance-authority`, `clsx`, `tailwind-merge`, `tw-animate-css`, `sonner` (toasts). Not `next-themes` or `cn` |
 | Routing | React Router v7 | existing |
 | Server state | TanStack Query v5 | all API data |
 | Client state | Redux Toolkit | active draft / UI only |
