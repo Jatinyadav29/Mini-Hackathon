@@ -1,9 +1,9 @@
 import { Fragment, type ReactNode } from "react";
 import { FORMATION_433 } from "@/lib/formation";
-import type { PitchSlot, PlayerPosition } from "@/types";
+import type { PitchSlot, PositionGroup } from "@/types";
 
 /** Layout per line; `innerClassName` adds a wrapper (used to keep the lone keeper narrow). */
-const LINE_LAYOUT: Record<PlayerPosition, { className: string; innerClassName?: string }> = {
+const LINE_LAYOUT: Record<PositionGroup, { className: string; innerClassName?: string }> = {
   FWD: {
     className:
       "relative z-10 mx-auto my-2 grid w-full max-w-4xl grid-cols-3 gap-2 sm:my-4 sm:gap-4 md:gap-6 lg:gap-8",

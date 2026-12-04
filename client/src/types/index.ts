@@ -1,5 +1,5 @@
-export type { Player, PlayerPosition } from "./player";
-export type { PitchSlot } from "./pitch";
-export type { Squad, SquadPlayers } from "./squad";
 export type { ApiErrorBody, ApiSuccess } from "./api";
+export type { Player, PlayerStats, Position, PositionGroup } from "./player";
+export type { PitchSlot } from "./pitch";
+export type { Squad, SquadPlayers, SquadVisibility } from "./squad";
 export type { Session, User } from "./user";

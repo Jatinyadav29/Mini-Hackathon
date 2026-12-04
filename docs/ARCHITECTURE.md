@@ -8,8 +8,9 @@ client/
     app/            # store.ts (+ RootState/AppDispatch), hooks.ts (typed hooks), router/ (AppRoutes, ProtectedRoute, PublicRoute layout routes, SessionSplash), queryClient.ts
     features/       # each: pages/, components/, <name>Slice.ts; relative imports inside, "@/..." across
       auth/         # pages/{Login,Register}, api/{authApi,session} (session query, init), hooks/{useSession,useLogin,useRegister,useLogout}
-      draft/        # pages/Draft, components/{PitchSlotCard,PlayerPickerModal}, draftSlice
-      squads/       # pages/{Collection,SquadViewer}, components/ViewSlotCard; share, remix later
+      draft/        # pages/Draft, components/{PitchSlotCard,PlayerPickerModal (players from the API)}, draftSlice (active picks only)
+      players/      # api/playersApi, hooks/usePlayers (infinite query per position group)
+      squads/       # pages/{Collection,SquadViewer (public route)}, components/{ViewSlotCard,ShareControls}, api/squadsApi (+ squadKeys), hooks/{useMySquads,useSquad,useCreateSquad,useUpdateSquad,useDeleteSquad}; remix later
       marketing/    # pages/{Home,About}
       community/    # feed, likes, comments, leaderboard (Phase 3)
       match/        # squad-vs-squad sim (Phase 3+)
@@ -20,9 +21,8 @@ client/
       cards/        # PlayerCard + variants (see CARD_DESIGNS.md)
       ui/           # shadcn primitives
       motion/       # shared motion presets, reduced-motion helpers
-    data/           # worldcup_players.json (until the API serves players)
     types/          # shared domain types (Player, PitchSlot, Squad, User)
-    lib/            # formation.ts (FORMATION_433), squad.ts (averageRating), player.ts (avatar URL, country code), api/ (axios `api` + refresh interceptor, in-memory access token, `getApiError`); later chemistry
+    lib/            # formation.ts (FORMATION_433, server slot ids), squad.ts (averageRating, squadPlayers, toSlots), player.ts (avatar URL, country code, flag), legacyStorage.ts, api/ (axios `api` + refresh interceptor, in-memory access token, `getApiError`); later chemistry
     styles/         # index.css; later tokens.css, cards/*.css
 server/
   src/

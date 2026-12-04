@@ -1,0 +1,39 @@
+import { api } from "@/lib/api";
+import type { ApiSuccess, Squad, SquadVisibility } from "@/types";
+
+export const squadKeys = {
+  all: ["squads"] as const,
+  mine: ["squads", "mine"] as const,
+  detail: (id: string) => ["squads", "detail", id] as const,
+};
+
+export interface SquadInput {
+  name: string;
+  formation: string;
+  slots: { slotId: string; player: string }[];
+  visibility?: SquadVisibility;
+}
+
+export async function fetchMySquads() {
+  const { data } = await api.get<ApiSuccess<Squad[]>>("/squads/me");
+  return data.data;
+}
+
+export async function fetchSquad(id: string) {
+  const { data } = await api.get<ApiSuccess<Squad>>(`/squads/${encodeURIComponent(id)}`);
+  return data.data;
+}
+
+export async function createSquad(input: SquadInput) {
+  const { data } = await api.post<ApiSuccess<Squad>>("/squads", input);
+  return data.data;
+}
+
+export async function updateSquad(id: string, changes: Partial<SquadInput>) {
+  const { data } = await api.patch<ApiSuccess<Squad>>(`/squads/${encodeURIComponent(id)}`, changes);
+  return data.data;
+}
+
+export async function deleteSquad(id: string) {
+  await api.delete(`/squads/${encodeURIComponent(id)}`);
+}

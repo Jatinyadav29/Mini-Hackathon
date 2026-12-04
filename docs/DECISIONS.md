@@ -129,3 +129,11 @@ Fills in 008's "source TBD".
 - **Redirects live in the guards.** `ProtectedRoute` sends `state.from` to `/login`, and `PublicRoute` sends a signed-in user to `from ?? "/draft"`. The forms only set the session, so the redirect logic is in one place.
 - **Sign-out clears every query but `["session"]`**, then sets it to `null`. Removing the session query too would orphan its mounted observers, which would never see the `null`.
 - **v1 localStorage accounts are deleted on startup.** They held plaintext passwords and can't be migrated (no hashing on the client, and those emails were never verified).
+
+### 024 — Squads and players from the API (2026-12-04)
+- **The picker moved to `/players` in this item.** The server only accepts squads of real Player ids, so the local `worldcup_players.json` (ids like `eng_1`) couldn't be saved. The picker change is the minimum: one position group, best first, a "Load More" button. Search, filters, infinite scroll and skeletons stay with the Phase 2 picker item.
+- **Client slot ids renamed to the server's** (`slot_st` → `st`, `slot_cm1/cm2/cam` → `lcm/cm/rcm`) rather than mapped on save, so `PitchSlot.id` is the `slotId` everywhere.
+- **Draft picks stay in Redux as player snapshots.** They are UI state until saved. Saved squads are query data (`squadKeys.mine`, `squadKeys.detail(id)`), and mutations update both caches from the response instead of refetching.
+- **`/squad/:id` is a public route.** The API already decides visibility (others' private squads are 404), so the client doesn't guard it. The page can't tell "private" from "deleted", and shows one "not found" message for both.
+- **The session load starts in `initAuth`, not on first render.** With the viewer outside the guards, its request could otherwise go out before the refresh started and reach the API signed out. The request interceptor already waits on an in-flight refresh (022).
+- **Old localStorage squads are deleted, not migrated.** They reference the old local player ids, which don't exist on the server.

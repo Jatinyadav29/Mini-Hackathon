@@ -5,12 +5,14 @@ import {
   setSlotPlayer,
   removeSlotPlayer,
   setSquadName,
-  saveSquad,
   resetDraft,
+  clearDraft,
 } from "../draftSlice";
-import { RotateCcw, Save } from "lucide-react";
+import { RotateCcw, Save, ShieldAlert } from "lucide-react";
 import type { PitchSlot, Player } from "@/types";
-import { averageRating } from "@/lib/squad";
+import { getApiError } from "@/lib/api";
+import { averageRating, toSlots } from "@/lib/squad";
+import { useCreateSquad } from "@/features/squads/hooks/useCreateSquad";
 import Pitch from "@/components/pitch/Pitch";
 import PitchSlotCard from "../components/PitchSlotCard";
 import PlayerPickerModal from "../components/PlayerPickerModal";
@@ -18,22 +20,16 @@ import PlayerPickerModal from "../components/PlayerPickerModal";
 export default function Draft() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const playerPool = useAppSelector((state) => state.draft.playerPool);
   const activeDraft = useAppSelector((state) => state.draft.activeDraft);
   const squadName = useAppSelector((state) => state.draft.squadName);
 
   const [activeSlot, setActiveSlot] = useState<PitchSlot | null>(null);
+  const createSquad = useCreateSquad();
 
   const draftedCount = Object.keys(activeDraft).length;
   const lockedPlayerIds = Object.values(activeDraft).map((p) => p.id);
 
   const totalRating = averageRating(Object.values(activeDraft));
-
-  const currentCandidates = activeSlot
-    ? playerPool.filter(
-        (p) => p.position === activeSlot.category && !lockedPlayerIds.includes(p.id),
-      )
-    : [];
 
   const handleSelectPlayer = (player: Player) => {
     if (!activeSlot) return;
@@ -43,9 +39,17 @@ export default function Draft() {
 
   // The Save button is disabled until all 11 slots are filled.
   const handleSaveSquad = () => {
-    dispatch(saveSquad());
-    navigate("/collection");
+    createSquad.mutate(
+      { name: squadName.trim() || "Custom XI", formation: "4-3-3", slots: toSlots(activeDraft) },
+      {
+        onSuccess: () => {
+          dispatch(clearDraft());
+          navigate("/collection");
+        },
+      },
+    );
   };
+  const saveError = createSquad.error ? getApiError(createSquad.error).message : null;
 
   return (
     <div className="min-h-screen bg-[#000000] px-3 pt-4 pb-24 font-['Outfit'] text-slate-100 selection:bg-blue-600 selection:text-white sm:px-6 sm:pt-6 md:px-8">
@@ -60,6 +64,7 @@ export default function Draft() {
               value={squadName}
               onChange={(e) => dispatch(setSquadName(e.target.value))}
               placeholder="My World Cup XI"
+              maxLength={40}
               className="w-full rounded-2xl border border-slate-800 bg-black/80 px-4 py-2.5 text-base font-semibold text-white transition focus:border-blue-600 focus:outline-none sm:text-lg"
             />
           </div>
@@ -86,11 +91,11 @@ export default function Draft() {
           <div className="flex items-center gap-2.5">
             <button
               onClick={handleSaveSquad}
-              disabled={draftedCount < 11}
+              disabled={draftedCount < 11 || createSquad.isPending}
               className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-blue-600 px-5 py-3 font-['Kodchasan'] text-xs font-bold whitespace-nowrap text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500 active:scale-95 disabled:opacity-40 disabled:hover:bg-blue-600 sm:flex-none sm:px-7 sm:text-sm"
             >
               <Save className="h-4 w-4" />
-              <span>Save Squad</span>
+              <span>{createSquad.isPending ? "Saving…" : "Save Squad"}</span>
             </button>
             <button
               onClick={() => dispatch(resetDraft())}
@@ -102,6 +107,13 @@ export default function Draft() {
             </button>
           </div>
         </div>
+
+        {saveError && (
+          <p role="alert" className="flex items-center gap-1.5 text-sm font-semibold text-red-400">
+            <ShieldAlert className="h-4 w-4 shrink-0" />
+            {saveError}
+          </p>
+        )}
 
         <Pitch
           renderSlot={(slot) => (
@@ -118,7 +130,7 @@ export default function Draft() {
       {activeSlot && (
         <PlayerPickerModal
           slot={activeSlot}
-          candidates={currentCandidates}
+          excludeIds={lockedPlayerIds}
           onSelect={handleSelectPlayer}
           onClose={() => setActiveSlot(null)}
         />

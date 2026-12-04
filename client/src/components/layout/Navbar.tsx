@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from "react-router";
 import { useAppDispatch } from "@/app/hooks";
 import { useSession } from "@/features/auth/hooks/useSession";
 import { useLogout } from "@/features/auth/hooks/useLogout";
-import { clearAllSquadData } from "@/features/draft/draftSlice";
+import { clearDraft } from "@/features/draft/draftSlice";
 import { LogOut, AlertTriangle, X, Menu } from "lucide-react";
 
 const NAV_LINKS = [
@@ -36,7 +36,7 @@ export default function Navbar() {
   if (!currentUser) return null;
 
   const handleConfirmLogout = () => {
-    dispatch(clearAllSquadData());
+    dispatch(clearDraft());
     logout.mutate(undefined, { onSettled: () => navigate("/login") });
     setShowLogoutModal(false);
     setMobileMenuOpen(false);
@@ -145,11 +145,10 @@ export default function Navbar() {
             </div>
 
             <div className="space-y-1.5">
-              <h3 className="text-base font-bold text-white">Clear Squad Data & Logout?</h3>
+              <h3 className="text-base font-bold text-white">Log Out?</h3>
               <p className="text-md leading-relaxed font-normal text-zinc-400">
-                Logging out will{" "}
-                <strong className="font-semibold text-red-400">permanently delete</strong> all
-                active pitch selections and saved squad collections.
+                Your saved squads stay in your account. Players on the pitch that you haven't saved
+                will be cleared.
               </p>
             </div>
 
