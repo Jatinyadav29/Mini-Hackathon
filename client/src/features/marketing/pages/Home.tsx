@@ -1,10 +1,10 @@
 import { useNavigate } from "react-router";
-import { useAppSelector } from "@/app/hooks";
+import { useSession } from "@/features/auth/hooks/useSession";
 import { Compass, ArrowRight } from "lucide-react";
 
 export default function Home() {
   const navigate = useNavigate();
-  const currentUser = useAppSelector((state) => state.auth.currentUser);
+  const { user: currentUser } = useSession();
 
   return (
     <div className="relative flex min-h-screen flex-col justify-between overflow-x-hidden bg-[#000000] font-['Outfit'] text-slate-100 selection:bg-blue-600 selection:text-white">

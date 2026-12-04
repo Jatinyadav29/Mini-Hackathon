@@ -1,14 +1,14 @@
-import { useAppSelector } from "@/app/hooks";
-import { Navigate, Outlet } from "react-router";
+import { Navigate, Outlet, useLocation } from "react-router";
+import { useSession } from "@/features/auth/hooks/useSession";
+import SessionSplash from "./SessionSplash";
 
-/** Layout route: renders the matched child route, or redirects. */
+/** Layout route for the auth forms: a signed-in user goes back where they came from, or /draft. */
 const PublicRoute = () => {
-  const currentUser = useAppSelector((state) => state.auth.currentUser);
+  const { user, isPending } = useSession();
+  const from = (useLocation().state as { from?: string } | null)?.from;
 
-  if (currentUser) {
-    return <Navigate to="/draft" replace />;
-  }
-
+  if (isPending) return <SessionSplash />;
+  if (user) return <Navigate to={from ?? "/draft"} replace />;
   return <Outlet />;
 };
 

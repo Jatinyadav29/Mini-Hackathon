@@ -1,9 +1,8 @@
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
-import { useAppDispatch, useAppSelector } from "@/app/hooks";
-import { setCurrentUser } from "@/features/auth/authSlice";
+import { getApiError } from "@/lib/api";
 import { Mail, Lock, ArrowRight, ShieldAlert } from "lucide-react";
+import { useLogin } from "../hooks/useLogin";
 
 interface LoginFormValues {
   email: string;
@@ -11,10 +10,8 @@ interface LoginFormValues {
 }
 
 export default function Login() {
-  const [authError, setAuthError] = useState(false);
-  const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const users = useAppSelector((state) => state.auth.users);
+  const login = useLogin();
 
   const {
     register,
@@ -22,18 +19,14 @@ export default function Login() {
     formState: { errors },
   } = useForm<LoginFormValues>({ mode: "onChange" });
 
-  const onSubmit = (data: LoginFormValues) => {
-    const match = users.find(
-      (user) => user.email === data.email && user.password === data.password,
-    );
-    if (match) {
-      dispatch(setCurrentUser(match));
-      setAuthError(false);
-      navigate("/draft");
-    } else {
-      setAuthError(true);
-    }
-  };
+  // Success needs no handling here: PublicRoute redirects once the session is set.
+  const onSubmit = (data: LoginFormValues) => login.mutate(data);
+
+  const apiError = login.error ? getApiError(login.error) : null;
+  const authError =
+    apiError?.code === "INVALID_CREDENTIALS"
+      ? "Incorrect email or password. Please try again."
+      : apiError?.message;
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-x-hidden bg-[#000000] p-4 font-['Outfit'] text-slate-100 selection:bg-blue-600 selection:text-white sm:p-6">
@@ -64,7 +57,7 @@ export default function Login() {
               {authError ? (
                 <span className="flex items-center gap-1.5 font-semibold text-red-400">
                   <ShieldAlert className="h-4 w-4 shrink-0" />
-                  Incorrect email or password. Please try again.
+                  {authError}
                 </span>
               ) : (
                 "Enter your registered account credentials to start drafting."
@@ -106,10 +99,6 @@ export default function Login() {
                 <input
                   {...register("password", {
                     required: "Password is required",
-                    minLength: {
-                      value: 6,
-                      message: "Password must be at least 6 characters",
-                    },
                   })}
                   type="password"
                   placeholder="••••••••"
@@ -125,9 +114,10 @@ export default function Login() {
 
             <button
               type="submit"
-              className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 py-3.5 font-['Kodchasan'] text-xs font-bold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500 active:scale-95 sm:text-sm"
+              disabled={login.isPending}
+              className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 py-3.5 font-['Kodchasan'] text-xs font-bold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500 active:scale-95 disabled:cursor-wait disabled:opacity-60 sm:text-sm"
             >
-              <span>Sign In</span>
+              <span>{login.isPending ? "Signing In…" : "Sign In"}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </form>

@@ -1,6 +1,6 @@
 import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from "axios";
 import { describe, expect, it } from "vitest";
-import { getApiError } from "./errors";
+import { getApiError, getFieldErrors } from "./errors";
 
 const config = { headers: new AxiosHeaders() } as InternalAxiosRequestConfig;
 const failed = (status: number, data: unknown) =>
@@ -34,5 +34,27 @@ describe("getApiError", () => {
       code: "NETWORK_ERROR",
     });
     expect(getApiError(new Error("boom"))).toMatchObject({ code: "UNKNOWN_ERROR" });
+  });
+});
+
+describe("getFieldErrors", () => {
+  it("keys validation issues by field, first message wins", () => {
+    const details = [
+      { path: "body.email", message: "Enter a valid email" },
+      { path: "body.password", message: "Use at least 8 characters" },
+      { path: "body.password", message: "Password is too long" },
+      { path: 42, message: "ignored" },
+    ];
+    expect(
+      getFieldErrors({ status: 400, code: "VALIDATION_ERROR", message: "x", details }),
+    ).toEqual({
+      email: "Enter a valid email",
+      password: "Use at least 8 characters",
+    });
+  });
+
+  it("is empty for other errors", () => {
+    expect(getFieldErrors({ code: "EMAIL_TAKEN", message: "x", details: [] })).toEqual({});
+    expect(getFieldErrors({ code: "VALIDATION_ERROR", message: "x" })).toEqual({});
   });
 });

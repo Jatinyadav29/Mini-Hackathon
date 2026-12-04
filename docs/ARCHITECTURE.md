@@ -5,9 +5,9 @@
 client/
   src/
     main.tsx        # Vite entry: Redux Provider + BrowserRouter around <AppRoutes />
-    app/            # store.ts (+ RootState/AppDispatch), hooks.ts (typed hooks), router/ (AppRoutes, ProtectedRoute, PublicRoute layout routes), queryClient.ts
+    app/            # store.ts (+ RootState/AppDispatch), hooks.ts (typed hooks), router/ (AppRoutes, ProtectedRoute, PublicRoute layout routes, SessionSplash), queryClient.ts
     features/       # each: pages/, components/, <name>Slice.ts; relative imports inside, "@/..." across
-      auth/         # pages/Login, pages/Register, authSlice; hooks + api later
+      auth/         # pages/{Login,Register}, api/{authApi,session} (session query, init), hooks/{useSession,useLogin,useRegister,useLogout}
       draft/        # pages/Draft, components/{PitchSlotCard,PlayerPickerModal}, draftSlice
       squads/       # pages/{Collection,SquadViewer}, components/ViewSlotCard; share, remix later
       marketing/    # pages/{Home,About}

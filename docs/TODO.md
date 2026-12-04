@@ -23,7 +23,7 @@ Work top to bottom. One item at a time. Tick `[x]` when done and log it in `PROG
 - [x] Add Prettier, Husky + lint-staged
 - [x] Restructure to feature folders (see ARCHITECTURE.md)
 - [x] Add TanStack Query + axios instance with refresh interceptor
-- [ ] Replace localStorage auth with API auth (login, register, logout, `/me`)
+- [x] Replace localStorage auth with API auth (login, register, logout, `/me`)
 - [ ] Squads: save/load/delete via API, working share links `/squad/:id`
 
 ## Phase 2 — Game + UI overhaul
