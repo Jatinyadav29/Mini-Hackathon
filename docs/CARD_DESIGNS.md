@@ -123,7 +123,7 @@ The user can also pick a **card theme** for the whole squad view (e.g. all `nati
 
 ## Build order
 1. `PlayerCard` base + anatomy + sizes + `usePointerTilt` (no variants yet). ✅ Base gives every variant its tier colours from tokens; materials and shapes come with each variant.
-2. Forged, Chrome, Crown (cheap and shared).
+2. Forged, Chrome, Crown (cheap and shared). ✅ Shapes live in `styles/cards/shapes.css` (`data-shape`), reused by later variants.
 3. Prism + Obsidian (the showpieces).
 4. Neon, Marble, Frost, Nation, Halftone.
 5. `/dev/cards` playground route (dev-only): every variant × size, toggle tilt / reduced motion / face-down. Used for visual QA and contrast checks.

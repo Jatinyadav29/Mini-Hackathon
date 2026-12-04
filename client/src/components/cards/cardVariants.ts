@@ -10,15 +10,27 @@ export type CardShape =
 export interface CardVariantMeta {
   label: string;
   shape: CardShape;
-  /** Which effect layers the variant paints (CARD_DESIGNS.md). The base always renders both. */
-  layers: { shine: boolean; glare: boolean };
+  /**
+   * Which effect layers the variant paints (CARD_DESIGNS.md). The base always
+   * renders shine and glare; `streak` (a light bar that sweeps across on hover)
+   * is only rendered when set.
+   */
+  layers: { shine: boolean; glare: boolean; streak?: boolean };
 }
 
 /** One entry per variant. Typed as a full Record, so adding a variant forces an entry here. */
 export const CARD_VARIANTS: Record<CardVariant, CardVariantMeta> = {
   forged: { label: "Forged", shape: "shield-notched", layers: { shine: false, glare: true } },
-  chrome: { label: "Chrome", shape: "shield-notched", layers: { shine: true, glare: true } },
-  crown: { label: "Crown", shape: "shield-pointed", layers: { shine: true, glare: true } },
+  chrome: {
+    label: "Chrome",
+    shape: "shield-notched",
+    layers: { shine: true, glare: true, streak: true },
+  },
+  crown: {
+    label: "Crown",
+    shape: "shield-pointed",
+    layers: { shine: true, glare: true, streak: true },
+  },
   prism: { label: "Prism", shape: "shield", layers: { shine: true, glare: true } },
   obsidian: { label: "Obsidian", shape: "angular", layers: { shine: true, glare: true } },
   neon: { label: "Neon", shape: "rounded", layers: { shine: true, glare: false } },

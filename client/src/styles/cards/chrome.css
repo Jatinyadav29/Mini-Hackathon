@@ -1,0 +1,45 @@
+/*
+ * Chrome (silver, OVR 65–74). Polished silver with a cool blue tint. Shape:
+ * shield-notched with a thin frame. The reflection is a conic-gradient metal
+ * whose centre and angle follow the pointer: it's an oversized layer moved by
+ * transform (translate + rotate), never a repaint. A light streak sweeps across
+ * on hover (base.css .card-streak).
+ */
+
+.player-card[data-variant="chrome"] {
+  --frame-w: 0.13em;
+  --card-rim: linear-gradient(
+    160deg,
+    white,
+    var(--tier-chrome) 40%,
+    color-mix(in oklab, var(--tier-chrome), black 50%) 75%,
+    var(--tier-chrome-hi)
+  );
+  --streak-alpha: 0.75;
+}
+
+.player-card[data-variant="chrome"] .card-front {
+  /* Cool tint, strongest at the top. */
+  --card-material: linear-gradient(180deg, rgb(110 150 255 / 0.14), transparent 65%);
+}
+
+/* The metal reflection sits on the face, under the art and the text. */
+.player-card[data-variant="chrome"] .card-shine {
+  z-index: 0;
+  inset: -50%;
+  opacity: 0.7;
+  background: conic-gradient(
+    from 20deg,
+    rgb(255 255 255 / 0.9),
+    rgb(70 85 110 / 0.5) 45deg,
+    rgb(255 255 255 / 0.75) 100deg,
+    rgb(90 105 135 / 0.45) 160deg,
+    rgb(255 255 255 / 0.9) 210deg,
+    rgb(80 95 125 / 0.5) 270deg,
+    rgb(240 245 255 / 0.8) 320deg,
+    rgb(255 255 255 / 0.9)
+  );
+  mix-blend-mode: soft-light;
+  transform: translate(calc((var(--px) - 0.5) * 25%), calc((var(--py) - 0.5) * 25%))
+    rotate(calc((var(--px) - 0.5) * 140deg - (var(--py) - 0.5) * 90deg));
+}

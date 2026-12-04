@@ -142,8 +142,12 @@
 }
 
 .card-front {
-  background-color: var(--card-base, var(--surface-2));
-  background-image:
+  /* The face paint, as a variable so shaped variants (shapes.css) can move it
+     onto an inset layer and show their frame material around it. Variants add
+     their own layers in front of it with --card-material (shorthand layers, so they may carry a position/size). */
+  --card-material: linear-gradient(transparent, transparent);
+  --card-face-bg:
+    var(--card-material),
     radial-gradient(90% 55% at 70% 30%, rgb(255 255 255 / 0.18), transparent 70%),
     /* Highlight from the top-right (behind the art), ending early so the rating
        and position sit on the base colour; shade at the bottom per variant. */
@@ -153,6 +157,9 @@
         var(--card-base, var(--surface-2)) 20%,
         color-mix(in oklab, var(--card-base, var(--surface-2)), black var(--card-shade)) 100%
       );
+
+  background: var(--card-face-bg);
+  background-color: var(--card-base, var(--surface-2));
 }
 
 .player-card[data-selected] .card-face {
@@ -345,6 +352,32 @@
   mix-blend-mode: overlay;
   opacity: 0;
   transform: translate(calc((var(--px) - 0.5) * 50%), calc((var(--py) - 0.5) * 50%));
+}
+
+/* Streak (variants with layers.streak): a skewed light bar that sweeps across
+   once on hover. It only animates while hovered, so it snaps back off-card
+   unseen. Needs [data-tilt], so it's off on touch and with reduced motion. */
+.card-streak {
+  position: absolute;
+  z-index: 3;
+  inset: -10% auto -10% 0;
+  width: 45%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / var(--streak-alpha, 0.5)) 50%,
+    transparent
+  );
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transform: translateX(-130%) skewX(-18deg);
+}
+
+.player-card[data-tilt]:hover .card-streak {
+  opacity: 1;
+  transform: translateX(260%) skewX(-18deg);
+  transition: transform var(--dur-count) var(--ease-glide);
 }
 
 .player-card[data-tilt] .card-glare {

@@ -1,0 +1,89 @@
+/*
+ * Crown (gold, OVR 75–85). Layered golds, an embossed inner frame line and a
+ * crown watermark (our own SVG) at 6% opacity. Shape: shield-pointed.
+ * Motion: a diagonal streak sweeps across on hover, plus the glare.
+ */
+
+.player-card[data-variant="crown"] {
+  --frame-w: 0.22em;
+  --card-rim: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--tier-crown-hi), white 45%),
+    var(--tier-crown) 35%,
+    color-mix(in oklab, var(--tier-crown), black 40%) 70%,
+    var(--tier-crown-hi)
+  );
+  /* The embossed line: a thin ring this far in from the outer edge. */
+  --emboss-out: calc(var(--frame-w) + 0.28em);
+  --emboss-in: calc(var(--emboss-out) + 0.07em);
+  --streak-alpha: 0.85;
+}
+
+.player-card[data-variant="crown"] .card-front {
+  --card-material:
+    /* Satin band of lighter gold across the art. */
+    linear-gradient(118deg, transparent 32%, rgb(255 244 200 / 0.28) 46%, transparent 62%),
+    /* Crown watermark: two staggered crowns per tile, ink colour at 6%. */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 60'%3E%3Cg fill='%231d1404' fill-opacity='.06'%3E%3Cpath d='M7 22h20l2-12-6 5-6-9-6 9-6-5z'/%3E%3Cpath d='M41 52h20l2-12-6 5-6-9-6 9-6-5z'/%3E%3C/g%3E%3C/svg%3E")
+      0 0 / 3.4em 3em;
+}
+
+/* Bevel: light top-left inner edge, dark bottom-right. */
+.player-card[data-variant="crown"] .card-front::before {
+  box-shadow:
+    inset 0.08em 0.08em 0 rgb(255 248 220 / 0.55),
+    inset -0.08em -0.1em 0 rgb(90 60 10 / 0.35);
+}
+
+/* The embossed inner frame line: a ring (outer outline, then the inner one
+   traced backwards, which cuts the hole). Light at the top, dark at the bottom. */
+.player-card[data-variant="crown"] .card-front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(255 246 210 / 0.85),
+    rgb(120 82 14 / 0.55) 60%,
+    rgb(255 236 170 / 0.6)
+  );
+  clip-path: polygon(
+    calc(var(--notch) + var(--emboss-out) * 0.414) var(--emboss-out),
+    calc(100% - var(--notch) - var(--emboss-out) * 0.414) var(--emboss-out),
+    calc(100% - var(--emboss-out)) calc(var(--notch) + var(--emboss-out) * 0.414),
+    calc(100% - var(--emboss-out)) calc(var(--taper) - var(--emboss-out) * 0.72),
+    50% calc(100% - var(--emboss-out) * 1.055),
+    var(--emboss-out) calc(var(--taper) - var(--emboss-out) * 0.72),
+    var(--emboss-out) calc(var(--notch) + var(--emboss-out) * 0.414),
+    calc(var(--notch) + var(--emboss-out) * 0.414) var(--emboss-out),
+    calc(var(--notch) + var(--emboss-in) * 0.414) var(--emboss-in),
+    var(--emboss-in) calc(var(--notch) + var(--emboss-in) * 0.414),
+    var(--emboss-in) calc(var(--taper) - var(--emboss-in) * 0.72),
+    50% calc(100% - var(--emboss-in) * 1.055),
+    calc(100% - var(--emboss-in)) calc(var(--taper) - var(--emboss-in) * 0.72),
+    calc(100% - var(--emboss-in)) calc(var(--notch) + var(--emboss-in) * 0.414),
+    calc(100% - var(--notch) - var(--emboss-in) * 0.414) var(--emboss-in),
+    calc(var(--notch) + var(--emboss-in) * 0.414) var(--emboss-in),
+    calc(var(--notch) + var(--emboss-out) * 0.414) var(--emboss-out)
+  );
+}
+
+.player-card[data-variant="crown"][data-size="mini"] .card-front::after {
+  display: none;
+}
+
+/* A soft gold sheen on the face that drifts against the tilt (transform only). */
+.player-card[data-variant="crown"] .card-shine {
+  z-index: 0;
+  inset: -25%;
+  opacity: 0.55;
+  background: linear-gradient(125deg, transparent 35%, rgb(255 240 180 / 0.7) 48%, transparent 60%);
+  mix-blend-mode: soft-light;
+  transform: translate(calc((0.5 - var(--px)) * 30%), calc((0.5 - var(--py)) * 20%));
+}
+
+/* Keep the rating clear of the embossed line. */
+.player-card[data-variant="crown"]:not([data-size="mini"]) .card-head {
+  top: 0.75em;
+  left: 0.8em;
+}

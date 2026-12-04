@@ -1,0 +1,111 @@
+/*
+ * Frame silhouettes, keyed by [data-shape] (the variant's `shape` in
+ * cardVariants.ts). A shape without rules here renders as the base rounded rect.
+ *
+ * How a shaped card is painted:
+ * - .card-face is clipped to the outer outline (--i: 0). Its background is the
+ *   frame material, --card-rim.
+ * - .card-front::before is the same outline inset by --frame-w (--i), painted
+ *   with the face (--card-face-bg from base.css). The gap between the two is
+ *   the frame. Set --frame-w: 0 for a frameless card.
+ * - clip-path also cuts box-shadows, so the drop shadow (and the selected ring)
+ *   move to a filter on the root, which follows the clipped outline.
+ *
+ * All lengths are em, so one outline serves every size. Each polygon is written
+ * once in terms of --i, so the inset copy stays parallel: a 45° chamfer moves
+ * its points by --i × 0.414 to stay --i away from the outer edge.
+ */
+
+.player-card:is([data-shape="shield-notched"], [data-shape="shield-pointed"]) {
+  /* Top corners are cut at 45° (--notch); bottom corners chamfered (--corner). */
+  --notch: 1.05em;
+  --corner: 0.45em;
+  --frame-w: 0.24em;
+  --card-rim: linear-gradient(
+    160deg,
+    var(--card-hi, var(--surface-3)),
+    var(--card-base, var(--surface-2)) 45%,
+    color-mix(in oklab, var(--card-base, var(--surface-2)), black 45%)
+  );
+
+  filter: drop-shadow(0 0.45em 0.6em rgb(0 0 0 / 0.5));
+}
+
+.player-card:is([data-shape="shield-notched"], [data-shape="shield-pointed"])[data-selected] {
+  /* A crisp ring in four offsets, then the brand glow. Only on selected cards. */
+  --ring: 0.1em;
+  filter: drop-shadow(var(--ring) 0 0 var(--brand-bright))
+    drop-shadow(calc(var(--ring) * -1) 0 0 var(--brand-bright))
+    drop-shadow(0 var(--ring) 0 var(--brand-bright))
+    drop-shadow(0 calc(var(--ring) * -1) 0 var(--brand-bright))
+    drop-shadow(0 0.5em 1em rgb(42 99 246 / 0.55));
+}
+
+.player-card:is([data-shape="shield-notched"], [data-shape="shield-pointed"]) .card-face {
+  --i: 0em;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.player-card:is([data-shape="shield-notched"], [data-shape="shield-pointed"]) .card-front {
+  background: var(--card-rim);
+}
+
+.player-card:is([data-shape="shield-notched"], [data-shape="shield-pointed"]) .card-front::before {
+  --i: var(--frame-w);
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--card-face-bg);
+  background-color: var(--card-base, var(--surface-2));
+}
+
+/* shield-notched: notched top, softly chamfered bottom. */
+.player-card[data-shape="shield-notched"] .card-face,
+.player-card[data-shape="shield-notched"] .card-front::before {
+  clip-path: polygon(
+    calc(var(--notch) + var(--i) * 0.414) var(--i),
+    calc(100% - var(--notch) - var(--i) * 0.414) var(--i),
+    calc(100% - var(--i)) calc(var(--notch) + var(--i) * 0.414),
+    calc(100% - var(--i)) calc(100% - var(--corner) - var(--i) * 0.414),
+    calc(100% - var(--corner) - var(--i) * 0.414) calc(100% - var(--i)),
+    calc(var(--corner) + var(--i) * 0.414) calc(100% - var(--i)),
+    var(--i) calc(100% - var(--corner) - var(--i) * 0.414),
+    var(--i) calc(var(--notch) + var(--i) * 0.414)
+  );
+}
+
+/*
+ * shield-pointed: notched top, straight sides down to --taper, then a shallow
+ * point at the bottom centre. The inset factors (0.72, 1.055) keep the inner
+ * outline parallel to that slope for a 5:7 card with --taper at 88%.
+ */
+.player-card[data-shape="shield-pointed"] {
+  --taper: 88%;
+}
+
+.player-card[data-shape="shield-pointed"] .card-face,
+.player-card[data-shape="shield-pointed"] .card-front::before {
+  clip-path: polygon(
+    calc(var(--notch) + var(--i) * 0.414) var(--i),
+    calc(100% - var(--notch) - var(--i) * 0.414) var(--i),
+    calc(100% - var(--i)) calc(var(--notch) + var(--i) * 0.414),
+    calc(100% - var(--i)) calc(var(--taper) - var(--i) * 0.72),
+    50% calc(100% - var(--i) * 1.055),
+    var(--i) calc(var(--taper) - var(--i) * 0.72),
+    var(--i) calc(var(--notch) + var(--i) * 0.414)
+  );
+}
+
+/* The point eats the bottom corners, so lift the stats (and the mini surname). */
+.player-card[data-shape="shield-pointed"] .card-stats {
+  bottom: 1.45em;
+}
+.player-card[data-shape="shield-pointed"][data-size="mini"] .card-name {
+  bottom: 1.5em;
+}
+
+/* Back face: keep the inner frame clear of the point. */
+.player-card[data-shape="shield-pointed"] .card-back-mark {
+  bottom: 1.7em;
+}
