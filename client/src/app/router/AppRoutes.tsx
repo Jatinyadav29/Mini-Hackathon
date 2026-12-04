@@ -12,10 +12,13 @@ import SquadViewer from "@/features/squads/pages/SquadViewer";
 import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
 
-// Dev-only token sheet. In a production build import.meta.env.DEV is the
-// literal `false`, so this branch and the lazy chunk are dropped entirely.
+// Dev-only sheets. In a production build import.meta.env.DEV is the
+// literal `false`, so these branches and their lazy chunks are dropped entirely.
 const DesignSheet = import.meta.env.DEV
   ? lazy(() => import("@/features/dev/pages/DesignSheet"))
+  : null;
+const CardPlayground = import.meta.env.DEV
+  ? lazy(() => import("@/features/dev/pages/CardPlayground"))
   : null;
 
 /** The route table. Which shell a route sits under decides whether it gets the footer. */
@@ -28,6 +31,16 @@ const AppRoutes = () => {
           element={
             <Suspense fallback={null}>
               <DesignSheet />
+            </Suspense>
+          }
+        />
+      )}
+      {CardPlayground && (
+        <Route
+          path="/dev/cards"
+          element={
+            <Suspense fallback={null}>
+              <CardPlayground />
             </Suspense>
           }
         />

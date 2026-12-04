@@ -126,4 +126,4 @@ The user can also pick a **card theme** for the whole squad view (e.g. all `nati
 2. Forged, Chrome, Crown (cheap and shared). ✅ Shapes live in `styles/cards/shapes.css` (`data-shape`), reused by later variants.
 3. Prism + Obsidian (the showpieces). ✅ Shapes `shield` and `angular` are written in em on the 10×14em card; idle loops hang off `data-ambient` (on screen, motion allowed, not `mini`).
 4. Neon, Marble, Frost, Nation, Halftone. ✅ New shapes `arched` (clipped), `rounded` (border-radius frame) and `skewed` (skewed frame layer, straight content); shared optional layers `backdrop`, `sparkles`, `echo`, `watermark`; reveals `thud | pop | flicker` (`useRevealMotion`).
-5. `/dev/cards` playground route (dev-only): every variant × size, toggle tilt / reduced motion / face-down. Used for visual QA and contrast checks.
+5. `/dev/cards` playground route (dev-only): every variant × size, toggle tilt / reduced motion / face-down. Used for visual QA and contrast checks. ✅ Also selected, player and background; state in the query string (`?v=prism,neon&s=md&rm=on&down=1`).

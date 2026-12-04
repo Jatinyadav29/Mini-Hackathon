@@ -1,5 +1,5 @@
 import { useRef, type CSSProperties } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useInView, useReducedMotionConfig } from "motion/react";
 import { cn } from "@/lib/utils";
 import type { CardVariant, Player } from "@/types";
 import CardBack from "./CardBack";
@@ -68,7 +68,7 @@ const PlayerCard = ({
   const meta = CARD_VARIANTS[resolved];
   const { ref, active, handlers } = usePointerTilt<HTMLDivElement>({ enabled: interactive });
   const frontRef = useRef<HTMLDivElement>(null);
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useReducedMotionConfig();
   // Idle loops (embers, touch shimmer) run only on screen (DESIGN.md: pause off-screen effects).
   const inView = useInView(ref, { margin: "120px" });
   const ambient = inView && !reducedMotion && size !== "mini";
