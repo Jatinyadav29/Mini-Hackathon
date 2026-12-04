@@ -122,7 +122,7 @@ The user can also pick a **card theme** for the whole squad view (e.g. all `nati
 | Showcase (detail drawer) | `lg` card + stat radar chart, idle slow float |
 
 ## Build order
-1. `PlayerCard` base + anatomy + sizes + `usePointerTilt` (no variants yet).
+1. `PlayerCard` base + anatomy + sizes + `usePointerTilt` (no variants yet). ✅ Base gives every variant its tier colours from tokens; materials and shapes come with each variant.
 2. Forged, Chrome, Crown (cheap and shared).
 3. Prism + Obsidian (the showpieces).
 4. Neon, Marble, Frost, Nation, Halftone.
