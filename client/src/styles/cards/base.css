@@ -48,6 +48,10 @@
   --card-w: 300px;
   --card-radius: 0.7em;
 }
+/* Fills the nearest size container (pitch slots). After the sizes, so it wins at equal specificity. */
+.player-card[data-fluid] {
+  --card-w: 100cqi;
+}
 
 /* Tier colours per variant, from tokens.css. Variant files build materials on top. */
 .player-card[data-variant="forged"] {

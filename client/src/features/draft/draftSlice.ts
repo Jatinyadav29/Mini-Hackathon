@@ -29,6 +29,16 @@ export const draftSlice = createSlice({
     removeSlotPlayer: (state, action: PayloadAction<string>) => {
       delete state.activeDraft[action.payload];
     },
+    /** Drag and drop: moves `from`'s player to `to`, swapping with whoever is there. */
+    moveSlotPlayer: (state, action: PayloadAction<{ from: string; to: string }>) => {
+      const { from, to } = action.payload;
+      const moving = state.activeDraft[from];
+      if (!moving || from === to) return;
+      const displaced = state.activeDraft[to];
+      state.activeDraft[to] = moving;
+      if (displaced) state.activeDraft[from] = displaced;
+      else delete state.activeDraft[from];
+    },
     setSquadName: (state, action: PayloadAction<string>) => {
       state.squadName = action.payload;
     },
@@ -48,6 +58,7 @@ export const draftSlice = createSlice({
 export const {
   setSlotPlayer,
   removeSlotPlayer,
+  moveSlotPlayer,
   setSquadName,
   setFormation,
   resetDraft,

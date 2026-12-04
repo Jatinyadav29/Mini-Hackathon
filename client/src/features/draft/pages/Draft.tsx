@@ -1,22 +1,14 @@
 import { useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/app/hooks";
 import { useNavigate } from "react-router";
-import {
-  setSlotPlayer,
-  removeSlotPlayer,
-  setSquadName,
-  setFormation,
-  resetDraft,
-  clearDraft,
-} from "../draftSlice";
+import { setSlotPlayer, setSquadName, setFormation, resetDraft, clearDraft } from "../draftSlice";
 import { RotateCcw, Save, ShieldAlert } from "lucide-react";
 import type { PitchSlot, Player } from "@/types";
 import { getApiError } from "@/lib/api";
 import { averageRating, toSlots } from "@/lib/squad";
 import { useCreateSquad } from "@/features/squads/hooks/useCreateSquad";
-import Pitch from "@/components/pitch/Pitch";
 import FormationPicker from "../components/FormationPicker";
-import PitchSlotCard from "../components/PitchSlotCard";
+import DraftPitch from "../components/DraftPitch";
 import PlayerPickerModal from "../components/PlayerPickerModal";
 
 export default function Draft() {
@@ -120,17 +112,7 @@ export default function Draft() {
 
         <FormationPicker value={formation} onChange={(f) => dispatch(setFormation(f))} />
 
-        <Pitch
-          formation={formation}
-          renderSlot={(slot) => (
-            <PitchSlotCard
-              slot={slot}
-              player={activeDraft[slot.id]}
-              onSelect={() => setActiveSlot(slot)}
-              onRemove={() => dispatch(removeSlotPlayer(slot.id))}
-            />
-          )}
-        />
+        <DraftPitch formation={formation} picks={activeDraft} onPickSlot={setActiveSlot} />
       </div>
 
       {activeSlot && (

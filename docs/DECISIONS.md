@@ -194,3 +194,11 @@ Fills in 008's "source TBD".
 - **Switching formation never drops a player.** Same slot id → stays; the rest fill free slots keeper → attack, left → right, preferring their own line. FC moves players by position too; dropping picks on a click would be worse than an imperfect placement, and drag/swap will let the user fix it.
 - **Fixed-aspect tiles.** Coordinates only work if every slot has a known size, so filled and empty tiles share one aspect ratio and a width clamped to the pitch. The pitch is `h-150`/`190`/`210` and the slot area is inset by about half a tile. Layout was checked with a script that measures every tile pair for overlap at 390/768/1440px.
 
+
+### 032 — Pitch drag and drop (2026-12-04)
+- **`@dnd-kit/core`, not `@dnd-kit/sortable`.** Slots are fixed positions, not a list, so each slot is a droppable and each card a draggable. Draggable ids are **player** ids, droppable ids slot ids: after a swap the dragged player's node is in the new slot, so the overlay's drop animation settles there instead of back where it started.
+- **Collision: the slot under the pointer, else nothing.** `pointerWithin`, so letting go off the pitch cancels instead of snapping to the nearest slot. The keyboard has no pointer and uses `closestCenter`.
+- **Arrow keys jump between slots.** dnd-kit's default moves 25px per press. A custom coordinate getter (`pitchKeyboard.ts`) picks the nearest slot in a ~63° cone, sideways distance counted double, and nothing at the edge.
+- **Mouse and touch sensors, not the pointer sensor.** Touch needs a hold (180ms) so swiping over cards still scrolls the page; the mouse needs 6px so a click stays a click (opens the picker to replace).
+- **Who animates what.** The dragged card is carried by the overlay, so it skips its `layoutId` flight on that drop; the displaced card flies. A card leaving its slot because it moved exits instantly (the flight shows it); only a removed card shrinks out. That is decided by an `AnimatePresence` exit variant that checks whether the player is still on the pitch.
+- **Cards fill slots through container queries.** Slots are `@container` and `PlayerCard fluid` sets `--card-w: 100cqi`, so the em-based card scales with the pitch without a new size.

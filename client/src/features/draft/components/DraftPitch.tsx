@@ -1,0 +1,115 @@
+import { useMemo, useState } from "react";
+import {
+  closestCenter,
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  MouseSensor,
+  pointerWithin,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  type CollisionDetection,
+  type DragEndEvent,
+  type DragStartEvent,
+  type DropAnimation,
+} from "@dnd-kit/core";
+import { MotionConfig, useReducedMotion } from "motion/react";
+import { useAppDispatch } from "@/app/hooks";
+import Pitch from "@/components/pitch/Pitch";
+import { formationSlots, type Formation } from "@/lib/formation";
+import { spring } from "@/lib/motion";
+import type { PitchSlot, Player, SquadPlayers } from "@/types";
+import { moveSlotPlayer, removeSlotPlayer } from "../draftSlice";
+import { pitchAnnouncements, pitchInstructions } from "../pitchAnnouncements";
+import { pitchKeyboardCoordinates } from "../pitchKeyboard";
+import DragCard from "./DragCard";
+import PitchSlotCard from "./PitchSlotCard";
+
+interface DraftPitchProps {
+  formation: Formation;
+  picks: SquadPlayers;
+  /** Open the picker for this slot (empty: pick, filled: replace). */
+  onPickSlot: (slot: PitchSlot) => void;
+}
+
+/**
+ * Pointer: the slot under the pointer, or nothing (dropping off the pitch cancels).
+ * Keyboard has no pointer, so it takes the slot the card was moved onto.
+ */
+const collision: CollisionDetection = (args) =>
+  args.pointerCoordinates ? pointerWithin(args) : closestCenter(args);
+
+/** The overlay settles onto the card's new slot (draggable ids are player ids, so it finds it). */
+const dropAnimation: DropAnimation = { duration: 250, easing: "cubic-bezier(.16,1,.3,1)" };
+
+/**
+ * The draft pitch: drag a card onto another slot to move it there, or onto a player to swap.
+ * Mouse drags after 6px (so a click still opens the picker), touch after a short hold (so the
+ * page still scrolls), keyboard with Space/Enter + arrows. Cards fly between slots with
+ * `spring.flight`; under reduced motion Motion drops the flights and the overlay just vanishes.
+ */
+export default function DraftPitch({ formation, picks, onPickSlot }: DraftPitchProps) {
+  const dispatch = useAppDispatch();
+  const reducedMotion = useReducedMotion();
+  const [dragging, setDragging] = useState<Player | null>(null);
+  // The card just dropped skips its layout flight: the overlay already carried it there.
+  const [dropped, setDropped] = useState<string | null>(null);
+
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: pitchKeyboardCoordinates }),
+  );
+
+  const slots = formationSlots(formation);
+  const onPitch = useMemo(() => new Set(Object.values(picks).map((p) => p.id)), [picks]);
+  const announcements = useMemo(() => pitchAnnouncements(slots, picks), [slots, picks]);
+
+  const handleDragStart = ({ active }: DragStartEvent) => {
+    const player = Object.values(picks).find((p) => p.id === active.id);
+    setDropped(null);
+    setDragging(player ?? null);
+  };
+
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    setDragging(null);
+    const from = active.data.current?.slotId as string | undefined;
+    if (!over || !from || over.id === from) return;
+    setDropped(String(active.id));
+    dispatch(moveSlotPlayer({ from, to: String(over.id) }));
+  };
+
+  return (
+    <MotionConfig reducedMotion="user" transition={{ type: "spring", ...spring.flight }}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={collision}
+        accessibility={{ announcements, screenReaderInstructions: pitchInstructions }}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+        onDragCancel={() => setDragging(null)}
+      >
+        <Pitch
+          formation={formation}
+          renderSlot={(slot) => {
+            const player = picks[slot.id];
+            return (
+              <PitchSlotCard
+                slot={slot}
+                player={player}
+                onPitch={onPitch}
+                flight={player?.id !== dropped}
+                onSelect={() => onPickSlot(slot)}
+                onRemove={() => dispatch(removeSlotPlayer(slot.id))}
+              />
+            );
+          }}
+        />
+        <DragOverlay dropAnimation={reducedMotion ? null : dropAnimation}>
+          {dragging && <DragCard player={dragging} />}
+        </DragOverlay>
+      </DndContext>
+    </MotionConfig>
+  );
+}
