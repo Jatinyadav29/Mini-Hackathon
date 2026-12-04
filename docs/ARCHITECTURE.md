@@ -8,8 +8,8 @@ client/
     app/            # store.ts (+ RootState/AppDispatch), hooks.ts (typed hooks), router/ (AppRoutes, ProtectedRoute, PublicRoute layout routes, SessionSplash), queryClient.ts
     features/       # each: pages/, components/, <name>Slice.ts; relative imports inside, "@/..." across
       auth/         # pages/{Login,Register}, api/{authApi,session} (session query, init), hooks/{useSession,useLogin,useRegister,useLogout}
-      draft/        # pages/Draft, components/{DraftPitch (dnd context), PitchSlotCard, DraggableCard, DragCard, PlayerPickerModal (players from the API)}, pitchKeyboard.ts (arrow keys → nearest slot), pitchAnnouncements.ts, draftSlice (active picks only)
-      players/      # api/playersApi, hooks/usePlayers (infinite query per position group)
+      draft/        # pages/Draft, components/{DraftPitch (dnd context), PitchSlotCard, DraggableCard, DragCard}, pitchKeyboard.ts (arrow keys → nearest slot), pitchAnnouncements.ts, draftSlice (active picks only)
+      players/      # api/playersApi (+ meta lists), hooks/{usePlayers (infinite query per filter set), useFilterOptions, useDebouncedValue, useLoadMoreOnView}, components/{PlayerPicker (sheet), PickerFilterBar, PickerResults, PickerCandidate, CardSkeleton, ToggleGroup, FilterSelect}, pickerFilters.ts (filter state → `/players` query)
       squads/       # pages/{Collection,SquadViewer (public route)}, components/{ViewSlotCard,ShareControls}, api/squadsApi (+ squadKeys), hooks/{useMySquads,useSquad,useCreateSquad,useUpdateSquad,useDeleteSquad}; remix later
       marketing/    # pages/{Home,About}
       community/    # feed, likes, comments, leaderboard (Phase 3)
@@ -71,7 +71,9 @@ POST   /auth/verify-email  /auth/forgot-password  /auth/reset-password
 GET    /players?position=&nation=&league=&minRating=&maxRating=&q=&cursor=&limit=
        → { data: Player[], meta: { nextCursor: string|null, limit } }  rating desc; position = CB or DEF; limit ≤ 100 (default 24)
 GET    /players/:id
-GET    /meta/formations  /meta/nations  /meta/leagues
+GET    /meta/nations   → { data: { name, code, count }[] }  A–Z, Cache-Control 10 min
+GET    /meta/leagues   → { data: { name, count }[] }        A–Z, Cache-Control 10 min
+GET    /meta/formations   (planned; formations are constants on both sides for now)
 
 GET    /squads/me           (auth) own squads, newest first, all of them (max 100 per user)
 POST   /squads              (auth) { name, formation, slots?: { slotId, player }[], visibility? } → 201

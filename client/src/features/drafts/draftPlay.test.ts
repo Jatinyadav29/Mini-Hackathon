@@ -1,14 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { FORMATIONS } from "@/lib/formation";
+import { chemistryGain } from "@/lib/squad";
 import type { Draft, Player, Position } from "@/types";
-import {
-  bestSlotFor,
-  chemistryGain,
-  draftPicks,
-  openPick,
-  revealKind,
-  revealOrder,
-} from "./draftPlay";
+import { bestSlotFor, draftPicks, openPick, revealKind, revealOrder } from "./draftPlay";
 
 const player = (id: string, positions: Position[], extra: Partial<Player> = {}) =>
   ({

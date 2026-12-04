@@ -215,3 +215,13 @@ Fills in 008's "source TBD".
 - **Captain first, then formation.** The client suggests the captain's slot (`bestSlotFor`) and the server only checks that the slot belongs to the formation (fit isn't enforced, same as free mode).
 - **Rating bands, not raw rating weights**, so 90+ cards (walkouts) stay rare regardless of the pool's shape.
 - **Reduced motion comes from Motion's config** (`useReducedMotionConfig` under `MotionConfig reducedMotion="user"`), not `gsap.matchMedia`, so cards and the reveal follow the same switch.
+
+### 035 — Player picker (2026-12-04)
+- **Side sheet, not a modal**: full width on mobile, `max-w-xl` from `sm`, so part of the pitch stays visible on desktop (DESIGN.md "side picker panel on lg+").
+- **Position scope defaults to the slot's exact position** (`CB`), with "All DEF" and "All" one tap away. The old modal offered the whole line. Nation and league carry over between slots (nation/league XIs); search, scope and rating reset.
+- **Nation/league options come from `GET /meta/nations|leagues`** (distinct values + counts, aggregated per request, `Cache-Control` 10 min). Not cached in Redis: about 1000 players aggregate in milliseconds. Revisit together with the `/players` Redis cache.
+- **Infinite scroll uses an IntersectionObserver on the scroll box with a visible "Load more" button as its sentinel**, so keyboard users and failed observers still have a way to load more. Page size dropped from 48 to 24 (the server default).
+- **Picker cards have `ambient={false}`** (new `PlayerCard` prop): they tilt on hover but run no idle loops. This is how dense grids respect DESIGN.md's limit of about 2 animating holo cards.
+- **Candidates share the pitch card's `layoutId`** (`pitch-<id>`), so picking flies the card from the sheet into the slot.
+- **Search text is sent only if it survives the server's fold** (`toSearchName`). Otherwise `q` is dropped instead of causing a 400.
+

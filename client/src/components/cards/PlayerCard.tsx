@@ -37,6 +37,11 @@ export interface PlayerCardProps {
   fluid?: boolean;
   /** Pointer tilt + glare. Defaults to on except for `mini`; always off on touch and with reduced motion. */
   interactive?: boolean;
+  /**
+   * Idle loops while on screen (embers, holo drift, sparkles, spinning borders). Turn off in
+   * dense grids such as the player picker, so dozens of cards don't animate at once.
+   */
+  ambient?: boolean;
   /** Pass a boolean to render the back face (draft reveal). Leave unset for cards that never flip. */
   faceDown?: boolean;
   selected?: boolean;
@@ -65,6 +70,7 @@ const PlayerCard = ({
   size = "md",
   fluid = false,
   interactive = size !== "mini",
+  ambient: ambientProp = true,
   faceDown,
   selected = false,
   layoutId,
@@ -77,7 +83,7 @@ const PlayerCard = ({
   const reducedMotion = useReducedMotionConfig();
   // Idle loops (embers, touch shimmer) run only on screen (DESIGN.md: pause off-screen effects).
   const inView = useInView(ref, { margin: "120px" });
-  const ambient = inView && !reducedMotion && size !== "mini";
+  const ambient = ambientProp && inView && !reducedMotion && size !== "mini";
   useRevealMotion(frontRef, faceDown, reducedMotion ? undefined : meta.reveal);
   const nation = resolved === "nation" ? nationTheme(player) : null;
   const { layers } = meta;
