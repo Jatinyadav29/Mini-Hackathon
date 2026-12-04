@@ -210,7 +210,7 @@
   top: 0.5em;
   right: -0.2em;
   width: 78%;
-  height: 56%;
+  height: 55%;
   object-fit: contain;
   object-position: bottom center;
   pointer-events: none;
@@ -383,6 +383,40 @@
 .player-card[data-tilt] .card-glare {
   /* Scale with hover so the glare fades in and out with the spring, then brighten off-centre. */
   opacity: calc((var(--s) - 1) / 0.04 * (0.35 + var(--hyp) * 0.45));
+}
+
+/* Optional layers (CARD_VARIANTS layers), styled further per variant. */
+
+/* Backdrop: a static clipping box behind the art; variants move its slices. */
+.card-backdrop {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.card-backdrop > span {
+  position: absolute;
+  inset: 0;
+}
+
+/* Sparkles: four-point stars at --sx/--sy (0–1), hidden until a variant shows them. */
+.card-sparkles {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+}
+.card-sparkles > span {
+  position: absolute;
+  top: calc(var(--sy) * 100%);
+  left: calc(var(--sx) * 100%);
+  width: calc(0.55em * var(--sparkle-size));
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+  background: white;
+  opacity: 0;
 }
 
 /* Back face */

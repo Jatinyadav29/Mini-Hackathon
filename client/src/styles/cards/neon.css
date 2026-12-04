@@ -1,0 +1,88 @@
+/*
+ * Neon (in-form / special event). Near-black card with a glowing cyan →
+ * magenta border that spins, and a synthwave grid floor behind the player.
+ * Shape: rounded. The spin is an oversized conic-gradient square under the
+ * face, rotated by transform (no @property repaint); only the frame shows it.
+ * The grid scrolls by translating its tilted plane one cell per loop. Both
+ * only move while on screen ([data-ambient]). Reveal: flicker.
+ */
+
+.player-card[data-variant="neon"] {
+  --frame-w: 0.16em;
+  --card-rim: var(--tier-neon);
+}
+
+.player-card[data-variant="neon"] .card-front {
+  --card-face-bg:
+    radial-gradient(90% 45% at 50% 60%, rgb(255 61 240 / 0.16), transparent 70%),
+    radial-gradient(70% 40% at 70% 20%, rgb(34 227 255 / 0.1), transparent 70%),
+    linear-gradient(180deg, #0e0a22, var(--tier-neon) 55%, #05030c);
+
+  box-shadow:
+    0 0 0.7em rgb(34 227 255 / 0.35),
+    0 0 1.6em rgb(255 61 240 / 0.22),
+    var(--shadow-e2);
+}
+
+/* Spinning border: a square big enough to cover the card at any angle (diagonal ≈ 17.2em). */
+.player-card[data-variant="neon"] .card-shine {
+  z-index: -1;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 18em;
+  height: 18em;
+  margin: -9em 0 0 -9em;
+  opacity: 1;
+  background: conic-gradient(
+    var(--tier-neon-hi),
+    var(--tier-neon-alt) 25%,
+    #7b5cff 45%,
+    var(--tier-neon-hi) 60%,
+    var(--tier-neon-alt) 80%,
+    var(--tier-neon-hi)
+  );
+}
+
+@keyframes neon-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.player-card[data-variant="neon"][data-ambient] .card-shine {
+  animation: neon-spin 6s linear infinite;
+}
+
+/* Glowing type. */
+.player-card[data-variant="neon"] :is(.card-rating, .card-pos) {
+  filter: drop-shadow(0 0 0.12em rgb(34 227 255 / 0.85));
+}
+.player-card[data-variant="neon"] .card-name {
+  border-bottom-color: rgb(255 61 240 / 0.6);
+}
+
+/* Grid floor under the player's feet, fading out towards the horizon. */
+.player-card[data-variant="neon"] .card-backdrop {
+  inset: 30% var(--frame-w) 40%;
+  mask-image: linear-gradient(180deg, transparent, black 50%);
+}
+
+.player-card[data-variant="neon"] .card-backdrop > span {
+  inset: -150% -80% 0;
+  transform-origin: 50% 100%;
+  background:
+    repeating-linear-gradient(0deg, rgb(255 61 240 / 0.75) 0 0.07em, transparent 0.07em 1em),
+    repeating-linear-gradient(90deg, rgb(34 227 255 / 0.6) 0 0.07em, transparent 0.07em 1em);
+  transform: perspective(10em) rotateX(62deg);
+}
+
+@keyframes neon-grid {
+  to {
+    transform: perspective(10em) rotateX(62deg) translateY(1em);
+  }
+}
+
+.player-card[data-variant="neon"][data-ambient] .card-backdrop > span {
+  animation: neon-grid 1.6s linear infinite;
+}

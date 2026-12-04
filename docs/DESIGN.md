@@ -71,7 +71,7 @@ Base / highlight / ink per variant (`--tier-<id>`, `--tier-<id>-hi`, `--tier-<id
 | neon | `#0a0716` | `#22e3ff` + alt `#ff3df0` | `#eafcff` |
 | marble | `#efe9dd` | `#c9a24a` (gold vein) | `#1e1a14` |
 | frost | `#bfe3ff` | `#f2faff` | `#0b2236` |
-| nation | `var(--n1)` | `var(--n2)` | `var(--n3)`: set inline from the nation palette |
+| nation | `#1e40af` | `#ffffff` | `#ffffff`: fallbacks. Real cards use `--n1`/`--n2`/`--n3`/`--nation-ink`, set inline from `nationPalette.ts` (ink = white or near-black, whichever passes AA on `--n1`) |
 | halftone | `#ffd23f` | `#ff4d4d` | `#0b0b0b` |
 
 ### shadcn/ui bridge

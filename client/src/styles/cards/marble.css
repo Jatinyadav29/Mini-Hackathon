@@ -1,0 +1,60 @@
+/*
+ * Marble (icons / legends). White-cream marble with gold-leaf veins, a serif
+ * rating, museum-plaque feel. Shape: arched. Texture: two of our own SVG
+ * feTurbulence layers (soft grey clouds, then thin gold veins from a
+ * turbulence ridge threshold), multiplied over the cream. Motion: gold-leaf
+ * glints light up near the pointer (opacity from the distance to --px/--py).
+ */
+
+.player-card[data-variant="marble"] {
+  --frame-w: 0.14em;
+  --card-rim: linear-gradient(
+    160deg,
+    #f3e2a8,
+    var(--tier-marble-hi) 35%,
+    color-mix(in oklab, var(--tier-marble-hi), black 35%) 70%,
+    #e7cd83
+  );
+}
+
+.player-card[data-variant="marble"] .card-front {
+  --card-face-bg:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 420' preserveAspectRatio='none'%3E%3Cfilter id='v' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='.0045 .011' numOctaves='3' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .78 0 0 0 0 .6 0 0 0 0 .24 -9 0 0 0 1.15'/%3E%3C/filter%3E%3Crect width='300' height='420' filter='url(%23v)'/%3E%3C/svg%3E")
+      0 0 / 100% 100%,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 420' preserveAspectRatio='none'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .014' numOctaves='4' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .58 0 0 0 0 .52 1.6 0 0 0 -.55'/%3E%3C/filter%3E%3Crect width='300' height='420' filter='url(%23c)'/%3E%3C/svg%3E")
+      0 0 / 100% 100%,
+    linear-gradient(200deg, #fdfbf6, var(--tier-marble) 55%, #e6ddcb);
+}
+
+.player-card[data-variant="marble"] .card-front::before {
+  background-blend-mode: multiply, multiply, normal;
+}
+
+/* Serif rating with a gold rule under it, like an engraved plaque. System serifs: no web font. */
+.player-card[data-variant="marble"] .card-rating {
+  padding-bottom: 0.06em;
+  border-bottom: 0.05em solid var(--tier-marble-hi);
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  letter-spacing: -0.01em;
+}
+.player-card[data-variant="marble"] .card-name {
+  border-bottom-color: color-mix(in oklab, var(--tier-marble-hi) 70%, transparent);
+}
+
+/* Glints: gold stars that light up near the pointer, only while tilting. */
+.player-card[data-variant="marble"] .card-sparkles > span {
+  background: radial-gradient(circle, #fff7dc, #d9b04a 70%);
+}
+.player-card[data-variant="marble"][data-tilt] .card-sparkles > span {
+  opacity: calc(
+    (var(--s) - 1) / 0.04 *
+      (
+        1 -
+          (
+            max(var(--px) - var(--sx), var(--sx) - var(--px)) +
+              max(var(--py) - var(--sy), var(--sy) - var(--py))
+          ) *
+          3.5
+      )
+  );
+}

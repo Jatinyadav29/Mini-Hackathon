@@ -20,7 +20,8 @@
   [data-shape="shield-notched"],
   [data-shape="shield-pointed"],
   [data-shape="shield"],
-  [data-shape="angular"]
+  [data-shape="angular"],
+  [data-shape="arched"]
 ) {
   /* Top corners are cut at 45° (--notch); bottom corners chamfered (--corner). */
   --notch: 1.05em;
@@ -40,7 +41,8 @@
     [data-shape="shield-notched"],
     [data-shape="shield-pointed"],
     [data-shape="shield"],
-    [data-shape="angular"]
+    [data-shape="angular"],
+    [data-shape="arched"]
   )[data-selected] {
   /* A crisp ring in four offsets, then the brand glow. Only on selected cards. */
   --ring: 0.1em;
@@ -55,7 +57,8 @@
     [data-shape="shield-notched"],
     [data-shape="shield-pointed"],
     [data-shape="shield"],
-    [data-shape="angular"]
+    [data-shape="angular"],
+    [data-shape="arched"]
   )
   .card-face {
   --i: 0em;
@@ -67,7 +70,8 @@
     [data-shape="shield-notched"],
     [data-shape="shield-pointed"],
     [data-shape="shield"],
-    [data-shape="angular"]
+    [data-shape="angular"],
+    [data-shape="arched"]
   )
   .card-front {
   background: var(--card-rim);
@@ -77,7 +81,8 @@
     [data-shape="shield-notched"],
     [data-shape="shield-pointed"],
     [data-shape="shield"],
-    [data-shape="angular"]
+    [data-shape="angular"],
+    [data-shape="arched"]
   )
   .card-front::before {
   --i: var(--frame-w);
@@ -205,4 +210,107 @@
 }
 .player-card[data-shape="angular"] .card-back-mark {
   inset: 1.3em 0.7em 1.3em;
+}
+
+/* arched: a monument arch (circle of radius 7em) over straight sides, small bottom chamfers. */
+.player-card[data-shape="arched"] .card-face,
+.player-card[data-shape="arched"] .card-front::before {
+  clip-path: polygon(
+    var(--i) calc(2.1em + var(--i) * 0.455),
+    calc(0.84em + var(--i) * 0.596) calc(1.37em + var(--i) * 0.807),
+    calc(1.784em + var(--i) * 0.461) calc(0.782em + var(--i) * 0.891),
+    calc(2.81em + var(--i) * 0.314) calc(0.351em + var(--i) * 0.953),
+    calc(3.891em + var(--i) * 0.159) calc(0.088em + var(--i) * 0.991),
+    5em calc(var(--i) * 1.003),
+    calc(6.109em - var(--i) * 0.159) calc(0.088em + var(--i) * 0.991),
+    calc(7.19em - var(--i) * 0.314) calc(0.351em + var(--i) * 0.953),
+    calc(8.216em - var(--i) * 0.461) calc(0.782em + var(--i) * 0.891),
+    calc(9.16em - var(--i) * 0.596) calc(1.37em + var(--i) * 0.807),
+    calc(10em - var(--i)) calc(2.1em + var(--i) * 0.455),
+    calc(10em - var(--i)) calc(13.55em - var(--i) * 0.414),
+    calc(9.55em - var(--i) * 0.414) calc(14em - var(--i)),
+    calc(0.45em + var(--i) * 0.414) calc(14em - var(--i)),
+    var(--i) calc(13.55em - var(--i) * 0.414)
+  );
+}
+
+/* The arch is lowest at the sides, so the rating sits under it. */
+.player-card[data-shape="arched"]:not([data-size="mini"]) .card-head {
+  top: 1.45em;
+  left: 0.75em;
+}
+.player-card[data-shape="arched"][data-size="mini"] .card-head {
+  top: 1.25em;
+  left: 0.6em;
+}
+.player-card[data-shape="arched"] .card-back-mark {
+  inset: 2em 0.6em 0.6em;
+}
+
+/*
+ * rounded: the base rounded rect with a frame. No clip-path: the face layer is
+ * inset by --frame-w with a matching smaller radius, so box-shadows still work.
+ */
+.player-card[data-shape="rounded"] {
+  --card-radius: 1.1em;
+  --frame-w: 0.16em;
+}
+.player-card[data-shape="rounded"] .card-front {
+  /* Its own stacking context (clipped shapes get one from clip-path), so a
+     z-index: -1 layer sits between the rim paint and the face. */
+  isolation: isolate;
+  background: var(--card-rim, var(--surface-3));
+}
+.player-card[data-shape="rounded"] .card-front::before {
+  content: "";
+  position: absolute;
+  inset: var(--frame-w);
+  border-radius: calc(var(--card-radius) - var(--frame-w));
+  background: var(--card-face-bg);
+  background-color: var(--card-base, var(--surface-2));
+}
+
+/*
+ * skewed: the frame (face paint, ink outline, hard shadow) is drawn on
+ * .card-front::before and skewed, while the content stays straight. The insets
+ * leave room for the skew (±0.35em at top and bottom) and the offset shadow,
+ * since .card-face clips anything outside the card.
+ */
+.player-card[data-shape="skewed"] .card-face {
+  border-radius: 0;
+  box-shadow: none;
+}
+.player-card[data-shape="skewed"] .card-front {
+  background: none;
+}
+.player-card[data-shape="skewed"] .card-front::before {
+  content: "";
+  position: absolute;
+  inset: 0.15em 0.7em 0.45em 0.4em;
+  border: 0.16em solid var(--card-outline, #0b0b0b);
+  border-radius: 0.35em;
+  background: var(--card-face-bg);
+  background-color: var(--card-base, var(--surface-2));
+  box-shadow: 0.28em 0.28em 0 var(--card-outline, #0b0b0b);
+  transform: skewX(-3deg);
+}
+.player-card[data-shape="skewed"]:not([data-size="mini"]) .card-head {
+  top: 0.65em;
+  left: 0.95em;
+}
+.player-card[data-shape="skewed"] .card-name {
+  left: 0.8em;
+  right: 1em;
+}
+.player-card[data-shape="skewed"] .card-stats {
+  left: 0.75em;
+  right: 1.25em;
+  bottom: 0.85em;
+  font-size: 0.92em;
+}
+.player-card[data-shape="skewed"][data-size="mini"] .card-head {
+  left: 0.95em;
+}
+.player-card[data-shape="skewed"][data-size="mini"] .card-name {
+  bottom: 0.85em;
 }

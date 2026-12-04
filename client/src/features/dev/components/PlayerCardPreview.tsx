@@ -2,12 +2,11 @@ import PlayerCard from "@/components/cards/PlayerCard";
 import { CARD_VARIANTS } from "@/components/cards/cardVariants";
 import type { CardSize } from "@/components/cards/cardVariants";
 import type { CardVariant } from "@/types";
-import { SAMPLE_PLAYERS } from "../samplePlayers";
+import { SAMPLE_NATIONS, SAMPLE_PLAYERS, SAMPLE_WITH_ART } from "../samplePlayers";
 import RevealDemo from "./RevealDemo";
 
 const SIZES: CardSize[] = ["mini", "sm", "md", "lg"];
-/** Variants with their materials built so far (CARD_DESIGNS.md build order). */
-const BUILT: CardVariant[] = ["forged", "chrome", "crown", "prism", "obsidian"];
+const VARIANTS = Object.keys(CARD_VARIANTS) as CardVariant[];
 const [star, ...rest] = SAMPLE_PLAYERS;
 
 /**
@@ -39,13 +38,14 @@ const PlayerCardPreview = () => (
       </div>
     </div>
 
-    {BUILT.map((v) => (
+    {VARIANTS.map((v) => (
       <div key={v} data-preview={v}>
         <h3 className="mb-4 text-title text-fg">{CARD_VARIANTS[v].label}</h3>
         <div className="flex flex-wrap items-end gap-6">
           {SIZES.map((size) => (
             <PlayerCard key={size} player={rest[0]} variant={v} size={size} />
           ))}
+          <PlayerCard player={SAMPLE_WITH_ART} variant={v} size="md" />
           <PlayerCard player={rest[0]} variant={v} size="sm" selected />
           <RevealDemo player={rest[0]} variant={v} />
         </div>
@@ -53,14 +53,24 @@ const PlayerCardPreview = () => (
     ))}
 
     <div>
-      <h3 className="mb-4 text-title text-fg">
-        Every variant (materials so far: Forged, Chrome, Crown, Prism, Obsidian)
-      </h3>
+      <h3 className="mb-4 text-title text-fg">Every variant, with art</h3>
       <div className="flex flex-wrap gap-5">
-        {(Object.keys(CARD_VARIANTS) as CardVariant[]).map((v) => (
+        {VARIANTS.map((v) => (
           <figure key={v} className="space-y-2">
-            <PlayerCard player={rest[0]} variant={v} size="sm" />
+            <PlayerCard player={SAMPLE_WITH_ART} variant={v} size="sm" />
             <figcaption className="text-caption text-dim">{CARD_VARIANTS[v].label}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+
+    <div data-preview="nations">
+      <h3 className="mb-4 text-title text-fg">Nation palettes</h3>
+      <div className="flex flex-wrap gap-5">
+        {SAMPLE_NATIONS.map((p) => (
+          <figure key={p.id} className="space-y-2">
+            <PlayerCard player={p} variant="nation" size="sm" />
+            <figcaption className="text-caption text-dim">{p.nation}</figcaption>
           </figure>
         ))}
       </div>

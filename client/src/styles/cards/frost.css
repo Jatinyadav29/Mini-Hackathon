@@ -1,0 +1,119 @@
+/*
+ * Frost (future stars / young talents). Icy glass: pale blue, crystalline
+ * facets, a blurred copy of the cutout glowing through the glass (.card-echo,
+ * a static blur), a white inner hairline, and sparkles that twinkle while on
+ * screen. Shape: shield. The glass edge catches light with the tilt: a white
+ * band under the face (only the frame shows it) moves with the pointer.
+ */
+
+.player-card[data-variant="frost"] {
+  --frame-w: 0.2em;
+  --card-rim: linear-gradient(160deg, #ffffff, #d6eeff 35%, #8fbfe6 70%, var(--tier-frost-hi));
+  --ring-out: calc(var(--frame-w) + 0.22em);
+  --ring-in: calc(var(--ring-out) + 0.06em);
+}
+
+.player-card[data-variant="frost"] .card-front {
+  --card-material:
+    /* Facets: hard-edged slices of lighter glass fanning from the top right. */
+    conic-gradient(
+      from 200deg at 78% 18%,
+      rgb(255 255 255 / 0.22) 0 38deg,
+      transparent 38deg 92deg,
+      rgb(255 255 255 / 0.14) 92deg 128deg,
+      transparent 128deg 220deg,
+      rgb(255 255 255 / 0.12) 220deg 262deg,
+      transparent 262deg
+    ),
+    linear-gradient(160deg, rgb(255 255 255 / 0.45), transparent 45%);
+}
+
+/* The player's own colours, blurred, glowing through the glass behind the cutout. */
+.card-echo {
+  position: absolute;
+  z-index: 0;
+  top: 2%;
+  right: -12%;
+  width: 95%;
+  height: 58%;
+  object-fit: cover;
+  opacity: 0.45;
+  filter: blur(0.7em) saturate(1.4);
+  transform: scale(1.2);
+  /* Fade out well above the name, so the glow never sits under text. */
+  mask-image: linear-gradient(180deg, black 35%, transparent 72%);
+  pointer-events: none;
+}
+
+/* White inner hairline (the shield outline at --ring-out, then --ring-in backwards). */
+.player-card[data-variant="frost"] .card-front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 0.75);
+  clip-path: polygon(
+    5em calc(var(--ring-out) * 1.007),
+    calc(8.9em - var(--ring-out) * 0.461) calc(0.45em + var(--ring-out) * 0.953),
+    calc(10em - var(--ring-out)) calc(1.55em + var(--ring-out) * 0.414),
+    calc(10em - var(--ring-out)) calc(11.9em - var(--ring-out) * 0.545),
+    calc(7.6em - var(--ring-out) * 0.388) calc(13.45em - var(--ring-out) * 0.94),
+    5em calc(14em - var(--ring-out) * 1.022),
+    calc(2.4em + var(--ring-out) * 0.388) calc(13.45em - var(--ring-out) * 0.94),
+    var(--ring-out) calc(11.9em - var(--ring-out) * 0.545),
+    var(--ring-out) calc(1.55em + var(--ring-out) * 0.414),
+    calc(1.1em + var(--ring-out) * 0.461) calc(0.45em + var(--ring-out) * 0.953),
+    5em calc(var(--ring-out) * 1.007),
+    5em calc(var(--ring-in) * 1.007),
+    calc(1.1em + var(--ring-in) * 0.461) calc(0.45em + var(--ring-in) * 0.953),
+    var(--ring-in) calc(1.55em + var(--ring-in) * 0.414),
+    var(--ring-in) calc(11.9em - var(--ring-in) * 0.545),
+    calc(2.4em + var(--ring-in) * 0.388) calc(13.45em - var(--ring-in) * 0.94),
+    5em calc(14em - var(--ring-in) * 1.022),
+    calc(7.6em - var(--ring-in) * 0.388) calc(13.45em - var(--ring-in) * 0.94),
+    calc(10em - var(--ring-in)) calc(11.9em - var(--ring-in) * 0.545),
+    calc(10em - var(--ring-in)) calc(1.55em + var(--ring-in) * 0.414),
+    calc(8.9em - var(--ring-in) * 0.461) calc(0.45em + var(--ring-in) * 0.953),
+    5em calc(var(--ring-in) * 1.007)
+  );
+}
+
+.player-card[data-variant="frost"][data-size="mini"] .card-front::after {
+  display: none;
+}
+
+/* Edge light: a white band under the face, moved by the pointer. */
+.player-card[data-variant="frost"] .card-shine {
+  z-index: -1;
+  inset: -50%;
+  opacity: 0.9;
+  background: linear-gradient(
+    115deg,
+    transparent 40%,
+    rgb(255 255 255) 48%,
+    rgb(255 255 255) 52%,
+    transparent 60%
+  );
+  transform: translate(calc((var(--px) - 0.5) * 60%), calc((var(--py) - 0.5) * 30%));
+}
+
+/* Sparkles: faint and still by default (reduced motion), twinkling on screen. */
+.player-card[data-variant="frost"] .card-sparkles > span {
+  opacity: 0.45;
+  transform: scale(0.7);
+}
+
+@keyframes frost-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+.player-card[data-variant="frost"][data-ambient] .card-sparkles > span {
+  animation: frost-twinkle 3.2s var(--ease-surge) var(--sparkle-delay) infinite;
+}
