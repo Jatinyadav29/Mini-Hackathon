@@ -5,11 +5,13 @@ import { Provider } from "react-redux";
 import { BrowserRouter } from "react-router";
 import { queryClient } from "@/app/queryClient";
 import { initAuth } from "@/features/auth/api/session";
+import { clearLegacyStorage } from "@/lib/legacyStorage";
 import { store } from "@/app/store";
 import AppRoutes from "@/app/router/AppRoutes";
 import "@/styles/index.css";
 
-initAuth(queryClient);
+clearLegacyStorage();
+void initAuth(queryClient);
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

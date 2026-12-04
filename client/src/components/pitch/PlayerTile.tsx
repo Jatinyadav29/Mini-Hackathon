@@ -1,4 +1,4 @@
-import { countryCode, playerAvatarUrl } from "@/lib/player";
+import { countryCode, flagEmoji, playerAvatarUrl } from "@/lib/player";
 import type { Player } from "@/types";
 
 interface PlayerTileProps {
@@ -34,7 +34,7 @@ export default function PlayerTile({ player, posCode, showFlag = false }: Player
         </h5>
         {showFlag ? (
           <p className="flex items-center justify-center gap-1 font-['Kodchasan'] text-[9px] font-semibold tracking-wide text-zinc-400 sm:text-xs">
-            <span>{player.flag || "⚽"}</span>
+            <span>{flagEmoji(player)}</span>
             <span>{countryCode(player)}</span>
           </p>
         ) : (

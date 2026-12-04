@@ -1,12 +1,49 @@
-export type PlayerPosition = "FWD" | "MID" | "DEF" | "GK";
+/** Detailed positions, FC-style (server: `players/player.constants.ts`). */
+export type Position =
+  | "GK"
+  | "RB"
+  | "RWB"
+  | "CB"
+  | "LB"
+  | "LWB"
+  | "CDM"
+  | "CM"
+  | "CAM"
+  | "RM"
+  | "LM"
+  | "RW"
+  | "LW"
+  | "CF"
+  | "ST";
 
-/** Shape of each entry in `src/data/worldcup_players.json`. */
+/** What `GET /players?position=` also accepts, and the line a pitch slot belongs to. */
+export type PositionGroup = "FWD" | "MID" | "DEF" | "GK";
+
+export interface PlayerStats {
+  pac: number;
+  sho: number;
+  pas: number;
+  dri: number;
+  def: number;
+  phy: number;
+}
+
+/** A player as the API returns it. */
 export interface Player {
   id: string;
+  slug: string;
   name: string;
-  position: PlayerPosition;
+  nation: string;
+  /** ISO 3166-1 alpha-2, lowercase, or `gb-eng` style for home nations. */
+  nationCode: string;
+  league: string;
+  club: string;
+  /** Primary position first. */
+  positions: Position[];
   rating: number;
-  country: string;
-  flag: string;
-  image: string;
+  stats: PlayerStats;
+  price: number;
+  imageUrl: string;
+  cardVariant?: string;
+  tags: string[];
 }

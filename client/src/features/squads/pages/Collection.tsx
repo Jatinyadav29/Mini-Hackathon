@@ -1,13 +1,16 @@
-import { useAppDispatch, useAppSelector } from "@/app/hooks";
 import { useNavigate } from "react-router";
-import { deleteSquad } from "@/features/draft/draftSlice";
-import { Trash2, Eye, Plus, Calendar } from "lucide-react";
-import { averageRating } from "@/lib/squad";
+import { Trash2, Eye, Plus, Calendar, Globe, Lock, ShieldAlert } from "lucide-react";
+import { getApiError } from "@/lib/api";
+import { flagEmoji } from "@/lib/player";
+import { squadPlayers } from "@/lib/squad";
+import { useMySquads } from "../hooks/useMySquads";
+import { useDeleteSquad } from "../hooks/useDeleteSquad";
 
 export default function Collection() {
-  const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const savedSquads = useAppSelector((state) => state.draft.savedSquads);
+  const squads = useMySquads();
+  const deleteSquad = useDeleteSquad();
+  const savedSquads = squads.data ?? [];
 
   return (
     <div className="min-h-screen bg-[#000000] px-4 pt-6 pb-20 font-['Outfit'] text-slate-100 selection:bg-blue-600 selection:text-white sm:px-6 sm:pt-10 md:px-8">
@@ -37,11 +40,33 @@ export default function Collection() {
           </div>
         </div>
 
-        {savedSquads.length > 0 ? (
+        {deleteSquad.isError && (
+          <p role="alert" className="flex items-center gap-1.5 text-sm font-semibold text-red-400">
+            <ShieldAlert className="h-4 w-4 shrink-0" />
+            {getApiError(deleteSquad.error).message}
+          </p>
+        )}
+
+        {squads.isPending ? (
+          <p className="py-16 text-center text-sm text-zinc-500" role="status">
+            Loading your squads…
+          </p>
+        ) : squads.isError ? (
+          <div className="space-y-3 py-16 text-center text-sm text-zinc-400">
+            <ShieldAlert className="mx-auto h-10 w-10 text-red-400" />
+            <p>{getApiError(squads.error).message}</p>
+            <button
+              onClick={() => squads.refetch()}
+              className="cursor-pointer rounded-xl border border-slate-700 px-4 py-2 font-['Kodchasan'] text-xs font-bold text-zinc-200 hover:border-blue-500"
+            >
+              Try Again
+            </button>
+          </div>
+        ) : savedSquads.length > 0 ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 md:gap-8 lg:grid-cols-3">
             {savedSquads.map((squad) => {
-              const playersList = Object.values(squad.players);
-              const avgRating = averageRating(playersList);
+              const playersList = Object.values(squadPlayers(squad));
+              const isDeleting = deleteSquad.isPending && deleteSquad.variables === squad.id;
 
               return (
                 <div
@@ -56,24 +81,30 @@ export default function Collection() {
                         </h2>
                         <p className="flex items-center gap-1.5 font-['Kodchasan'] text-xs text-zinc-400 sm:gap-2 sm:text-sm">
                           <Calendar className="h-3.5 w-3.5 shrink-0 text-blue-500" />
-                          <span>{squad.createdAt}</span>
+                          <span>{new Date(squad.createdAt).toLocaleDateString()}</span>
                           <span>•</span>
                           <span className="font-semibold text-blue-400">{squad.formation}</span>
+                          <span>•</span>
+                          {squad.visibility === "public" ? (
+                            <Globe className="h-3.5 w-3.5 shrink-0" aria-label="Public" />
+                          ) : (
+                            <Lock className="h-3.5 w-3.5 shrink-0" aria-label="Private" />
+                          )}
                         </p>
                       </div>
 
                       <div className="shrink-0 rounded-xl border border-blue-600/30 bg-blue-600/10 px-2.5 py-1 font-['Kodchasan'] text-xs font-bold text-blue-400 sm:px-3.5 sm:py-1.5 sm:text-sm">
-                        OVR {avgRating}
+                        OVR {squad.ovr}
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-800/80 bg-black/60 p-3 sm:grid-cols-3 sm:gap-2.5 sm:p-4">
-                      {playersList.slice(0, 6).map((player, idx) => (
+                      {playersList.slice(0, 6).map((player) => (
                         <div
-                          key={idx}
+                          key={player.id}
                           className="flex items-center gap-1.5 overflow-hidden rounded-lg border border-slate-800/40 bg-slate-900/40 p-1.5"
                         >
-                          <span className="shrink-0 text-xs sm:text-sm">{player.flag || "⚽"}</span>
+                          <span className="shrink-0 text-xs sm:text-sm">{flagEmoji(player)}</span>
                           <span className="truncate text-xs font-medium text-zinc-300 sm:text-sm">
                             {player.name.split(" ").pop()}
                           </span>
@@ -97,12 +128,13 @@ export default function Collection() {
                     </button>
 
                     <button
-                      onClick={() => dispatch(deleteSquad(squad.id))}
-                      className="flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-red-500/20 bg-red-500/10 px-3 py-2.5 font-['Kodchasan'] text-xs font-semibold text-red-400 transition hover:bg-red-600 hover:text-white active:scale-95 sm:gap-2 sm:px-4 sm:py-3 sm:text-sm md:text-base"
+                      onClick={() => deleteSquad.mutate(squad.id)}
+                      disabled={isDeleting}
+                      className="flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-red-500/20 bg-red-500/10 px-3 py-2.5 font-['Kodchasan'] text-xs font-semibold text-red-400 transition hover:bg-red-600 hover:text-white active:scale-95 disabled:cursor-wait disabled:opacity-60 sm:gap-2 sm:px-4 sm:py-3 sm:text-sm md:text-base"
                       title="Delete Squad"
                     >
                       <Trash2 className="h-4 w-4" />
-                      <span>Delete</span>
+                      <span>{isDeleting ? "Deleting…" : "Delete"}</span>
                     </button>
                   </div>
                 </div>

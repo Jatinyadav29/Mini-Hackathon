@@ -1,20 +1,28 @@
 import { X, UserCheck, ShieldAlert } from "lucide-react";
-import { countryCode, playerAvatarUrl } from "@/lib/player";
+import { getApiError } from "@/lib/api";
+import { countryCode, flagEmoji, playerAvatarUrl } from "@/lib/player";
+import { usePlayers } from "@/features/players/hooks/usePlayers";
 import type { PitchSlot, Player } from "@/types";
 
 interface PlayerPickerModalProps {
   slot: PitchSlot;
-  candidates: Player[];
+  /** Players already on the pitch. */
+  excludeIds: string[];
   onSelect: (player: Player) => void;
   onClose: () => void;
 }
 
 export default function PlayerPickerModal({
   slot,
-  candidates,
+  excludeIds,
   onSelect,
   onClose,
 }: PlayerPickerModalProps) {
+  const players = usePlayers(slot.category);
+  const candidates = (players.data?.pages ?? [])
+    .flatMap((page) => page.players)
+    .filter((player) => !excludeIds.includes(player.id));
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-3 backdrop-blur-md sm:p-6">
       <div className="flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-slate-800 bg-[#0a0d14] shadow-2xl">
@@ -37,7 +45,22 @@ export default function PlayerPickerModal({
         </div>
 
         <div className="grid flex-1 scrollbar-thin scrollbar-thumb-slate-700 auto-rows-max grid-cols-2 gap-3 overflow-y-auto p-4 sm:grid-cols-3 sm:gap-5 sm:p-6 md:grid-cols-4">
-          {candidates.length > 0 ? (
+          {players.isPending ? (
+            <p className="col-span-full py-16 text-center text-sm text-zinc-500" role="status">
+              Loading players…
+            </p>
+          ) : players.isError ? (
+            <div className="col-span-full space-y-3 py-16 text-center text-sm text-zinc-400">
+              <ShieldAlert className="mx-auto h-10 w-10 text-red-400" />
+              <p>{getApiError(players.error).message}</p>
+              <button
+                onClick={() => players.refetch()}
+                className="cursor-pointer rounded-xl border border-slate-700 px-4 py-2 font-['Kodchasan'] text-xs font-bold text-zinc-200 hover:border-blue-500"
+              >
+                Try Again
+              </button>
+            </div>
+          ) : candidates.length > 0 ? (
             candidates.map((candidate) => (
               <div
                 key={candidate.id}
@@ -70,7 +93,7 @@ export default function PlayerPickerModal({
                     {candidate.name}
                   </h4>
                   <p className="flex items-center justify-center gap-1 font-['Kodchasan'] text-[11px] text-zinc-400">
-                    <span>{candidate.flag || "⚽"}</span>
+                    <span>{flagEmoji(candidate)}</span>
                     <span>{countryCode(candidate)}</span>
                   </p>
                 </div>
@@ -87,6 +110,15 @@ export default function PlayerPickerModal({
               <ShieldAlert className="mx-auto mb-3 h-10 w-10 text-zinc-600" />
               No available candidates found for this position.
             </div>
+          )}
+          {players.hasNextPage && (
+            <button
+              onClick={() => players.fetchNextPage()}
+              disabled={players.isFetchingNextPage}
+              className="col-span-full cursor-pointer rounded-xl border border-slate-800 py-3 font-['Kodchasan'] text-xs font-bold text-zinc-300 transition hover:border-blue-500 hover:text-white disabled:cursor-wait disabled:opacity-60 sm:text-sm"
+            >
+              {players.isFetchingNextPage ? "Loading…" : "Load More Players"}
+            </button>
           )}
         </div>
       </div>

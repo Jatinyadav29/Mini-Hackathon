@@ -32,11 +32,12 @@ export function endSession(queryClient: QueryClient) {
   queryClient.setQueryData(sessionQueryKey, null);
 }
 
-/** v1 kept accounts (with plaintext passwords) in localStorage. */
-const LEGACY_KEYS = ["registeredUsers", "currentUser"];
-
-/** Run once at startup, outside React. */
+/**
+ * Run once at startup, outside React. Starting the session load here (not on first render) means
+ * the refresh is already in flight when pages fire their own requests, so those wait for the
+ * token instead of going out signed out (e.g. an owner opening their private squad's link).
+ */
 export function initAuth(queryClient: QueryClient) {
-  LEGACY_KEYS.forEach((key) => localStorage.removeItem(key));
   onSessionExpired(() => endSession(queryClient));
+  return queryClient.prefetchQuery({ queryKey: sessionQueryKey, queryFn: loadSession });
 }

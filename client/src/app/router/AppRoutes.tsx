@@ -17,10 +17,11 @@ const AppRoutes = () => {
     <Routes>
       <Route element={<AppShell withFooter />}>
         <Route path="/" element={<Home />} />
+        {/* Public: share links must open signed out. The API decides who may see a squad. */}
+        <Route path="/squad/:squadId" element={<SquadViewer />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/draft" element={<Draft />} />
           <Route path="/collection" element={<Collection />} />
-          <Route path="/squad/:squadId" element={<SquadViewer />} />
           <Route path="/about" element={<About />} />
         </Route>
       </Route>

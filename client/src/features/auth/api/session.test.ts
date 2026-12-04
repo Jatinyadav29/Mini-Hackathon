@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { AxiosError, AxiosHeaders, type AxiosAdapter, type AxiosResponse } from "axios";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { api, getAccessToken, setAccessToken } from "@/lib/api";
 import { endSession, initAuth, loadSession, sessionQueryKey, startSession } from "./session";
 
@@ -71,19 +71,12 @@ describe("startSession / endSession", () => {
 });
 
 describe("initAuth", () => {
-  it("removes v1's localStorage accounts and signs out when a refresh is refused", async () => {
-    const storage = new Map([
-      ["registeredUsers", "[]"],
-      ["currentUser", "{}"],
-      ["savedSquads", "[]"],
-    ]);
-    vi.stubGlobal("localStorage", { removeItem: (key: string) => storage.delete(key) });
+  it("loads the session at once, and signs out when a later refresh is refused", async () => {
     const queryClient = new QueryClient();
-    initAuth(queryClient);
-    expect([...storage.keys()]).toEqual(["savedSquads"]);
+    serve({ "/auth/refresh": [200, { data: { user, accessToken: "old" } }] });
+    await initAuth(queryClient);
+    expect(queryClient.getQueryData(sessionQueryKey)).toEqual(user);
 
-    setAccessToken("old");
-    queryClient.setQueryData(sessionQueryKey, user);
     serve({
       "/squads/me": [401, { error: { code: "TOKEN_EXPIRED", message: "no" } }],
       "/auth/refresh": denied,
@@ -91,6 +84,5 @@ describe("initAuth", () => {
     await expect(api.get("/squads/me")).rejects.toBeInstanceOf(AxiosError);
 
     expect(queryClient.getQueryData(sessionQueryKey)).toBeNull();
-    vi.unstubAllGlobals();
   });
 });
