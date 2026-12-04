@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { parseEnv as parseDotEnv } from "node:util";
 import { describe, expect, it } from "vitest";
 import { parseEnv } from "../src/config/env.js";
 
@@ -53,5 +55,15 @@ describe("parseEnv", () => {
     expect(
       parseEnv({ ...REQUIRED, MONGO_URI: "mongodb+srv://u:p@cluster.example.net/db" }).success,
     ).toBe(true);
+  });
+
+  it("accepts .env.example as copied, once JWT_ACCESS_SECRET is filled in", () => {
+    const example = parseDotEnv(readFileSync(new URL("../.env.example", import.meta.url), "utf8"));
+    expect(example.JWT_ACCESS_SECRET).toBe("");
+
+    const result = parseEnv({ ...example, JWT_ACCESS_SECRET: REQUIRED.JWT_ACCESS_SECRET });
+    expect(result.success).toBe(true);
+    // Every variable the API reads is documented there.
+    expect(Object.keys(example)).toEqual(expect.arrayContaining(Object.keys(result.data ?? {})));
   });
 });
