@@ -114,7 +114,10 @@ export default function SquadViewer() {
           </div>
         </div>
 
-        <Pitch renderSlot={(slot) => <ViewSlotCard slot={slot} player={players[slot.id]} />} />
+        <Pitch
+          formation={squad.formation}
+          renderSlot={(slot) => <ViewSlotCard slot={slot} player={players[slot.id]} />}
+        />
       </div>
     </div>
   );

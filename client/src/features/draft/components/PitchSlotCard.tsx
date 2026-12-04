@@ -28,12 +28,13 @@ export default function PitchSlotCard({ slot, player, onSelect, onRemove }: Pitc
   return (
     <button
       onClick={onSelect}
-      className="group flex min-h-36.25 w-full cursor-pointer flex-col items-center justify-center space-y-1 rounded-2xl border-2 border-dashed border-slate-800/90 bg-black/50 p-1.5 transition duration-200 hover:border-blue-500 hover:bg-black/80 sm:min-h-48.75 sm:space-y-2 sm:rounded-3xl sm:p-4 md:min-h-52.5"
+      aria-label={`Pick ${slot.label}`}
+      className="group flex aspect-2/3 w-full cursor-pointer flex-col items-center justify-center space-y-1 rounded-xl border-2 border-dashed border-slate-800/90 bg-black/50 p-1 transition duration-200 hover:border-blue-500 hover:bg-black/80 sm:aspect-3/4 sm:space-y-2 sm:rounded-2xl sm:p-2"
     >
-      <div className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-800 bg-slate-900 text-zinc-500 transition group-hover:border-blue-500/40 group-hover:bg-blue-600/20 group-hover:text-blue-400 sm:h-12 sm:w-12">
+      <div className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-800 bg-slate-900 text-zinc-500 transition group-hover:border-blue-500/40 group-hover:bg-blue-600/20 group-hover:text-blue-400 sm:h-10 sm:w-10">
         <Plus className="h-3.5 w-3.5 sm:h-6 sm:w-6" />
       </div>
-      <span className="font-['Kodchasan'] text-xs font-bold tracking-wider text-zinc-400 uppercase group-hover:text-white sm:text-base">
+      <span className="font-['Kodchasan'] text-xs font-bold tracking-wider text-zinc-400 uppercase group-hover:text-white sm:text-sm">
         {slot.posCode}
       </span>
       <span className="hidden max-w-full truncate text-[9px] font-light text-zinc-500 group-hover:text-zinc-300 sm:inline sm:text-xs">

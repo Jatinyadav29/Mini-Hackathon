@@ -187,3 +187,10 @@ Fills in 008's "source TBD".
 - **State in the URL, not React state.** QA scripts and contrast checks can open an exact view (`?v=obsidian&s=lg&rm=on`) without clicking through it.
 - **Reduced motion is forced through `MotionConfig`.** Card hooks read `useReducedMotionConfig()` instead of `useReducedMotion()`. Without a `MotionConfig` it's the same OS setting; with one, the playground (or a future in-app setting) can force it on or off. Card CSS keys off `data-tilt`/`data-ambient` (set from JS), not the media query, so the override covers the CSS loops too.
 - **`/dev/design` no longer previews cards.** One place for card QA; the design sheet links to it.
+
+### 031 — Formations as data (2026-12-04)
+- **Slots carry coordinates, not rows.** Each `PitchSlot` has `x`/`y` in % of an inset slot area, and `Pitch` absolutely positions them. Rows can't draw staggered shapes (4-1-2-1-2's diamond, 3-5-2's deeper CDM), and drag/swap and chemistry lines (next items) need a point per slot anyway. `FormationLine` is gone.
+- **Slot ids and positions stay the server's.** The client copies the server's `FORMATION_SLOTS` (no shared package yet, DECISIONS 001) and a client test imports `server/src/modules/squads/squad.constants.ts` at runtime to catch drift. It's a runtime `import()`, so `tsc` and the Vercel build never reach outside `client/`. That changed 4-3-3's `cm` from CAM to the server's CM.
+- **Switching formation never drops a player.** Same slot id → stays; the rest fill free slots keeper → attack, left → right, preferring their own line. FC moves players by position too; dropping picks on a click would be worse than an imperfect placement, and drag/swap will let the user fix it.
+- **Fixed-aspect tiles.** Coordinates only work if every slot has a known size, so filled and empty tiles share one aspect ratio and a width clamped to the pitch. The pitch is `h-150`/`190`/`210` and the slot area is inset by about half a tile. Layout was checked with a script that measures every tile pair for overlap at 390/768/1440px.
+

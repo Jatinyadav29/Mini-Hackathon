@@ -16,13 +16,13 @@ client/
       match/        # squad-vs-squad sim (Phase 3+)
     components/
       layout/       # AppShell (navbar + <Outlet/> + optional footer), Navbar, Footer
-      pitch/        # Pitch (markings + formation rows, renderSlot prop), PlayerTile (filled slot)
+      pitch/        # Pitch (markings + slots placed by formation x/y, renderSlot prop), PlayerTile (filled slot)
       NotFound.tsx  # shared 404
       cards/        # PlayerCard (+ CardFront/CardBack/CardArt), cardVariants.ts (CARD_VARIANTS registry, resolveVariant, CardSize), usePointerTilt + tilt.ts; variant CSS in styles/cards/
       ui/           # shadcn primitives
       motion/       # useFinePointer (hover + fine pointer); later more reduced-motion helpers. Presets: lib/motion.ts
     types/          # shared domain types (Player, PitchSlot, Squad, User)
-    lib/            # formation.ts (FORMATION_433, server slot ids), squad.ts (averageRating, squadPlayers, toSlots), player.ts (avatar URL, country code, flag), legacyStorage.ts, api/ (axios `api` + refresh interceptor, in-memory access token, `getApiError`); later chemistry
+    lib/            # formation.ts (FORMATIONS, FORMATION_SLOTS with x/y per slot, remapPicks), squad.ts (averageRating, squadPlayers, toSlots), player.ts (avatar URL, country code, flag), legacyStorage.ts, api/ (axios `api` + refresh interceptor, in-memory access token, `getApiError`); later chemistry
     styles/         # index.css, tokens.css, cards/base.css (+ one <variant>.css per variant)
 server/
   src/

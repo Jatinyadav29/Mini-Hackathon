@@ -5,6 +5,7 @@ import {
   setSlotPlayer,
   removeSlotPlayer,
   setSquadName,
+  setFormation,
   resetDraft,
   clearDraft,
 } from "../draftSlice";
@@ -14,6 +15,7 @@ import { getApiError } from "@/lib/api";
 import { averageRating, toSlots } from "@/lib/squad";
 import { useCreateSquad } from "@/features/squads/hooks/useCreateSquad";
 import Pitch from "@/components/pitch/Pitch";
+import FormationPicker from "../components/FormationPicker";
 import PitchSlotCard from "../components/PitchSlotCard";
 import PlayerPickerModal from "../components/PlayerPickerModal";
 
@@ -22,6 +24,7 @@ export default function Draft() {
   const navigate = useNavigate();
   const activeDraft = useAppSelector((state) => state.draft.activeDraft);
   const squadName = useAppSelector((state) => state.draft.squadName);
+  const formation = useAppSelector((state) => state.draft.formation);
 
   const [activeSlot, setActiveSlot] = useState<PitchSlot | null>(null);
   const createSquad = useCreateSquad();
@@ -40,7 +43,7 @@ export default function Draft() {
   // The Save button is disabled until all 11 slots are filled.
   const handleSaveSquad = () => {
     createSquad.mutate(
-      { name: squadName.trim() || "Custom XI", formation: "4-3-3", slots: toSlots(activeDraft) },
+      { name: squadName.trim() || "Custom XI", formation, slots: toSlots(activeDraft) },
       {
         onSuccess: () => {
           dispatch(clearDraft());
@@ -115,7 +118,10 @@ export default function Draft() {
           </p>
         )}
 
+        <FormationPicker value={formation} onChange={(f) => dispatch(setFormation(f))} />
+
         <Pitch
+          formation={formation}
           renderSlot={(slot) => (
             <PitchSlotCard
               slot={slot}
