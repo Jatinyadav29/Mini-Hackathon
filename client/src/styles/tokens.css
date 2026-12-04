@@ -97,10 +97,12 @@
   --tier-halftone: #ffd23f;
   --tier-halftone-hi: #ff4d4d;
   --tier-halftone-ink: #0b0b0b;
-  /* Nation cards set --n1/--n2/--n3 inline from a palette; these are fallbacks. */
-  --tier-nation: var(--n1, #1e40af);
-  --tier-nation-hi: var(--n2, #ffffff);
-  --tier-nation-ink: var(--n3, #ffffff);
+  /* Nation cards set --n1/--n2/--n3/--nation-ink inline from nationPalette.ts
+     (read in styles/cards/nation.css); these are the fallback colours. A var()
+     here would resolve on :root, before the card's inline values exist. */
+  --tier-nation: #1e40af;
+  --tier-nation-hi: #ffffff;
+  --tier-nation-ink: #ffffff;
 
   /* Floodlight: a soft cool wash from the top edge. Backgrounds only. */
   --floodlight: radial-gradient(

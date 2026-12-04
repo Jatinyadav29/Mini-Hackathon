@@ -1,0 +1,53 @@
+/*
+ * Halftone (hero / captain). Comic-book pop art: halftone dots, thick ink
+ * outline, hard offset shadow, speed lines radiating behind the player.
+ * Shape: skewed (shapes.css skews the frame, the content stays straight).
+ * Motion: speed lines rotate slowly while on screen; reveal: pop.
+ */
+
+.player-card[data-variant="halftone"] {
+  --card-outline: var(--tier-halftone-ink);
+}
+
+.player-card[data-variant="halftone"] .card-front {
+  --card-face-bg:
+    radial-gradient(circle, rgb(255 77 77 / 0.5) 0.08em, transparent 0.09em) 0 0 / 0.42em 0.42em,
+    linear-gradient(200deg, #ffe58a, var(--tier-halftone) 50%, #ffc21a);
+}
+
+/* Speed lines, fading out from the middle of the art. */
+.player-card[data-variant="halftone"] .card-backdrop {
+  inset: 2% 12% 40% 8%;
+  mask-image: radial-gradient(closest-side, black 40%, transparent);
+}
+
+.player-card[data-variant="halftone"] .card-backdrop > span {
+  inset: -50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgb(255 255 255 / 0.75) 0 3deg,
+    transparent 3deg 12deg
+  );
+}
+
+@keyframes halftone-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.player-card[data-variant="halftone"][data-ambient] .card-backdrop > span {
+  animation: halftone-spin 40s linear infinite;
+}
+
+/* Name on a black caption bar. */
+.player-card[data-variant="halftone"] .card-name {
+  padding: 0.12em 0.2em;
+  border-bottom: 0;
+  background: var(--card-outline);
+  color: var(--tier-halftone);
+}
+
+.player-card[data-variant="halftone"]:not([data-size="mini"]) .card-rating {
+  text-shadow: 0.05em 0.05em 0 #fff;
+}

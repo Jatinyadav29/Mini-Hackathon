@@ -1,13 +1,16 @@
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import type { CardVariant, Player } from "@/types";
 import CardBack from "./CardBack";
+import CardBackdrop from "./CardBackdrop";
 import CardEmbers from "./CardEmbers";
 import CardFront from "./CardFront";
+import CardSparkles from "./CardSparkles";
 import { CARD_VARIANTS, resolveVariant, type CardSize } from "./cardVariants";
+import { nationTheme } from "./nationPalette";
 import { usePointerTilt } from "./usePointerTilt";
-import { useRevealThud } from "./useRevealThud";
+import { useRevealMotion } from "./useRevealMotion";
 import "@/styles/cards/base.css";
 import "@/styles/cards/shapes.css";
 import "@/styles/cards/forged.css";
@@ -15,6 +18,11 @@ import "@/styles/cards/chrome.css";
 import "@/styles/cards/crown.css";
 import "@/styles/cards/prism.css";
 import "@/styles/cards/obsidian.css";
+import "@/styles/cards/neon.css";
+import "@/styles/cards/marble.css";
+import "@/styles/cards/frost.css";
+import "@/styles/cards/nation.css";
+import "@/styles/cards/halftone.css";
 
 export interface PlayerCardProps {
   player: Player;
@@ -31,6 +39,16 @@ export interface PlayerCardProps {
   layoutId?: string;
   className?: string;
 }
+
+/** Nation colours as CSS vars; dark ink keeps the face from shading towards black. */
+const nationStyle = (t: ReturnType<typeof nationTheme>): CSSProperties =>
+  ({
+    "--n1": t.n1,
+    "--n2": t.n2,
+    "--n3": t.n3,
+    "--nation-ink": t.ink,
+    "--card-shade": t.ink === "#ffffff" ? "35%" : "8%",
+  }) as CSSProperties;
 
 /**
  * The player card (docs/CARD_DESIGNS.md). Every variant shares this anatomy;
@@ -54,7 +72,9 @@ const PlayerCard = ({
   // Idle loops (embers, touch shimmer) run only on screen (DESIGN.md: pause off-screen effects).
   const inView = useInView(ref, { margin: "120px" });
   const ambient = inView && !reducedMotion && size !== "mini";
-  useRevealThud(frontRef, faceDown, Boolean(meta.revealThud) && !reducedMotion);
+  useRevealMotion(frontRef, faceDown, reducedMotion ? undefined : meta.reveal);
+  const nation = resolved === "nation" ? nationTheme(player) : null;
+  const { layers } = meta;
   const label = faceDown
     ? "Face-down card"
     : `${player.name}, ${player.positions[0]}, ${player.rating} rated, ${player.nation}`;
@@ -72,15 +92,26 @@ const PlayerCard = ({
       data-face-down={faceDown || undefined}
       data-tilt={active || undefined}
       data-ambient={ambient || undefined}
+      style={nation ? nationStyle(nation) : undefined}
       className={cn("player-card", className)}
       {...handlers}
     >
       <div className="card-tilt">
         <div ref={frontRef} className="card-face card-front">
+          {layers.echo && player.imageUrl && (
+            <img className="card-echo" src={player.imageUrl} alt="" aria-hidden draggable={false} />
+          )}
+          {layers.backdrop && <CardBackdrop slices={layers.backdrop} />}
+          {layers.watermark && nation && (
+            <span className="card-watermark" aria-hidden>
+              {nation.code}
+            </span>
+          )}
           <CardFront player={player} size={size} />
-          {meta.layers.embers && size !== "mini" && <CardEmbers />}
+          {layers.sparkles && size !== "mini" && <CardSparkles />}
+          {layers.embers && size !== "mini" && <CardEmbers />}
           <span className="card-shine" aria-hidden />
-          {meta.layers.streak && <span className="card-streak" aria-hidden />}
+          {layers.streak && <span className="card-streak" aria-hidden />}
           <span className="card-glare" aria-hidden />
         </div>
         {faceDown !== undefined && (

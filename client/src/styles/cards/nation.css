@@ -1,0 +1,91 @@
+/*
+ * Nation (World Cup themed). Colours from the player's nation: PlayerCard sets
+ * --n1 (face), --n2/--n3 (accents) and --nation-ink inline from
+ * nationPalette.ts. A diagonal-striped flag banner sits behind the art and
+ * waves on hover: it's cut into slices (CardBackdrop) that bob up and down out
+ * of phase, by transform only. The nation code is printed big and faded.
+ * Shape: shield-notched (the classic shield).
+ */
+
+.player-card[data-variant="nation"] {
+  --card-base: var(--n1, var(--tier-nation));
+  --card-hi: color-mix(in oklab, var(--n1, var(--tier-nation)), white 14%);
+  --card-ink: var(--nation-ink, var(--tier-nation-ink));
+  --frame-w: 0.24em;
+  /* Two-tone rim in the accent colours. */
+  --card-rim: linear-gradient(
+    160deg,
+    var(--n2, var(--tier-nation-hi)) 0 48%,
+    var(--n3, var(--tier-nation-hi)) 52%
+  );
+}
+
+.player-card[data-variant="nation"] .card-front {
+  --card-material: repeating-linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.05) 0 0.5em,
+    transparent 0.5em 1em
+  );
+}
+
+/* The flag banner, behind the art. */
+.player-card[data-variant="nation"] .card-backdrop {
+  inset: 5% 5% auto 36%;
+  height: 50%;
+  opacity: 0.55;
+  mask-image: linear-gradient(180deg, black 50%, transparent 95%);
+}
+
+.player-card[data-variant="nation"] .card-backdrop > span {
+  inset: 0 auto;
+  left: calc(var(--slice) / var(--slices) * 100%);
+  width: calc(100% / var(--slices) + 1px);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--n2, var(--tier-nation-hi)) 0 0.7em,
+    var(--n3, var(--tier-nation-hi)) 0.7em 1.4em
+  );
+  /* Each slice shows its own part of one continuous banner. */
+  background-size: calc(var(--slices) * 100%) 100%;
+  background-position: calc(var(--slice) / (var(--slices) - 1) * 100%) 0;
+}
+
+@keyframes flag-wave {
+  0%,
+  100% {
+    transform: translateY(-0.14em);
+  }
+  50% {
+    transform: translateY(0.14em);
+  }
+}
+
+.player-card[data-variant="nation"][data-tilt]:hover .card-backdrop > span {
+  animation: flag-wave 1.4s ease-in-out infinite;
+  animation-delay: calc(var(--slice) * -0.1s);
+}
+
+/* Big faded nation code over the banner, behind the art and clear of the rating column. */
+.card-watermark {
+  position: absolute;
+  z-index: 1;
+  top: 33%;
+  right: 0.45em;
+  font-family: var(--font-num);
+  font-size: 2.5em;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--n2, var(--tier-nation-hi));
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.player-card[data-variant="nation"][data-size="mini"] .card-watermark {
+  display: none;
+}
+
+/* The initials fallback sits on the banner: give it the solid face colour. */
+.player-card[data-variant="nation"] .card-art-fallback {
+  background: var(--card-base);
+}

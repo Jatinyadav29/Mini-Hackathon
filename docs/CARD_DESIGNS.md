@@ -82,7 +82,7 @@ The user can also pick a **card theme** for the whole squad view (e.g. all `nati
 ### 6. Neon (in-form / special event)
 - **Look:** near-black card with an animated glowing gradient border (cyan → magenta), synthwave grid floor behind the player.
 - **Shape:** rounded rectangle (deliberately different silhouette).
-- **Technique:** `@property --angle` + `conic-gradient(from var(--angle))` border animated 0→360deg; perspective grid via `linear-gradient` lines with `transform: rotateX(60deg)`; `drop-shadow` glow on text.
+- **Technique:** an oversized `conic-gradient` square under the face, *rotated* by transform (built this way instead of animating `@property --angle`, which repaints every frame); perspective grid via `linear-gradient` lines with `transform: rotateX(60deg)`; `drop-shadow` glow on text.
 - **Motion:** border spins, grid scrolls slowly, flicker on reveal.
 
 ### 7. Marble (icons / legends)
@@ -94,14 +94,14 @@ The user can also pick a **card theme** for the whole squad view (e.g. all `nati
 ### 8. Frost (future stars / young talents)
 - **Look:** icy glassmorphism, pale blue, crystalline sparkle.
 - **Shape:** rounded shield with a beveled glass edge.
-- **Technique:** `backdrop-filter: blur()` over a blurred copy of the player image, white inner border, sparkle = tiny star SVGs scaled in/out.
+- **Technique:** a blurred copy of the player image (`.card-echo`, a static `filter: blur()`, masked off above the name; built without `backdrop-filter`, which re-blurs every frame), white inner border, sparkle = tiny star SVGs scaled in/out.
 - **Motion:** sparkles twinkle, the glass edge catches light with tilt.
 
 ### 9. Nation (World Cup themed)
 - **Look:** colours pulled from the player's nation (2–3 colours from a `nationPalette` map), big faded nation code in the background, stripe pattern.
 - **Shape:** classic shield.
 - **Technique:** CSS vars `--n1 --n2 --n3` set inline from the palette; diagonal stripes via `repeating-linear-gradient`.
-- **Motion:** a waving flag effect (`clip-path` wave or SVG displacement) on hover.
+- **Motion:** a waving flag on hover: the stripe banner is cut into slices that bob out of phase (transform only; `clip-path`/SVG displacement would repaint). Palette and ink: `nationPalette.ts`.
 
 ### 10. Halftone (hero / captain)
 - **Look:** comic-book pop art: halftone dots, thick ink outline, bold offset shadow, "speed lines" behind the player.
@@ -125,5 +125,5 @@ The user can also pick a **card theme** for the whole squad view (e.g. all `nati
 1. `PlayerCard` base + anatomy + sizes + `usePointerTilt` (no variants yet). ✅ Base gives every variant its tier colours from tokens; materials and shapes come with each variant.
 2. Forged, Chrome, Crown (cheap and shared). ✅ Shapes live in `styles/cards/shapes.css` (`data-shape`), reused by later variants.
 3. Prism + Obsidian (the showpieces). ✅ Shapes `shield` and `angular` are written in em on the 10×14em card; idle loops hang off `data-ambient` (on screen, motion allowed, not `mini`).
-4. Neon, Marble, Frost, Nation, Halftone.
+4. Neon, Marble, Frost, Nation, Halftone. ✅ New shapes `arched` (clipped), `rounded` (border-radius frame) and `skewed` (skewed frame layer, straight content); shared optional layers `backdrop`, `sparkles`, `echo`, `watermark`; reveals `thud | pop | flicker` (`useRevealMotion`).
 5. `/dev/cards` playground route (dev-only): every variant × size, toggle tilt / reduced motion / face-down. Used for visual QA and contrast checks.

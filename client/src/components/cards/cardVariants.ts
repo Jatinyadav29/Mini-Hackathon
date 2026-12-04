@@ -1,4 +1,5 @@
 import type { CardVariant, Player } from "@/types";
+import type { RevealMotion } from "./useRevealMotion";
 
 /** mini 64×88 (pitch chip) · sm 120×168 · md 180×252 · lg 300×420, all 5:7. */
 export type CardSize = "mini" | "sm" | "md" | "lg";
@@ -12,12 +13,24 @@ export interface CardVariantMeta {
   shape: CardShape;
   /**
    * Which effect layers the variant paints (CARD_DESIGNS.md). The base always
-   * renders shine and glare. Only rendered when set: `streak` (a light bar that
-   * sweeps across on hover) and `embers` (particles drifting up, not on `mini`).
+   * renders shine and glare (`false` = left unstyled). Only rendered when set:
+   * `streak` (light bar sweeping across on hover), `embers` (particles drifting
+   * up, not on `mini`), `sparkles` (small stars), `backdrop` (a scene behind the
+   * art, cut into this many slices), `echo` (a blurred copy of the cutout behind
+   * it) and `watermark` (the nation code, faded).
    */
-  layers: { shine: boolean; glare: boolean; streak?: boolean; embers?: boolean };
-  /** A heavy spring "thud" (spring.thud) when the card turns face up. */
-  revealThud?: boolean;
+  layers: {
+    shine: boolean;
+    glare: boolean;
+    streak?: boolean;
+    embers?: boolean;
+    sparkles?: boolean;
+    backdrop?: number;
+    echo?: boolean;
+    watermark?: boolean;
+  };
+  /** How the card lands when it turns face up (useRevealMotion). */
+  reveal?: RevealMotion;
 }
 
 /** One entry per variant. Typed as a full Record, so adding a variant forces an entry here. */
@@ -38,13 +51,35 @@ export const CARD_VARIANTS: Record<CardVariant, CardVariantMeta> = {
     label: "Obsidian",
     shape: "angular",
     layers: { shine: true, glare: true, embers: true },
-    revealThud: true,
+    reveal: "thud",
   },
-  neon: { label: "Neon", shape: "rounded", layers: { shine: true, glare: false } },
-  marble: { label: "Marble", shape: "arched", layers: { shine: true, glare: true } },
-  frost: { label: "Frost", shape: "shield", layers: { shine: true, glare: true } },
-  nation: { label: "Nation", shape: "shield", layers: { shine: false, glare: true } },
-  halftone: { label: "Halftone", shape: "skewed", layers: { shine: false, glare: false } },
+  neon: {
+    label: "Neon",
+    shape: "rounded",
+    layers: { shine: true, glare: false, backdrop: 1 },
+    reveal: "flicker",
+  },
+  marble: {
+    label: "Marble",
+    shape: "arched",
+    layers: { shine: false, glare: true, sparkles: true },
+  },
+  frost: {
+    label: "Frost",
+    shape: "shield",
+    layers: { shine: true, glare: true, sparkles: true, echo: true },
+  },
+  nation: {
+    label: "Nation",
+    shape: "shield-notched",
+    layers: { shine: false, glare: true, backdrop: 12, watermark: true },
+  },
+  halftone: {
+    label: "Halftone",
+    shape: "skewed",
+    layers: { shine: false, glare: false, backdrop: 1 },
+    reveal: "pop",
+  },
 };
 
 const isCardVariant = (value: unknown): value is CardVariant =>
