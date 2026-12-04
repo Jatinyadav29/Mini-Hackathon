@@ -1,0 +1,349 @@
+/*
+ * Design tokens: "stadium at night". Dark only (for now).
+ * Source of truth for values: docs/DESIGN.md. Change both together.
+ *
+ * Layout of this file:
+ *   1. :root raw tokens. Plain custom properties, usable from any CSS
+ *      (card variants, keyframes) as var(--surface) etc.
+ *   2. :root shadcn bridge. shadcn/ui's semantic names mapped onto our tokens.
+ *   3. Tailwind. 3a `@theme static`: fonts, radii, shadows with real values
+ *      (font-num, rounded-panel, shadow-glow). 3b `@theme inline`: colours
+ *      pointing at the :root vars (bg-surface, text-dim), plus the type scale
+ *      (text-h1), easings (ease-glide) and layout (max-w-page, xs:).
+ *   4. Reduced motion.
+ *
+ * Names are chosen so they never override Tailwind's defaults (rounded-lg,
+ * shadow-md, text-sm, font-sans keep their stock values), so pages that
+ * haven't been redesigned yet render exactly as before.
+ */
+
+/* 1. Raw tokens */
+:root {
+  /* Background layers, darkest to lightest. Blue-tinted night, not neutral black. */
+  --bg: #070a12; /* page */
+  --sunken: #04060b; /* wells, inputs on a surface */
+  --surface: #0f1626; /* panels, cards, nav */
+  --surface-2: #172036; /* popovers, menus, hovered rows */
+  --surface-3: #212c46; /* highest: tooltips, selected items, secondary buttons */
+
+  /* Hairlines */
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.14);
+
+  /* Text. fg/dim pass AA (>= 4.5:1) on every layer; faint is for disabled
+     text and >= 18px labels only (>= 3:1). */
+  --fg: #f2f5fb;
+  --dim: #9aa4bc;
+  --faint: #6b7591;
+
+  /* Brand: electric blue. --brand is the fill (white text 4.98:1),
+     --brand-bright is for blue text, links, focus rings and glows on dark. */
+  --brand: #2a63f6;
+  --brand-bright: #6b97ff;
+  --brand-deep: #14307a;
+  --brand-soft: rgb(42 99 246 / 0.16);
+  --brand-fg: #ffffff;
+
+  /* Accent: volt. Primary CTAs, "new" and live highlights. Always with dark ink. */
+  --volt: #d4ff3a;
+  --volt-soft: rgb(212 255 58 / 0.14);
+  --volt-fg: #0b1000;
+
+  /* Status. Text versions pass AA on every layer; --danger-solid is a fill. */
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #fb7185;
+  --danger-solid: #d61c45;
+  --danger-fg: #ffffff;
+
+  /* Chemistry scale 0 (none) to 3 (perfect) */
+  --chem-0: #f87171;
+  --chem-1: #fbbf24;
+  --chem-2: #a3e635;
+  --chem-3: #34d399;
+
+  /* Pitch at night */
+  --pitch: #0b3a27;
+  --pitch-stripe: #0e4530;
+  --pitch-line: rgb(255 255 255 / 0.16);
+
+  /* Card tiers (see CARD_DESIGNS.md): base fill, highlight, ink (text on base).
+     Colour only; frames and materials are built per variant. */
+  --tier-forged: #8a5a35;
+  --tier-forged-hi: #d39a66;
+  --tier-forged-ink: #fff3e6;
+  --tier-chrome: #9aa7bd;
+  --tier-chrome-hi: #e6ecf5;
+  --tier-chrome-ink: #0c111c;
+  --tier-crown: #d4aa45;
+  --tier-crown-hi: #f6dc84;
+  --tier-crown-ink: #1d1404;
+  --tier-prism: #d9b44a;
+  --tier-prism-hi: #7fe3ff;
+  --tier-prism-ink: #1d1404;
+  --tier-obsidian: #0c0c12;
+  --tier-obsidian-hi: #d6b25e;
+  --tier-obsidian-ink: #f5e7c2;
+  --tier-neon: #0a0716;
+  --tier-neon-hi: #22e3ff;
+  --tier-neon-alt: #ff3df0;
+  --tier-neon-ink: #eafcff;
+  --tier-marble: #efe9dd;
+  --tier-marble-hi: #c9a24a;
+  --tier-marble-ink: #1e1a14;
+  --tier-frost: #bfe3ff;
+  --tier-frost-hi: #f2faff;
+  --tier-frost-ink: #0b2236;
+  --tier-halftone: #ffd23f;
+  --tier-halftone-hi: #ff4d4d;
+  --tier-halftone-ink: #0b0b0b;
+  /* Nation cards set --n1/--n2/--n3 inline from a palette; these are fallbacks. */
+  --tier-nation: var(--n1, #1e40af);
+  --tier-nation-hi: var(--n2, #ffffff);
+  --tier-nation-ink: var(--n3, #ffffff);
+
+  /* Floodlight: a soft cool wash from the top edge. Backgrounds only. */
+  --floodlight: radial-gradient(
+    120% 60% at 50% -10%,
+    rgb(107 151 255 / 0.18),
+    rgb(107 151 255 / 0.04) 45%,
+    transparent 70%
+  );
+
+  /* Spacing (the 4px Tailwind scale stays; these are the layout rhythm) */
+  --space-gutter: clamp(1rem, 4vw, 2rem);
+  --space-section: clamp(4.5rem, 10vw, 8.75rem);
+
+  /* Z-index scale. Use as z-(--z-modal). */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-nav: 30;
+  --z-overlay: 40;
+  --z-modal: 50;
+  --z-popover: 60;
+  --z-toast: 70;
+  --z-tooltip: 80;
+
+  /* Motion. Use as duration-(--dur-base). Springs live in lib/motion.ts. */
+  --dur-instant: 80ms;
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 350ms;
+  --dur-slower: 600ms;
+  --dur-count: 800ms;
+}
+
+/* 2. shadcn/ui bridge. Their names, our values. Note: shadcn's "accent" is the
+   subtle hover surface, NOT our volt accent (that one is --volt / bg-volt). */
+:root {
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --card: var(--surface);
+  --card-foreground: var(--fg);
+  --popover: var(--surface-2);
+  --popover-foreground: var(--fg);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-fg);
+  --secondary: var(--surface-3);
+  --secondary-foreground: var(--fg);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--dim);
+  --accent: var(--surface-3);
+  --accent-foreground: var(--fg);
+  --destructive: var(--danger);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--brand-bright);
+  --radius: var(--radius-control);
+}
+
+/* 3a. Tokens that map 1:1 onto a Tailwind namespace. `static` emits every one
+   of them on :root even when no utility uses it, so plain CSS (card variants)
+   can rely on var(--radius-panel), var(--shadow-glow), var(--font-num). */
+@theme static {
+  /* Fonts: font-ui, font-num (font-sans keeps its stock value until pages migrate) */
+  --font-ui: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-num: "Kodchasan", "Outfit", ui-sans-serif, system-ui, sans-serif;
+
+  /* Radii: rounded-chip, rounded-control, rounded-panel, rounded-sheet */
+  --radius-chip: 6px; /* badges, tiny tags */
+  --radius-control: 10px; /* buttons, inputs, menu items */
+  --radius-panel: 14px; /* cards, popovers, dialogs */
+  --radius-sheet: 22px; /* sheets, hero panels */
+
+  /* Shadows: shadow-e1..e3, shadow-glow(-volt|-gold). Elevation = a 1px top highlight (floodlit edge) plus a dark drop. */
+  --shadow-e1: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.5);
+  --shadow-e2: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 10px 24px -8px rgb(0 0 0 / 0.65);
+  --shadow-e3: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 28px 64px -16px rgb(0 0 0 / 0.8);
+  --shadow-glow: 0 0 0 1px rgb(107 151 255 / 0.45), 0 10px 32px -6px rgb(42 99 246 / 0.6);
+  --shadow-glow-volt: 0 0 0 1px rgb(212 255 58 / 0.55), 0 10px 28px -6px rgb(212 255 58 / 0.35);
+  --shadow-glow-danger: 0 0 0 1px rgb(251 113 133 / 0.5), 0 10px 28px -6px rgb(214 28 69 / 0.5);
+  --shadow-glow-gold: 0 0 0 1px rgb(214 178 94 / 0.55), 0 10px 28px -6px rgb(214 178 94 / 0.4);
+}
+
+/* 3b. Colours as utilities (bg-surface, text-dim, border-line...). `inline`
+   makes each utility reference the :root var, so retheming at runtime works. */
+@theme inline {
+  /* Surfaces and text */
+  --color-bg: var(--bg);
+  --color-sunken: var(--sunken);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-dim: var(--dim);
+  --color-faint: var(--faint);
+
+  /* Brand + accent */
+  --color-brand: var(--brand);
+  --color-brand-bright: var(--brand-bright);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-fg: var(--brand-fg);
+  --color-volt: var(--volt);
+  --color-volt-soft: var(--volt-soft);
+  --color-volt-fg: var(--volt-fg);
+
+  /* Status, chemistry, pitch */
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-danger-solid: var(--danger-solid);
+  --color-danger-fg: var(--danger-fg);
+  --color-chem-0: var(--chem-0);
+  --color-chem-1: var(--chem-1);
+  --color-chem-2: var(--chem-2);
+  --color-chem-3: var(--chem-3);
+  --color-pitch: var(--pitch);
+  --color-pitch-stripe: var(--pitch-stripe);
+  --color-pitch-line: var(--pitch-line);
+
+  /* Card tiers */
+  --color-tier-forged: var(--tier-forged);
+  --color-tier-chrome: var(--tier-chrome);
+  --color-tier-crown: var(--tier-crown);
+  --color-tier-prism: var(--tier-prism);
+  --color-tier-obsidian: var(--tier-obsidian);
+  --color-tier-neon: var(--tier-neon);
+  --color-tier-marble: var(--tier-marble);
+  --color-tier-frost: var(--tier-frost);
+  --color-tier-nation: var(--tier-nation);
+  --color-tier-halftone: var(--tier-halftone);
+
+  /* shadcn/ui semantic colours */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Type scale. Outfit for everything but numbers; Kodchasan for numbers. */
+  --text-display: clamp(2.75rem, 5vw + 1rem, 4.5rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 800;
+  --text-h1: clamp(2.125rem, 2.5vw + 1rem, 2.75rem);
+  --text-h1--line-height: 1.05;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h1--font-weight: 700;
+  --text-h2: 2rem;
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h2--font-weight: 700;
+  --text-h3: 1.5rem;
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h3--font-weight: 600;
+  --text-title: 1.125rem;
+  --text-title--line-height: 1.35;
+  --text-title--font-weight: 600;
+  --text-body: 1rem;
+  --text-body--line-height: 1.55;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.45;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+  --text-caption--letter-spacing: 0.01em;
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1.3;
+  --text-micro--letter-spacing: 0.08em;
+  --text-micro--font-weight: 600;
+  --text-rating-xl: 4rem;
+  --text-rating-xl--line-height: 1;
+  --text-rating-xl--font-weight: 700;
+  --text-rating: 2rem;
+  --text-rating--line-height: 1;
+  --text-rating--font-weight: 700;
+  --text-stat: 0.9375rem;
+  --text-stat--line-height: 1;
+  --text-stat--font-weight: 600;
+
+  /* Layout */
+  --breakpoint-xs: 30rem;
+  --container-page: 80rem;
+
+  --drop-shadow-glow: 0 0 12px rgb(107 151 255 / 0.55);
+
+  /* Easings: ease-glide (default enter), ease-swift, ease-surge, ease-pop */
+  --ease-glide: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-swift: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-surge: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@utility bg-floodlight {
+  background-image: var(--floodlight);
+}
+
+/* Opt-in hero treatment for big display lines (text-display / text-h1):
+   heavy, uppercase, slanted. Outfit has no italic, so the slant is synthesised;
+   only use it at display sizes where that reads as intent. */
+@utility display-sport {
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+
+/* Tabular figures for any number that changes or lines up. */
+@utility nums-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 4. Reduced motion: keep fades, drop movement. tw-animate-css builds its
+   enter/exit keyframes from these vars, so pinning them to identity turns
+   every zoom/slide into a plain fade. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    --tw-enter-scale: 1 !important;
+    --tw-exit-scale: 1 !important;
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    --tw-enter-rotate: 0 !important;
+    --tw-exit-rotate: 0 !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}

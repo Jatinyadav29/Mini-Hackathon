@@ -1,2 +1,16 @@
 @import url("https://fonts.googleapis.com/css2?family=Kodchasan:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,200;1,300;1,400;1,500;1,600;1,700&family=Outfit:wght@100..900&display=swap");
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "./tokens.css";
+
+/* Dark only: the app is always "dark", so shadcn's dark: classes always apply.
+   Nothing outside components/ui uses dark:. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Radix state variants used by components/ui (same names shadcn uses). */
+@custom-variant data-open (&:where([data-state="open"], [data-open]:not([data-open="false"])));
+@custom-variant data-closed (&:where([data-state="closed"], [data-closed]:not([data-closed="false"])));
+@custom-variant data-active (&:where([data-state="active"], [data-active]:not([data-active="false"])));
+@custom-variant data-disabled (&:where([data-disabled="true"], [data-disabled]:not([data-disabled="false"])));
+@custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
+@custom-variant data-vertical (&:where([data-orientation="vertical"]));
