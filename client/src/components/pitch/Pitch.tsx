@@ -1,12 +1,17 @@
 import type { ReactNode } from "react";
+import type { Chemistry } from "@/lib/chemistry";
 import { formationSlots } from "@/lib/formation";
 import type { PitchSlot } from "@/types";
+import ChemistryBadge from "./ChemistryBadge";
+import ChemistryLines from "./ChemistryLines";
 import "@/styles/pitch.css";
 
 interface PitchProps {
   /** A formation name; unknown ones fall back to the default. */
   formation: string;
   renderSlot: (slot: PitchSlot) => ReactNode;
+  /** Draws link lines under the cards and a chemistry badge on each filled slot. */
+  chemistry?: Chemistry;
 }
 
 const ENDS = ["top", "bottom"] as const;
@@ -17,7 +22,9 @@ const CORNERS = ["tl", "tr", "bl", "br"] as const;
  * inset by about half a slot, so slots at 0 or 100 still sit inside the pitch. Each slot is a
  * size container, so a `fluid` PlayerCard inside fills its width. Markings: styles/pitch.css.
  */
-export default function Pitch({ formation, renderSlot }: PitchProps) {
+export default function Pitch({ formation, renderSlot, chemistry }: PitchProps) {
+  const slots = formationSlots(formation);
+
   return (
     <div
       data-formation={formation}
@@ -48,16 +55,21 @@ export default function Pitch({ formation, renderSlot }: PitchProps) {
       ))}
 
       <div className="absolute inset-x-4 inset-y-14 sm:inset-x-10 sm:inset-y-24 md:inset-x-16 md:inset-y-26">
-        {formationSlots(formation).map((slot) => (
-          <div
-            key={slot.id}
-            data-slot={slot.id}
-            className="@container absolute w-[clamp(3.5rem,16%,6rem)] -translate-x-1/2 -translate-y-1/2"
-            style={{ left: `${slot.x}%`, top: `${slot.y}%` }}
-          >
-            {renderSlot(slot)}
-          </div>
-        ))}
+        {chemistry && <ChemistryLines slots={slots} links={chemistry.links} />}
+        {slots.map((slot) => {
+          const slotChemistry = chemistry?.slots[slot.id];
+          return (
+            <div
+              key={slot.id}
+              data-slot={slot.id}
+              className="@container absolute w-[clamp(3.5rem,16%,6rem)] -translate-x-1/2 -translate-y-1/2"
+              style={{ left: `${slot.x}%`, top: `${slot.y}%` }}
+            >
+              {renderSlot(slot)}
+              {slotChemistry && <ChemistryBadge slot={slot} chemistry={slotChemistry} />}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

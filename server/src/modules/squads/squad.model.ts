@@ -1,5 +1,6 @@
 import { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
 import { toJSONOptions } from "../../lib/db/toJSON.js";
+import { MAX_SQUAD_CHEMISTRY } from "./chemistry.js";
 import { FORMATIONS, SQUAD_MODES, SQUAD_SIZE, SQUAD_VISIBILITIES } from "./squad.constants.js";
 
 const slotSchema = new Schema(
@@ -33,7 +34,7 @@ const squadSchema = new Schema(
     },
     /** Computed server-side on save, never trusted from the client. */
     ovr: { type: Number, default: 0, min: 0, max: 99 },
-    chemistry: { type: Number, default: 0, min: 0 },
+    chemistry: { type: Number, default: 0, min: 0, max: MAX_SQUAD_CHEMISTRY },
     mode: { type: String, enum: SQUAD_MODES, default: "free" },
     visibility: { type: String, enum: SQUAD_VISIBILITIES, default: "private" },
     likesCount: { type: Number, default: 0, min: 0 },

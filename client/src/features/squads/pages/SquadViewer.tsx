@@ -1,7 +1,8 @@
 import { useParams, useNavigate } from "react-router";
 import { ArrowLeft, ShieldAlert, Calendar } from "lucide-react";
 import { getApiError } from "@/lib/api";
-import { squadPlayers } from "@/lib/squad";
+import { MAX_SQUAD_CHEMISTRY } from "@/lib/chemistry";
+import { squadChemistry, squadPlayers } from "@/lib/squad";
 import Pitch from "@/components/pitch/Pitch";
 import { useSession } from "@/features/auth/hooks/useSession";
 import ViewSlotCard from "../components/ViewSlotCard";
@@ -67,6 +68,8 @@ export default function SquadViewer() {
   }
 
   const players = squadPlayers(squad);
+  // Live, so squads saved before chemistry existed (stored 0) show their real value.
+  const chemistry = squadChemistry(squad.formation, players);
   const isOwner = user?.id === squad.owner.id;
 
   return (
@@ -111,11 +114,24 @@ export default function SquadViewer() {
                 {squad.ovr}
               </span>
             </div>
+            <div className="rounded-2xl border border-slate-800/80 bg-black/80 px-4 py-2 text-center sm:px-6 sm:py-2.5">
+              <span className="block font-['Kodchasan'] text-[11px] text-zinc-400 sm:text-xs">
+                Chemistry
+              </span>
+              <span
+                data-testid="chemistry-total"
+                className="font-['Kodchasan'] text-base font-bold text-chem-3 sm:text-xl"
+              >
+                {chemistry.total}
+                <span className="text-xs text-zinc-500 sm:text-sm"> / {MAX_SQUAD_CHEMISTRY}</span>
+              </span>
+            </div>
           </div>
         </div>
 
         <Pitch
           formation={squad.formation}
+          chemistry={chemistry}
           renderSlot={(slot) => <ViewSlotCard slot={slot} player={players[slot.id]} />}
         />
       </div>
