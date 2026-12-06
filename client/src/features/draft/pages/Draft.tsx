@@ -61,7 +61,7 @@ export default function Draft() {
               onChange={(e) => dispatch(setSquadName(e.target.value))}
               placeholder="My World Cup XI"
               maxLength={40}
-              className="w-full rounded-2xl border border-slate-800 bg-black/80 px-4 py-2.5 text-base font-semibold text-white transition focus:border-blue-600 focus:outline-none sm:text-lg"
+              className="w-full rounded-2xl border border-slate-800 bg-black/80 px-4 py-2.5 text-base font-semibold text-white transition-transform focus:border-blue-600 focus:outline-none sm:text-lg"
             />
           </div>
 
@@ -100,14 +100,14 @@ export default function Draft() {
             <button
               onClick={handleSaveSquad}
               disabled={draftedCount < 11 || createSquad.isPending}
-              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-blue-600 px-5 py-3 font-['Kodchasan'] text-xs font-bold whitespace-nowrap text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500 active:scale-95 disabled:opacity-40 disabled:hover:bg-blue-600 sm:flex-none sm:px-7 sm:text-sm"
+              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-blue-600 px-5 py-3 font-['Kodchasan'] text-xs font-bold whitespace-nowrap text-white shadow-lg shadow-blue-600/30 transition-transform hover:bg-blue-500 active:scale-95 disabled:opacity-40 disabled:hover:bg-blue-600 sm:flex-none sm:px-7 sm:text-sm"
             >
               <Save className="h-4 w-4" />
               <span>{createSquad.isPending ? "Saving…" : "Save Squad"}</span>
             </button>
             <button
               onClick={() => dispatch(resetDraft())}
-              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-slate-800 bg-slate-900 px-3.5 py-3 font-['Kodchasan'] text-xs font-semibold text-zinc-300 transition hover:bg-slate-800 active:scale-95 sm:text-sm"
+              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-slate-800 bg-slate-900 px-3.5 py-3 font-['Kodchasan'] text-xs font-semibold text-zinc-300 transition-transform hover:bg-slate-800 active:scale-95 sm:text-sm"
               title="Reset Pitch"
             >
               <RotateCcw className="h-4 w-4" />

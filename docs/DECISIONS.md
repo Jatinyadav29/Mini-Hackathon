@@ -238,3 +238,12 @@ Fills in 008's "source TBD".
 - **Home is lazy.** It's the only eager route that would pull GSAP + SplitText + ScrollTrigger into the main bundle; lazy-loading keeps them out of every other page (Suspense fallback is a plain `bg-bg` screen).
 - **No Skip on the hero intro.** DESIGN.md asks for Skip on long sequences; the hero is ~2.2s and never blocks: the actions are visible and clickable by ~1s.
 - **SplitText `autoSplit` + tween returned from `onSplit`.** Line masks must match real lines after the webfont loads and on resize; autoSplit re-splits and keeps the tween's progress. Under reduced motion nothing is split (plain text, no aria rewrite).
+
+### 038 — Page transitions, states, reduced motion (2026-12-04)
+- **Route transition is a quick fade-through, not a slide.** `AnimatedOutlet` keys the page by pathname inside `AnimatePresence mode="wait"`: out 150ms fade, in 250ms fade + 12px rise. Short enough not to slow navigation; query-string changes don't replay it. New pages scroll to the top once the old one has gone; back/forward (POP) leaves the browser's restore alone.
+- **The landing entry skips its own fade with `initial={false}` on the wrapper, not on `AnimatePresence`.** On `AnimatePresence` it blocks every Motion entrance and loop inside the first page (found in testing: the empty-state glyph never moved).
+- **One root `MotionConfig reducedMotion="user"`.** Replaces the per-page copies (Home, DraftPlay, DraftPitch, picker, detail sheet), so PlayerCard and every Motion animation follow the OS on every page. `/dev/cards` still forces its own setting below it.
+- **No Lottie yet.** DESIGN.md asked for Lottie in empty states, but there are no authored animations and third-party ones bring licence questions. Empty states use a lucide glyph that bobs (Motion, transform only). Add dotLottie when we have our own files.
+- **A route error boundary inside the transition wrapper**, keyed by path, so a crash or a failed lazy chunk (usually a stale tab after a deploy) shows a Reload instead of a blank page, and the navbar stays.
+- **Legacy `transition`/`transition-all` classes narrowed to `transition-transform`** across older pages (colours now snap on hover, the `active:scale` press still animates), per the transform/opacity/filter rule.
+

@@ -328,9 +328,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 4. Reduced motion: keep fades, drop movement. tw-animate-css builds its
-   enter/exit keyframes from these vars, so pinning them to identity turns
-   every zoom/slide into a plain fade. */
+/* 4. Reduced motion: keep fades, drop movement and idle loops.
+   tw-animate-css builds its enter/exit keyframes from these vars, so pinning
+   them to identity turns every zoom/slide into a plain fade. */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -347,5 +347,13 @@
 
   html {
     scroll-behavior: auto;
+  }
+
+  /* Idle pulses (skeleton shimmer, live dots) stop. Spinners keep turning:
+     they are the only sign that something is still loading. */
+  .animate-pulse,
+  .animate-ping,
+  .animate-bounce {
+    animation: none !important;
   }
 }

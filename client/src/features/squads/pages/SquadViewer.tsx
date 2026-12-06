@@ -1,6 +1,9 @@
 import { useState } from "react";
-import { useParams, useNavigate } from "react-router";
-import { ArrowLeft, ShieldAlert, Calendar } from "lucide-react";
+import { Link, useParams, useNavigate } from "react-router";
+import { ArrowLeft, Calendar, SearchX } from "lucide-react";
+import ApiErrorView from "@/components/feedback/ApiErrorView";
+import StatusView from "@/components/feedback/StatusView";
+import { Button } from "@/components/ui/button";
 import { getApiError } from "@/lib/api";
 import { MAX_SQUAD_CHEMISTRY } from "@/lib/chemistry";
 import { squadChemistry, squadPlayers } from "@/lib/squad";
@@ -10,6 +13,7 @@ import PlayerDetailSheet from "@/features/players/components/PlayerDetailSheet";
 import type { Player } from "@/types";
 import ViewSlotCard from "../components/ViewSlotCard";
 import ShareControls from "../components/ShareControls";
+import SquadViewerSkeleton from "../components/SquadViewerSkeleton";
 import { useSquad } from "../hooks/useSquad";
 
 /** `/squad/:squadId`: open to everyone, so public squads work as share links. */
@@ -22,52 +26,29 @@ export default function SquadViewer() {
   // Signed-out visitors (share links) have no collection to go back to.
   const backTo = user ? "/collection" : "/";
 
-  if (isPending) {
-    return (
-      <p className="py-24 text-center text-sm text-zinc-500" role="status">
-        Loading squad…
-      </p>
-    );
-  }
+  if (isPending) return <SquadViewerSkeleton />;
 
   const apiError = error ? getApiError(error) : null;
   // Private squads of other users are a 404 too, so the page can't tell "private" from "gone".
   const notFound = apiError?.status === 404 || apiError?.code === "INVALID_ID";
 
   if (apiError && !notFound) {
-    return (
-      <div className="space-y-3 py-24 text-center text-sm text-zinc-400">
-        <ShieldAlert className="mx-auto h-10 w-10 text-red-400" />
-        <p>{apiError.message}</p>
-        <button
-          onClick={() => refetch()}
-          className="cursor-pointer rounded-xl border border-slate-700 px-4 py-2 font-['Kodchasan'] text-xs font-bold text-zinc-200 hover:border-blue-500"
-        >
-          Try Again
-        </button>
-      </div>
-    );
+    return <ApiErrorView error={error} onRetry={() => void refetch()} />;
   }
 
   if (!squad) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center space-y-4 bg-[#000000] p-4 font-['Outfit'] text-white">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-red-500/20 bg-red-500/10 text-red-400">
-          <ShieldAlert className="h-7 w-7" />
-        </div>
-        <div className="space-y-1 text-center">
-          <h2 className="text-2xl font-bold">Squad Not Found</h2>
-          <p className="text-xs text-zinc-400 sm:text-sm">
-            This squad was deleted, is private, or does not exist.
-          </p>
-        </div>
-        <button
-          onClick={() => navigate(backTo)}
-          className="cursor-pointer rounded-2xl bg-blue-600 px-6 py-2.5 font-['Kodchasan'] text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95 sm:text-sm"
-        >
-          {user ? "Return to Collection" : "Go Home"}
-        </button>
-      </div>
+      <StatusView
+        tone="empty"
+        icon={SearchX}
+        title="Squad not found"
+        description="It was deleted, it's private, or the link is wrong."
+        actions={
+          <Button variant="volt" size="lg" asChild>
+            <Link to={backTo}>{user ? "Back to your collection" : "Go home"}</Link>
+          </Button>
+        }
+      />
     );
   }
 
@@ -83,7 +64,7 @@ export default function SquadViewer() {
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <button
               onClick={() => navigate(backTo)}
-              className="flex shrink-0 cursor-pointer items-center justify-center rounded-2xl border border-slate-800 bg-slate-900 p-2.5 text-zinc-300 transition hover:bg-blue-600 hover:text-white active:scale-95 sm:p-3"
+              className="flex shrink-0 cursor-pointer items-center justify-center rounded-2xl border border-slate-800 bg-slate-900 p-2.5 text-zinc-300 transition-transform hover:bg-blue-600 hover:text-white active:scale-95 sm:p-3"
               title="Back to Vault"
             >
               <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5" />

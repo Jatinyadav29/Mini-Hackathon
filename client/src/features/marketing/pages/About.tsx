@@ -11,7 +11,7 @@ export default function About() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate("/draft")}
-              className="flex cursor-pointer items-center justify-center rounded-xl border border-slate-800 bg-white/10 p-2 text-zinc-300 shadow-md transition hover:bg-blue-600 hover:text-white active:scale-95 sm:p-2.5"
+              className="flex cursor-pointer items-center justify-center rounded-xl border border-slate-800 bg-white/10 p-2 text-zinc-300 shadow-md transition-transform hover:bg-blue-600 hover:text-white active:scale-95 sm:p-2.5"
               title="Return to Pitch"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -23,7 +23,7 @@ export default function About() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-16 px-4 pt-6 sm:space-y-24 sm:px-6 sm:pt-10 md:px-8">
+      <div className="mx-auto max-w-6xl space-y-16 px-4 pt-6 sm:space-y-24 sm:px-6 sm:pt-10 md:px-8">
         <section className="mx-auto max-w-3xl space-y-5 text-center sm:space-y-6">
           <h1 className="font-['Outfit'] text-3xl leading-[1.15] font-semibold tracking-tight text-white sm:text-5xl md:text-6xl">
             Frontend developer crafting <span className="text-blue-600">tactical squad</span>{" "}
@@ -38,7 +38,7 @@ export default function About() {
           <div className="flex w-full flex-col items-center justify-center gap-3 pt-2 sm:w-auto sm:flex-row">
             <button
               onClick={() => navigate("/draft")}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-blue-600 px-6 py-3.5 font-['Kodchasan'] text-xs font-bold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-400 active:scale-95 sm:w-auto sm:text-sm"
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-blue-600 px-6 py-3.5 font-['Kodchasan'] text-xs font-bold text-white shadow-lg shadow-blue-600/30 transition-transform hover:bg-blue-400 active:scale-95 sm:w-auto sm:text-sm"
             >
               <Trophy className="h-4 w-4" />
               <span>Enter Tactical Pitch</span>
@@ -47,7 +47,7 @@ export default function About() {
               href="https://github.com"
               target="_blank"
               rel="noreferrer"
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-slate-800 bg-slate-900/90 px-6 py-3.5 font-['Kodchasan'] text-xs font-bold text-zinc-300 transition hover:bg-white hover:text-black sm:w-auto sm:text-sm"
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-slate-800 bg-slate-900/90 px-6 py-3.5 font-['Kodchasan'] text-xs font-bold text-zinc-300 transition-transform hover:bg-white hover:text-black sm:w-auto sm:text-sm"
             >
               <span>View Source Code</span>
               <ArrowUpRight className="h-4 w-4" />
@@ -56,7 +56,7 @@ export default function About() {
         </section>
 
         <section className="grid grid-cols-1 items-stretch gap-5 sm:gap-6 lg:grid-cols-12">
-          <div className="relative flex flex-col justify-between space-y-6 overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/30 p-6 shadow-xl transition duration-200 ease-in-out hover:border-slate-400 sm:p-8 lg:col-span-5">
+          <div className="relative flex flex-col justify-between space-y-6 overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/30 p-6 shadow-xl transition-transform duration-200 ease-in-out hover:border-slate-400 sm:p-8 lg:col-span-5">
             <div className="space-y-4">
               <h3 className="font-['Outfit'] text-2xl font-semibold text-white sm:text-3xl">
                 I'm <span className="text-blue-600">Jatin Yadav</span>
@@ -83,7 +83,7 @@ export default function About() {
                 href="https://github.com/Jatinyadav29/Mini-Hackathon.git"
                 target="_blank"
                 rel="noreferrer"
-                className="cursor-pointer rounded-xl border border-slate-800 bg-[#000000] p-3 text-zinc-300 transition hover:bg-blue-600 hover:text-white"
+                className="cursor-pointer rounded-xl border border-slate-800 bg-[#000000] p-3 text-zinc-300 transition-transform hover:bg-blue-600 hover:text-white"
                 title="GitHub"
               >
                 <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
@@ -95,7 +95,7 @@ export default function About() {
                 href="https://www.linkedin.com/in/jatinyadav2006?utm_source=share_via&utm_content=profile&utm_medium=member_android"
                 target="_blank"
                 rel="noreferrer"
-                className="cursor-pointer rounded-xl border border-slate-800 bg-[#000000] p-3 text-zinc-300 transition hover:bg-blue-600 hover:text-white"
+                className="cursor-pointer rounded-xl border border-slate-800 bg-[#000000] p-3 text-zinc-300 transition-transform hover:bg-blue-600 hover:text-white"
                 title="LinkedIn"
               >
                 <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
@@ -107,7 +107,7 @@ export default function About() {
                 href="https://www.instagram.com/jy.developer.unleash?igsh=MTZkOWk1bmRyY29tZw=="
                 target="_blank"
                 rel="noreferrer"
-                className="cursor-pointer rounded-xl border border-slate-800 bg-[#000000] p-3 text-zinc-300 transition hover:bg-blue-600 hover:text-white"
+                className="cursor-pointer rounded-xl border border-slate-800 bg-[#000000] p-3 text-zinc-300 transition-transform hover:bg-blue-600 hover:text-white"
                 title="Instagram"
               >
                 <svg
@@ -125,7 +125,7 @@ export default function About() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:col-span-7">
-            <div className="flex flex-col justify-between space-y-3 rounded-3xl border border-slate-800 bg-slate-900/30 p-6 transition duration-200 ease-in-out hover:border-2 hover:border-blue-600/80">
+            <div className="flex flex-col justify-between space-y-3 rounded-3xl border border-slate-800 bg-slate-900/30 p-6 transition-transform duration-200 ease-in-out hover:border-2 hover:border-blue-600/80">
               <span className="font-['Outfit'] text-4xl font-semibold text-blue-600 sm:text-5xl">
                 4-3-3
               </span>
@@ -137,7 +137,7 @@ export default function About() {
               </div>
             </div>
 
-            <div className="flex flex-col justify-between space-y-3 rounded-3xl border border-slate-800 bg-slate-900/30 p-6 transition duration-200 ease-in-out hover:border-2 hover:border-blue-600/80">
+            <div className="flex flex-col justify-between space-y-3 rounded-3xl border border-slate-800 bg-slate-900/30 p-6 transition-transform duration-200 ease-in-out hover:border-2 hover:border-blue-600/80">
               <span className="font-['Outfit'] text-4xl font-semibold text-blue-600 sm:text-5xl">
                 100%
               </span>
@@ -149,7 +149,7 @@ export default function About() {
               </div>
             </div>
 
-            <div className="flex flex-col justify-between space-y-3 rounded-3xl border border-slate-800 bg-slate-900/30 p-6 transition duration-200 ease-in-out hover:border-2 hover:border-blue-600/80">
+            <div className="flex flex-col justify-between space-y-3 rounded-3xl border border-slate-800 bg-slate-900/30 p-6 transition-transform duration-200 ease-in-out hover:border-2 hover:border-blue-600/80">
               <span className="font-['Outfit'] text-4xl font-semibold text-blue-600 sm:text-5xl">
                 FC26
               </span>
@@ -161,7 +161,7 @@ export default function About() {
               </div>
             </div>
 
-            <div className="flex flex-col justify-between space-y-3 rounded-3xl border border-slate-800 bg-slate-900/30 p-6 transition duration-200 ease-in-out hover:border-2 hover:border-blue-600/80">
+            <div className="flex flex-col justify-between space-y-3 rounded-3xl border border-slate-800 bg-slate-900/30 p-6 transition-transform duration-200 ease-in-out hover:border-2 hover:border-blue-600/80">
               <span className="font-['Outfit'] text-4xl font-semibold text-blue-600 sm:text-5xl">
                 0
               </span>
@@ -186,7 +186,7 @@ export default function About() {
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2">
-            <div className="space-y-4 rounded-3xl border border-slate-800 bg-slate-900/60 p-6 backdrop-blur-sm transition duration-200 ease-in-out hover:border-2 hover:border-slate-400 sm:p-8">
+            <div className="space-y-4 rounded-3xl border border-slate-800 bg-slate-900/60 p-6 backdrop-blur-sm transition-transform duration-200 ease-in-out hover:border-2 hover:border-slate-400 sm:p-8">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-blue-600/30 bg-blue-600/15 text-blue-600">
                 <Terminal className="h-5 w-5" />
               </div>
@@ -201,7 +201,7 @@ export default function About() {
               </p>
             </div>
 
-            <div className="space-y-4 rounded-3xl border border-slate-800 bg-slate-900/60 p-6 backdrop-blur-sm transition duration-200 ease-in-out hover:border-2 hover:border-slate-400 sm:p-8">
+            <div className="space-y-4 rounded-3xl border border-slate-800 bg-slate-900/60 p-6 backdrop-blur-sm transition-transform duration-200 ease-in-out hover:border-2 hover:border-slate-400 sm:p-8">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-blue-600/30 bg-blue-600/15 text-blue-600">
                 <Code2 className="h-5 w-5" />
               </div>
@@ -219,7 +219,7 @@ export default function About() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

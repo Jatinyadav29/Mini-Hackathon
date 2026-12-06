@@ -82,7 +82,7 @@ export default function Login() {
                   })}
                   type="email"
                   placeholder="manager@example.com"
-                  className="w-full rounded-2xl border border-white/40 bg-black/80 py-3 pr-4 pl-11 text-xs text-white transition focus:border-blue-600 focus:outline-none sm:text-sm"
+                  className="w-full rounded-2xl border border-white/40 bg-black/80 py-3 pr-4 pl-11 text-xs text-white transition-transform focus:border-blue-600 focus:outline-none sm:text-sm"
                 />
               </div>
               {errors.email && (
@@ -102,7 +102,7 @@ export default function Login() {
                   })}
                   type="password"
                   placeholder="••••••••"
-                  className="w-full rounded-2xl border border-white/40 bg-black/80 py-3 pr-4 pl-11 text-xs text-white transition focus:border-blue-600 focus:outline-none sm:text-sm"
+                  className="w-full rounded-2xl border border-white/40 bg-black/80 py-3 pr-4 pl-11 text-xs text-white transition-transform focus:border-blue-600 focus:outline-none sm:text-sm"
                 />
               </div>
               {errors.password && (
@@ -115,7 +115,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={login.isPending}
-              className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 py-3.5 font-['Kodchasan'] text-xs font-bold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500 active:scale-95 disabled:cursor-wait disabled:opacity-60 sm:text-sm"
+              className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 py-3.5 font-['Kodchasan'] text-xs font-bold text-white shadow-lg shadow-blue-600/30 transition-transform hover:bg-blue-500 active:scale-95 disabled:cursor-wait disabled:opacity-60 sm:text-sm"
             >
               <span>{login.isPending ? "Signing In…" : "Sign In"}</span>
               <ArrowRight className="h-4 w-4" />

@@ -151,9 +151,10 @@ Springs (`spring.*` in `lib/motion.ts`): **press** 400/30 · **flight** 260/26 (
 | Draft reveal, hero intro | GSAP timeline | 1.5–3s total, skippable |
 | Chemistry lines | Motion `pathLength` | `duration.slower`, `stagger.tight` |
 | Number counters | Motion `animate()` / AnimateNumber | `duration.count` |
+| Route change | Motion `AnimatePresence mode="wait"` (`AnimatedOutlet`) | out `fast` fade, in `base` glide fade + 12px rise |
 
 - Animate only `transform`, `opacity`, `filter`. Add `will-change` only while animating. shadcn primitives were narrowed from `transition-all` accordingly; colour/shadow changes on hover snap.
-- `prefers-reduced-motion`: no tilt, no holo movement, no reveal sequence (cards appear instantly face-up), fades only. Use `useReducedMotion()` and `gsap.matchMedia()`. `tokens.css` already pins tw-animate-css's enter/exit scale/translate/rotate to identity under reduced motion, so every shadcn zoom/slide becomes a plain fade.
+- `prefers-reduced-motion`: one `<MotionConfig reducedMotion="user">` at the root (`main.tsx`), so every Motion animation and `useReducedMotionConfig()` follow the OS; nested configs only add transitions. Read it with `useReducedMotionConfig()` (not `useReducedMotion()`, which ignores a forced config like `/dev/cards`'). Start `initial` values in place when reduced, or the first frame shows the offset. CSS idle pulses (`animate-pulse/ping/bounce`) stop; spinners keep turning. No tilt, no holo movement, no reveal sequence (cards appear instantly face-up), fades only. Use `useReducedMotion()` and `gsap.matchMedia()`. `tokens.css` already pins tw-animate-css's enter/exit scale/translate/rotate to identity under reduced motion, so every shadcn zoom/slide becomes a plain fade.
 - Every long sequence has a **Skip** button.
 - Pause expensive effects (holo, particles) for off-screen cards (IntersectionObserver).
 - Touch devices: no pointer tilt. Use a slow auto-shimmer instead (optional gyro later).
@@ -163,7 +164,7 @@ Springs (`spring.*` in `lib/motion.ts`): **press** 400/30 · **flight** 260/26 (
 shadcn/ui (Radix) in `client/src/components/ui/`: button (`default` blue, `volt`, `secondary`, `outline`, `ghost`, `destructive`, `link`; sizes `sm` 32 / `default` 40 / `lg` 48), badge (incl. `volt`), dialog, sheet, tabs (`default`, `line`), tooltip, input, skeleton, dropdown-menu, sonner. They are our files: edit them, but keep shadcn's structure so `npx shadcn add` diffs stay readable. Mount `<TooltipProvider>` and `<Toaster />` once at the root when the first page uses them.
 
 ## States
-Every data view has loading (skeleton shimmer), empty (Lottie + CTA), and error (retry) states.
+Every data view has loading (skeleton shimmer), empty (glyph + CTA), and error (retry) states. Use `components/feedback`: `StatusView` (`tone` empty/error, `size` page/inline, a lucide glyph in a tinted ring that bobs when empty and pops in on error), `ApiErrorView` (a failed query: title from `errorTitle`, the API's message, Try again), `PageFallback` (lazy chunk / session restore, spinner after 400ms). Skeletons mirror the real layout (`SquadCardSkeleton`, `SquadViewerSkeleton`, `CardSkeleton`). Lottie stays planned for authored animations (DECISIONS 038).
 
 ## Accessibility
 Keyboard-operable picker and pitch (dnd-kit keyboard sensor), visible focus rings (`ring-ring/60`, brand-bright), contrast AA on all text: `fg`, `dim`, `brand-bright`, `volt`, status and chemistry colours pass on every surface (live table at `/dev/design`); `faint` is disabled/large-only. Check every card variant too. `aria-label` on cards ("Mbappé, ST, 91 rated, France").

@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotionConfig } from "motion/react";
 import type { ChemLink } from "@/lib/chemistry";
 import { duration, ease, stagger } from "@/lib/motion";
 import type { PitchSlot } from "@/types";
@@ -24,7 +24,7 @@ const STROKE = [
  * Under reduced motion they appear at once.
  */
 export default function ChemistryLines({ slots, links }: ChemistryLinesProps) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useReducedMotionConfig();
   const at = new Map(slots.map((slot) => [slot.id, slot]));
 
   return (
