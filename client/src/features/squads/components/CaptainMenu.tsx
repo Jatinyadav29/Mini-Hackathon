@@ -36,17 +36,15 @@ export default function CaptainMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild disabled={disabled || players.length === 0}>
-        <Button
-          variant="outline"
-          className={className}
-          aria-label={`Captain: ${captain?.name ?? "none"}`}
-        >
+        {/* Named by its visible text plus hidden context (WCAG 2.5.3, label in name). */}
+        <Button variant="outline" className={className}>
           <span
             aria-hidden
             className="flex size-5 items-center justify-center rounded-full bg-volt font-num text-[0.65rem] font-bold text-volt-fg"
           >
             C
           </span>
+          {captain && <span className="sr-only">Captain: </span>}
           <span className="max-w-32 truncate font-semibold">{captain?.name ?? "No captain"}</span>
           <ChevronDown data-icon="inline-end" aria-hidden />
         </Button>

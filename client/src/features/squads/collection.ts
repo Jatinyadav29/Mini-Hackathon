@@ -14,6 +14,14 @@ export function squadRank(ovr: number): Rank {
   return "bronze";
 }
 
+const RANK_ORDER: readonly Rank[] = ["bronze", "silver", "gold", "elite", "legend"];
+
+/** True when `next` is a higher rank than `prev`. A first rank (from none, the first pick) isn't. */
+export function isRankUp(prev: Rank | null, next: Rank | null): boolean {
+  if (!prev || !next) return false;
+  return RANK_ORDER.indexOf(next) > RANK_ORDER.indexOf(prev);
+}
+
 export type SquadSort = "newest" | "ovr" | "chemistry";
 
 export const SQUAD_SORTS: readonly { id: SquadSort; label: string }[] = [

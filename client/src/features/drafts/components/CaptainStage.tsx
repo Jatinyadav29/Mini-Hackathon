@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { playCue } from "@/features/sound/engine";
 import { getApiError } from "@/lib/api";
 import type { Draft, Player } from "@/types";
 import { chooseCaptain } from "../api/draftsApi";
@@ -39,7 +40,10 @@ export default function CaptainStage({ draft }: { draft: Draft }) {
         setChoice(null);
       }}
       onConfirm={(formation, slotId) =>
-        confirm.mutate({ id: draft.id, playerId: choice.id, formation, slotId })
+        confirm.mutate(
+          { id: draft.id, playerId: choice.id, formation, slotId },
+          { onSuccess: () => playCue("confirm") },
+        )
       }
     />
   );

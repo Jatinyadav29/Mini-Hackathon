@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Player, Squad } from "@/types";
-import { featuredPlayers, sortSquads, squadRank } from "./collection";
+import { featuredPlayers, isRankUp, sortSquads, squadRank } from "./collection";
 
 const player = (id: string, rating: number) => ({ id, name: id, rating }) as Player;
 
@@ -73,5 +73,19 @@ describe("featuredPlayers", () => {
   it("takes the highest rated without a captain, skipping deleted players", () => {
     const list = featuredPlayers(squad("s", { slots }), 5);
     expect(list.map((p) => p.id)).toEqual(["striker", "mid", "keeper", "back"]);
+  });
+});
+
+describe("isRankUp", () => {
+  it("is true only for a higher rank", () => {
+    expect(isRankUp("silver", "gold")).toBe(true);
+    expect(isRankUp("bronze", "legend")).toBe(true);
+    expect(isRankUp("gold", "gold")).toBe(false);
+    expect(isRankUp("elite", "gold")).toBe(false);
+  });
+
+  it("ignores gaining a first rank and losing every player", () => {
+    expect(isRankUp(null, "gold")).toBe(false);
+    expect(isRankUp("gold", null)).toBe(false);
   });
 });

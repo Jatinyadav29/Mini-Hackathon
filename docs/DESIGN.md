@@ -194,20 +194,22 @@ Springs (`spring.*`): **press** 400/30 · **flight** 260/26 (card → slot) · *
 | Menu boot | Hub tiles and HUD panels rise 18px and fade in, one after another | Motion variants, `slow` + `glide`, `stagger.menu`; once per visit |
 | Meter fill | The fill grows from the left to its value and settles with a hint of overshoot. It re-animates when the value changes | Motion `scaleX`, `spring.fill` |
 | Rail snap | The active tab or nav rail slides to the new item | Motion `layoutId`, `spring.snap` |
-| Rank up | The emblem pops (`pop`), its glow blooms, a shine sweeps across, and the readout counts up | Motion + CSS, ~1.2s, skippable |
+| Rank up | In the builder and draft HUD (`SquadRank`): when a pick lifts the squad rank, the emblem pops (`pop`), its glow blooms, a shine sweeps across once (`data-shine-once`), the **rankUp** cue plays and a status line announces it. The OVR readout counts to each new value (`CountUp`, `count`). A first rank (first pick) doesn't fire | Motion + CSS, ~1.2s, never blocks input, so no Skip |
 | Pack reveal, walkout | Floor light draws in, cards deal and flip lowest rated first; 86+ gold burst, 90+ walkout (elite beam, streaks, flag, nation) before the flip | GSAP, ~3s (+0.85s per walkout), Skip |
 | Route change | Unchanged (`AnimatedOutlet`) | |
 
-### Sound cues (planned for the Motion + feel pass)
-A Web Audio synth: no files and no dependency. Sound is **muted by default**, with a toggle in the HUD bar (DECISIONS 039). Cues are short and quiet (under 150ms, about −18 dB):
+### Sound cues
+A Web Audio synth in `features/sound/`: no files and no dependency. Sound is **muted by default**, with a toggle in the HUD bar (`SoundToggle`, kept in localStorage as `sds.sound`; DECISIONS 039, 049). Cues are data in `cues.ts` and quiet (master about −18 dB); UI cues stay under 150ms (tested):
 - **tick** on hover or focus of a menu tile
 - **press** (a low thump) on a GameButton
 - **confirm** (two rising notes) on save or pick
 - **back** (a falling note) on close
 - **reveal** (a whoosh plus a chime that varies with rarity) on card flips
-- **rank-up** fanfare
+- **rank-up** fanfare (about 0.5s)
 
-Under `prefers-reduced-motion` there is no sound unless the user turned it on.
+How to wire one: a `GameButton` click plays **press** on its own. Add `data-tick` to a tile for **tick**, `data-sound="back"` (or any cue name) to a clickable for that cue, `data-sound="none"` to silence one. Outcome cues (confirm, reveal, rank up) call `playCue()` where the outcome happens; Skip on a pack reveal stays silent.
+
+Under `prefers-reduced-motion` there is no sound unless the user turned it on (and it is off until they do).
 
 ### Rules
 - Animate only `transform`, `opacity` and `filter`. Add `will-change` only while animating. Colour and shadow changes snap.
@@ -223,6 +225,9 @@ Every data view has loading (skeleton shimmer), empty (glyph + CTA) and error (r
 - Contrast: all text meets AA. `fg`, `dim`, `brand-bright`, `volt`, and the status, chemistry and rank colours pass on every surface (see the live table on `/dev/design`). `faint` is for disabled or large text only.
 - Roles: `Meter` has `role="meter"` with its label as the name, and `RankBadge` has `role="img"`.
 - Never rely on colour alone: ranks carry a name or number, and chemistry carries a count.
+- Label in name (WCAG 2.5.3): a control's accessible name starts with its visible text (`Pick GK, Goalkeeper`). Prefer naming from content plus `sr-only` context over an `aria-label` that rewords it.
+- Horizontal scrollers that hold no focusable content get `tabIndex={0}`, a name and a focus ring.
+- QA bar (Motion + feel pass, 2026-12-07): axe-core clean on every app screen at 1440 and 390, Lighthouse accessibility 100.
 
 ## References
 What was taken from each source. Nothing was copied: no assets, art, logos or code. The mood-board images live in `reference images/` (gitignored).

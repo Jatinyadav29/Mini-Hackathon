@@ -68,7 +68,7 @@ export default function HubTile({ title, line, icon: Icon, tone, to, variants }:
   );
 
   return (
-    <motion.li variants={variants} className="flex">
+    <motion.li variants={variants} data-tick className="flex">
       {locked ? (
         <div className="w-full" aria-label={`${title}: coming soon`} role="group">
           {body}

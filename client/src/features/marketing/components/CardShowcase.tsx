@@ -22,7 +22,12 @@ export default function CardShowcase() {
         </SectionHeading>
       </div>
 
-      <ul className="mx-auto mt-12 flex max-w-page snap-x snap-mandatory [scrollbar-width:thin] gap-6 overflow-x-auto px-(--space-gutter) pt-2 pb-6 lg:grid lg:grid-cols-5 lg:gap-x-6 lg:gap-y-10 lg:overflow-visible">
+      {/* Below lg it's a horizontal scroller: focusable so the arrow keys can scroll it. */}
+      <ul
+        tabIndex={0}
+        aria-label="Card designs"
+        className="mx-auto mt-12 flex max-w-page snap-x snap-mandatory [scrollbar-width:thin] gap-6 overflow-x-auto px-(--space-gutter) pt-2 pb-6 outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset lg:grid lg:grid-cols-5 lg:gap-x-6 lg:gap-y-10 lg:overflow-visible"
+      >
         {SHOWCASE_PLAYERS.map((player) => (
           <li
             key={player.id}

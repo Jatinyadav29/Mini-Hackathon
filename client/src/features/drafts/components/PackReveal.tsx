@@ -7,6 +7,8 @@ import PlayerCard from "@/components/cards/PlayerCard";
 import FormAlert from "@/components/feedback/FormAlert";
 import { Button } from "@/components/ui/button";
 import { GameButton } from "@/components/ui/GameButton";
+import { revealCue } from "@/features/sound/cues";
+import { playCue } from "@/features/sound/engine";
 import { cn } from "@/lib/utils";
 import type { Player } from "@/types";
 import { revealKind, revealOrder } from "../draftPlay";
@@ -64,6 +66,8 @@ export default function PackReveal({
   const play = animate && !reducedMotion;
   const rootRef = useRef<HTMLDivElement>(null);
   const timeline = useRef<gsap.core.Timeline | null>(null);
+  /** Set while Skip jumps the timeline to its end, so the flips it fires stay silent. */
+  const skipping = useRef(false);
   const [revealed, setRevealed] = useState(() => players.map(() => !play));
   const [done, setDone] = useState(!play);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -141,7 +145,14 @@ export default function PackReveal({
         // immediateRender off: a fromTo applies its start values when it's built, which would
         // turn every face-down card edge-on (invisible) until its own flip.
         tl.to(flip, { rotationY: 90, duration: 0.12, ease: "power2.in" }, t)
-          .call(() => reveal(i), [], t + 0.12)
+          .call(
+            () => {
+              reveal(i);
+              if (!skipping.current) playCue(revealCue(kind));
+            },
+            [],
+            t + 0.12,
+          )
           .fromTo(
             flip,
             { rotationY: -90 },
@@ -170,6 +181,7 @@ export default function PackReveal({
   );
 
   const skip = () => {
+    skipping.current = true;
     timeline.current?.progress(1);
     finish();
   };
@@ -236,6 +248,7 @@ export default function PackReveal({
                     type="button"
                     disabled={!done || pending}
                     aria-pressed={done ? isSelected : undefined}
+                    data-tick
                     onClick={() => setSelectedId(player.id)}
                     className="@container relative block w-[min(28vw,10rem)] cursor-pointer rounded-[1rem] focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none disabled:cursor-default sm:w-[min(17vw,11rem)]"
                   >

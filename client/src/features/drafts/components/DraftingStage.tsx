@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { playCue } from "@/features/sound/engine";
 import { useNavigate } from "react-router";
 import FormAlert from "@/components/feedback/FormAlert";
 import ChemGain from "@/components/pitch/ChemGain";
@@ -54,7 +55,10 @@ export default function DraftingStage({ draft }: { draft: Draft }) {
 
   const onPick = (player: Player) => {
     if (!pending) return;
-    pick.mutate({ id: draft.id, slotId: pending.slotId, playerId: player.id });
+    pick.mutate(
+      { id: draft.id, slotId: pending.slotId, playerId: player.id },
+      { onSuccess: () => playCue("confirm") },
+    );
   };
 
   const side = "lg:col-start-2 lg:row-start-2 lg:self-start";
@@ -81,7 +85,12 @@ export default function DraftingStage({ draft }: { draft: Draft }) {
           onFinish={(name, visibility) =>
             finish.mutate(
               { id: draft.id, name, visibility },
-              { onSuccess: (squad) => navigate(`/squad/${squad.id}`) },
+              {
+                onSuccess: (squad) => {
+                  playCue("confirm");
+                  navigate(`/squad/${squad.id}`);
+                },
+              },
             )
           }
         />

@@ -9,6 +9,7 @@ import { initAuth } from "@/features/auth/api/session";
 import { clearLegacyStorage } from "@/lib/legacyStorage";
 import { store } from "@/app/store";
 import AppRoutes from "@/app/router/AppRoutes";
+import UiSounds from "@/features/sound/components/UiSounds";
 import "@/styles/index.css";
 
 clearLegacyStorage();
@@ -22,6 +23,7 @@ createRoot(document.getElementById("root")!).render(
         <MotionConfig reducedMotion="user">
           <BrowserRouter>
             <AppRoutes />
+            <UiSounds />
           </BrowserRouter>
         </MotionConfig>
       </Provider>

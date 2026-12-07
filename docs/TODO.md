@@ -53,7 +53,7 @@ Phase 2 shipped the systems (tokens, cards, pitch, chemistry, draft mode, picker
 - [x] Draft mode v2: pack screen, reveal and walkout restyled to match
 - [x] Collection + Squad viewer v2 (squad cards as collectible tiles, share UI)
 - [x] About page v2 (reached from the footer only)
-- [ ] Motion + feel pass: new animation set per DESIGN.md v2, optional UI sounds (Web Audio, muted by default, toggle), reduced-motion, mobile + Lighthouse + a11y QA
+- [x] Motion + feel pass: new animation set per DESIGN.md v2, optional UI sounds (Web Audio, muted by default, toggle), reduced-motion, mobile + Lighthouse + a11y QA
 
 ## Phase 3 — Community + modes
 - [ ] Public/private squads, likes, comments
