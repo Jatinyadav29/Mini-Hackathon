@@ -27,14 +27,25 @@ interface CardThemeMenuProps {
   value: SquadCardTheme;
   onChange: (theme: SquadCardTheme) => void;
   disabled?: boolean;
+  /** Extra classes for the trigger (e.g. full width in a panel). */
+  className?: string;
 }
 
 /** Squad card theme picker (CARD_DESIGNS.md → Themed variant rules). */
-export default function CardThemeMenu({ value, onChange, disabled }: CardThemeMenuProps) {
+export default function CardThemeMenu({
+  value,
+  onChange,
+  disabled,
+  className,
+}: CardThemeMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild disabled={disabled}>
-        <Button variant="outline" aria-label={`Card theme: ${themeLabel(value)}`}>
+        <Button
+          variant="outline"
+          className={className}
+          aria-label={`Card theme: ${themeLabel(value)}`}
+        >
           <Palette data-icon="inline-start" aria-hidden />
           <span className="text-muted-foreground">Cards</span>
           <span className="font-semibold">{themeLabel(value)}</span>

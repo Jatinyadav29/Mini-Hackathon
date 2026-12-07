@@ -43,18 +43,21 @@ export default function PlayerDetailBody({ player }: { player: Player }) {
           ))}
         </section>
 
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-line bg-line">
+        <dl className="grid grid-cols-2 gap-1.5">
           {facts.map(([term, value]) => (
-            <div key={term} className="min-w-0 bg-surface px-3 py-2.5">
-              <dt className="text-micro text-faint uppercase">{term}</dt>
-              <dd className="truncate text-small text-fg">{value}</dd>
+            <div
+              key={term}
+              className="min-w-0 bg-sunken px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--line)] [--cut:7px] chamfer"
+            >
+              <dt className="hud-label text-[0.6875rem] text-dim">{term}</dt>
+              <dd className="mt-1.5 truncate text-small text-fg">{value}</dd>
             </div>
           ))}
         </dl>
 
         <section aria-labelledby="player-detail-attributes" className="space-y-2">
           <div className="flex items-baseline justify-between gap-2">
-            <h3 id="player-detail-attributes" className="text-title text-fg">
+            <h3 id="player-detail-attributes" className="hud-label text-fg">
               Attributes
             </h3>
             <p className="text-caption text-dim">

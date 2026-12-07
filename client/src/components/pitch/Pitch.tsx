@@ -23,13 +23,27 @@ const CORNERS = ["tl", "tr", "bl", "br"] as const;
  * size container, so a `fluid` PlayerCard inside fills its width. Markings: styles/pitch.css.
  */
 export default function Pitch({ formation, renderSlot, chemistry }: PitchProps) {
+  return (
+    <div data-formation={formation} className="relative isolate h-150 sm:h-190 md:h-210">
+      {/* Depth: a static blurred layer. A drop-shadow filter here would repaint with every card animation. */}
+      <span aria-hidden className="absolute inset-x-6 top-8 -bottom-4 -z-20 bg-black/55 blur-2xl" />
+      {/* HUD frame: a 1px rim lit from the top-left, with the pitch inset inside the same cut. */}
+      <span
+        aria-hidden
+        className="absolute inset-0 -z-10 bg-[linear-gradient(155deg,var(--hud-edge-strong),var(--hud-edge)_25%,rgb(255_255_255/0.06)_60%,var(--hud-edge))] [--cut:28px] chamfer"
+      />
+      <div className="pitch absolute inset-px overflow-hidden [--cut:27.5px] chamfer">
+        <PitchContent formation={formation} renderSlot={renderSlot} chemistry={chemistry} />
+      </div>
+    </div>
+  );
+}
+
+function PitchContent({ formation, renderSlot, chemistry }: PitchProps) {
   const slots = formationSlots(formation);
 
   return (
-    <div
-      data-formation={formation}
-      className="pitch relative h-150 overflow-hidden rounded-sheet border border-pitch-stripe sm:h-190 md:h-210"
-    >
+    <>
       <div className="pitch-field" aria-hidden>
         <span className="pitch-halfway" />
         <span className="pitch-circle" />
@@ -71,6 +85,6 @@ export default function Pitch({ formation, renderSlot, chemistry }: PitchProps) 
           );
         })}
       </div>
-    </div>
+    </>
   );
 }

@@ -4,7 +4,7 @@ import { GameButton } from "@/components/ui/GameButton";
 import { getApiError, getFieldErrors } from "@/lib/api";
 import { EMAIL_PATTERN, NAME_MAX, PASSWORD_MIN } from "../authForm";
 import AuthField from "../components/AuthField";
-import FormAlert from "../components/FormAlert";
+import FormAlert from "@/components/feedback/FormAlert";
 import PasswordMeter from "../components/PasswordMeter";
 import { useRegister } from "../hooks/useRegister";
 

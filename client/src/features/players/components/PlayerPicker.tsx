@@ -93,16 +93,26 @@ export default function PlayerPicker({
       >
         {shownSlot && (
           <>
-            <SheetHeader className="gap-3 border-b border-line p-4 pr-14 sm:p-5 sm:pr-14">
-              <div>
-                <SheetTitle>
-                  {current ? "Replace" : "Pick"} {shownSlot.label}
-                </SheetTitle>
-                <SheetDescription>
-                  {current
-                    ? `${current.name} is in this slot now. Chemistry shows the change if you swap.`
-                    : "Chemistry under each card is what they would add to your squad."}
-                </SheetDescription>
+            <SheetHeader className="gap-4 border-b border-line bg-[linear-gradient(180deg,rgb(42_99_246/0.12),transparent_85%)] p-4 pr-14 sm:p-5 sm:pr-14">
+              <div className="flex items-start gap-3.5">
+                <span
+                  aria-hidden
+                  className="grid size-13 shrink-0 place-items-center bg-sunken font-display text-xl font-bold text-brand-bright shadow-[inset_0_0_0_1px_var(--hud-edge)] [--cut:9px] chamfer"
+                >
+                  {shownSlot.posCode}
+                </span>
+                <div className="min-w-0">
+                  {/* One title, read as "Pick Striker". */}
+                  <SheetTitle className="flex flex-col gap-1.5">
+                    <span className="hud-label text-volt">{current ? "Replace" : "Pick"}</span>{" "}
+                    <span className="display-game text-3xl leading-[0.9]">{shownSlot.label}</span>
+                  </SheetTitle>
+                  <SheetDescription className="mt-1.5">
+                    {current
+                      ? `${current.name} is in this slot now. Chemistry shows the change if you swap.`
+                      : "Chemistry under each card is what they would add to your squad."}
+                  </SheetDescription>
+                </div>
               </div>
               <PickerFilterBar slot={shownSlot} filters={filters} onChange={setFilters} />
             </SheetHeader>
