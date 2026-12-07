@@ -311,3 +311,12 @@ The first Phase 2.5 item. It **supersedes the visual parts of 025** (direction, 
 - **Reveal glows use the rank scale:** gold for 86+, elite for 90+ (was brand blue and volt). Rarity is what the rank colours are for (DESIGN.md), and volt stays the action colour. The Packs panel shows the legend.
 - **A three-step tracker in the header** (Captain, Packs n/10, Save) from `draftStep()` and `packProgress()` (pure, tested). "Packs" counts picked slots, not the captain's, and not a pack still open.
 - **Fixed: face-down cards were invisible during the reveal.** The flip's `fromTo({ rotationY: -90 })` rendered its start value when the timeline was built (GSAP's default), so every unflipped card sat edge-on until its turn. Now `immediateRender: false`. This bug predates v2.
+
+### 047 — Collection + Squad viewer v2 (2026-12-07)
+- **A squad's rarity comes from its OVR** (`squadRank`): legend 87+, elite 83+, gold 75+, silver 65+, else bronze. Squad averages run lower than single cards, so the cut-offs sit below the pack reveal's 86 / 90. The rank sets the tile's badge, rail and glows, which is what the rank colours are for (DESIGN.md).
+- **Tiles show the squad's own cards**, the captain first and then the highest rated, in the squad's card theme. Cards are static (`interactive` and `ambient` off), so a full grid stays within the animation budget.
+- **Collection uses live chemistry** (`squadChemistry`), for both the readout and the Chemistry sort, so old squads saved with a stored 0 match the viewer.
+- **Delete asks first** (inline Keep / Delete, Keep focused). It used to delete on one click.
+- **The viewer reuses the builder's grid and `SquadHud`**, so all three squad screens read as one. Share moved from the header into an owner-only panel: a Private | Public rail, the link in a read-only field (select it by hand if the clipboard fails), Copy, and `navigator.share` where it exists. Visitors get a "Your turn" panel with Start a draft instead.
+- **`CaptainChip` moved to `components/pitch`**, now that draft mode and the viewer both use it. The viewer's captain gets the chip (DECISIONS 045).
+- **Grid columns are `minmax(0, 1fr)`** (`grid-cols-1`, `min-w-0` on tiles). With a plain `1fr` a long squad name (nowrap, truncated) widened the single phone column past the screen.

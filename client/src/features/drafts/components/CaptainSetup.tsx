@@ -11,7 +11,7 @@ import { HudPanel } from "@/components/ui/HudPanel";
 import { DEFAULT_FORMATION, type Formation } from "@/lib/formation";
 import type { Player } from "@/types";
 import { bestSlotFor } from "../draftPlay";
-import CaptainChip from "./CaptainChip";
+import CaptainChip from "@/components/pitch/CaptainChip";
 
 interface CaptainSetupProps {
   captain: Player;

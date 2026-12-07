@@ -51,7 +51,7 @@ Phase 2 shipped the systems (tokens, cards, pitch, chemistry, draft mode, picker
 - [x] Auth pages v2 (login/register as a game "sign in" screen)
 - [x] Squad builder v2: pitch, slot cards, picker sheet, detail drawer, squad stats HUD (OVR / chemistry / completion meters)
 - [x] Draft mode v2: pack screen, reveal and walkout restyled to match
-- [ ] Collection + Squad viewer v2 (squad cards as collectible tiles, share UI)
+- [x] Collection + Squad viewer v2 (squad cards as collectible tiles, share UI)
 - [ ] About page v2 (reached from the footer only)
 - [ ] Motion + feel pass: new animation set per DESIGN.md v2, optional UI sounds (Web Audio, muted by default, toggle), reduced-motion, mobile + Lighthouse + a11y QA
 

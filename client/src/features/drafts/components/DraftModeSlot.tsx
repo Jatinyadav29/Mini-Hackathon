@@ -4,7 +4,7 @@ import PlayerCard from "@/components/cards/PlayerCard";
 import EmptySlot from "@/components/pitch/EmptySlot";
 import { spring } from "@/lib/motion";
 import type { PitchSlot, Player } from "@/types";
-import CaptainChip from "./CaptainChip";
+import CaptainChip from "@/components/pitch/CaptainChip";
 
 interface DraftModeSlotProps {
   slot: PitchSlot;
