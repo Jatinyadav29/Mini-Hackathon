@@ -30,8 +30,10 @@ function PickerCandidate({ player, gain, slotLabel, onSelect, onInspect }: Picke
       >
         <PlayerCard player={player} size="sm" ambient={false} layoutId={`pitch-${player.id}`} />
         <span className="flex items-center gap-1.5 pr-5 text-caption font-semibold" aria-hidden>
-          <ChemGain gain={gain} />
-          <span className="text-faint">·</span>
+          <ChemGain
+            gain={gain}
+            className="rounded-chip bg-sunken px-1.5 py-0.5 font-display text-sm leading-none font-bold uppercase shadow-[inset_0_0_0_1px_var(--line)]"
+          />
           <span className="max-w-16 truncate text-dim">{player.club}</span>
         </span>
       </button>
@@ -40,7 +42,7 @@ function PickerCandidate({ player, gain, slotLabel, onSelect, onInspect }: Picke
         onClick={() => onInspect(player)}
         aria-label={`${player.name} details`}
         title="Details"
-        className="absolute right-0 bottom-0 flex size-7 cursor-pointer items-center justify-center rounded-full text-dim outline-none hover:bg-surface-3 hover:text-fg focus-visible:ring-3 focus-visible:ring-ring/60"
+        className="absolute right-0 bottom-0 flex size-7 cursor-pointer items-center justify-center rounded-control text-dim outline-none hover:bg-surface-3 hover:text-fg focus-visible:ring-3 focus-visible:ring-ring/60"
       >
         <Info aria-hidden className="size-4" />
       </button>

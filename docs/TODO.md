@@ -49,7 +49,7 @@ Phase 2 shipped the systems (tokens, cards, pitch, chemistry, draft mode, picker
 - [x] App shell v2: HUD-style navbar (no About link), mobile bottom tab bar, new footer (About + GitHub + data credits + docs links)
 - [x] Home v2: game "main menu" hub (Play Draft, Free Build, My Squads, Community: coming soon), new hero motion
 - [x] Auth pages v2 (login/register as a game "sign in" screen)
-- [ ] Squad builder v2: pitch, slot cards, picker sheet, detail drawer, squad stats HUD (OVR / chemistry / completion meters)
+- [x] Squad builder v2: pitch, slot cards, picker sheet, detail drawer, squad stats HUD (OVR / chemistry / completion meters)
 - [ ] Draft mode v2: pack screen, reveal and walkout restyled to match
 - [ ] Collection + Squad viewer v2 (squad cards as collectible tiles, share UI)
 - [ ] About page v2 (reached from the footer only)

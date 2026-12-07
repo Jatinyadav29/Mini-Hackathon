@@ -36,6 +36,8 @@ interface DraftPitchProps {
   onPickSlot: (slot: PitchSlot) => void;
   /** Card design per player (squad theme, captain); each player's own when omitted. */
   variantFor?: (player: Player) => CardVariant;
+  /** The captain's player id, marked on their card. */
+  captainId?: string | null;
 }
 
 /**
@@ -60,6 +62,7 @@ export default function DraftPitch({
   chemistry,
   onPickSlot,
   variantFor,
+  captainId = null,
 }: DraftPitchProps) {
   const dispatch = useAppDispatch();
   const reducedMotion = useReducedMotionConfig();
@@ -111,6 +114,7 @@ export default function DraftPitch({
                 slot={slot}
                 player={player}
                 variant={player && variantFor?.(player)}
+                captain={player !== undefined && player.id === captainId}
                 onPitch={onPitch}
                 flight={player?.id !== dropped}
                 onSelect={() => onPickSlot(slot)}

@@ -4,7 +4,7 @@ import { GameButton } from "@/components/ui/GameButton";
 import { getApiError } from "@/lib/api";
 import { EMAIL_PATTERN } from "../authForm";
 import AuthField from "../components/AuthField";
-import FormAlert from "../components/FormAlert";
+import FormAlert from "@/components/feedback/FormAlert";
 import { useLogin } from "../hooks/useLogin";
 
 interface LoginFormValues {

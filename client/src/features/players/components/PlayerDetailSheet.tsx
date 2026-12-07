@@ -1,5 +1,5 @@
 import { lazy, Suspense, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { GameButton } from "@/components/ui/GameButton";
 import {
   Sheet,
   SheetContent,
@@ -67,12 +67,22 @@ export default function PlayerDetailSheet({ player, onClose, action }: PlayerDet
       >
         {shown && (
           <>
-            <SheetHeader className="border-b border-line p-4 pr-14 sm:p-5 sm:pr-14">
-              <SheetTitle className="truncate">{shown.name}</SheetTitle>
-              <SheetDescription>
-                <span className="font-num font-semibold text-fg nums-tabular">{shown.rating}</span>{" "}
-                OVR · {shown.positions[0]} · {shown.club}
-              </SheetDescription>
+            <SheetHeader className="flex-row items-center gap-4 border-b border-line bg-[linear-gradient(180deg,rgb(42_99_246/0.12),transparent_85%)] p-4 pr-14 sm:p-5 sm:pr-14">
+              <span className="flex shrink-0 flex-col items-center justify-center bg-sunken px-3 py-2 shadow-[inset_0_0_0_1px_var(--hud-edge)] [--cut:9px] chamfer">
+                <span className="font-display text-3xl leading-none font-bold text-rank-gold nums-tabular">
+                  {shown.rating}
+                </span>
+                <span className="mt-1 hud-label text-[0.6875rem] text-dim">OVR</span>
+              </span>
+              <div className="min-w-0">
+                <SheetTitle className="truncate display-game text-3xl leading-[0.95]">
+                  {shown.name}
+                </SheetTitle>
+                <SheetDescription className="mt-1 truncate">
+                  <span className="sr-only">{shown.rating} OVR · </span>
+                  {shown.positions[0]} · {shown.club}
+                </SheetDescription>
+              </div>
             </SheetHeader>
             <div className="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-4 sm:p-5">
               <Suspense fallback={<BodySkeleton />}>
@@ -80,17 +90,17 @@ export default function PlayerDetailSheet({ player, onClose, action }: PlayerDet
               </Suspense>
             </div>
             {action && (
-              <SheetFooter className="p-4 sm:p-5">
-                <Button
-                  variant="volt"
-                  size="lg"
+              <SheetFooter className="border-t border-line p-4 sm:p-5">
+                <GameButton
+                  size="md"
+                  className="w-full"
                   onClick={() => {
                     acted.current = true;
                     action.onSelect(shown);
                   }}
                 >
                   {action.label}
-                </Button>
+                </GameButton>
               </SheetFooter>
             )}
           </>

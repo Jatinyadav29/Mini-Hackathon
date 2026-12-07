@@ -10,6 +10,8 @@ interface PitchSlotCardProps {
   slot: PitchSlot;
   player: Player | undefined;
   variant?: CardVariant;
+  /** The squad captain fills this slot: an armband chip on the card's corner. */
+  captain?: boolean;
   /** Player ids on the pitch. A card leaving for another slot vanishes (its flight shows the move); a removed one shrinks away. */
   onPitch: ReadonlySet<string>;
   /** Fly the card in from its last slot (`layoutId`). Off for the card just dropped: the drag overlay carried it. */
@@ -24,6 +26,7 @@ export default function PitchSlotCard({
   slot,
   player,
   variant,
+  captain = false,
   onPitch,
   flight,
   onSelect,
@@ -64,13 +67,23 @@ export default function PitchSlotCard({
               flight={flight}
               onSelect={onSelect}
             />
+            {captain && !dragged && (
+              <span
+                role="img"
+                aria-label="Captain"
+                title="Captain"
+                className="absolute top-1/2 -left-2 z-10 flex size-5 -translate-y-1/2 items-center justify-center bg-volt font-display text-[0.8125rem] leading-none font-extrabold text-volt-fg italic shadow-e2 [--cut:5px] chamfer sm:size-6 sm:text-sm"
+              >
+                C
+              </span>
+            )}
             <button
               type="button"
               hidden={dragged}
               onClick={onRemove}
               aria-label={`Remove ${player.name}`}
               title="Remove"
-              className="absolute -top-1.5 -right-1.5 z-10 flex size-5 cursor-pointer items-center justify-center rounded-full bg-danger-solid text-danger-fg shadow-e2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-95 sm:size-6"
+              className="absolute -top-1.5 -right-1.5 z-10 flex size-5 cursor-pointer items-center justify-center rounded-control bg-linear-to-b from-danger-solid to-(--danger-edge) text-danger-fg shadow-e2 transition-transform duration-(--dur-instant) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-95 motion-reduce:active:scale-100 sm:size-6"
             >
               <X className="size-3 sm:size-3.5" aria-hidden />
             </button>

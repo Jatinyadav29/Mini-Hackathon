@@ -20,15 +20,27 @@ interface CaptainMenuProps {
   value: string | null;
   onChange: (playerId: string | null) => void;
   disabled?: boolean;
+  /** Extra classes for the trigger (e.g. full width in a panel). */
+  className?: string;
 }
 
 /** Picks the squad captain, whose card renders as Halftone. */
-export default function CaptainMenu({ players, value, onChange, disabled }: CaptainMenuProps) {
+export default function CaptainMenu({
+  players,
+  value,
+  onChange,
+  disabled,
+  className,
+}: CaptainMenuProps) {
   const captain = players.find((p) => p.id === value);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild disabled={disabled || players.length === 0}>
-        <Button variant="outline" aria-label={`Captain: ${captain?.name ?? "none"}`}>
+        <Button
+          variant="outline"
+          className={className}
+          aria-label={`Captain: ${captain?.name ?? "none"}`}
+        >
           <span
             aria-hidden
             className="flex size-5 items-center justify-center rounded-full bg-volt font-num text-[0.65rem] font-bold text-volt-fg"
