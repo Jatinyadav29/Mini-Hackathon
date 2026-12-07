@@ -1,4 +1,4 @@
-import type { CardVariant, Player } from "@/types";
+import type { CardVariant, Player, SquadCardTheme } from "@/types";
 import type { RevealMotion } from "./useRevealMotion";
 
 /** mini 64×88 (pitch chip) · sm 120×168 · md 180×252 · lg 300×420, all 5:7. */
@@ -85,12 +85,42 @@ export const CARD_VARIANTS: Record<CardVariant, CardVariantMeta> = {
 const isCardVariant = (value: unknown): value is CardVariant =>
   typeof value === "string" && Object.hasOwn(CARD_VARIANTS, value);
 
+/** Tag the API adds to this week's In-Form players. */
+export const IN_FORM_TAG = "in-form";
+
+/** Squad themes in picker order (same set as the server's `SQUAD_CARD_THEMES`). */
+export const SQUAD_CARD_THEMES: readonly SquadCardTheme[] = [
+  "auto",
+  "forged",
+  "chrome",
+  "crown",
+  "prism",
+  "obsidian",
+  "neon",
+  "marble",
+  "frost",
+  "nation",
+];
+
+export interface SquadCardContext {
+  /** The squad's card theme; `auto` (or unset) leaves the player's own design. */
+  theme?: SquadCardTheme;
+  /** This card is the squad's captain. */
+  captain?: boolean;
+}
+
 /**
- * Picks a card design (CARD_DESIGNS.md → Auto-resolution). First match wins:
- * an explicit `cardVariant` from the DB, then by rating.
+ * Picks a card design (CARD_DESIGNS.md → Themed variant rules). First match wins:
+ * squad captain → squad theme → the player's stored `cardVariant` → weekly In-Form → rating.
  */
-export function resolveVariant(player: Pick<Player, "rating" | "cardVariant">): CardVariant {
+export function resolveVariant(
+  player: Pick<Player, "rating" | "cardVariant"> & { tags?: readonly string[] },
+  squad: SquadCardContext = {},
+): CardVariant {
+  if (squad.captain) return "halftone";
+  if (squad.theme && squad.theme !== "auto" && isCardVariant(squad.theme)) return squad.theme;
   if (isCardVariant(player.cardVariant)) return player.cardVariant;
+  if (player.tags?.includes(IN_FORM_TAG)) return "neon";
   if (player.rating >= 90) return "obsidian";
   if (player.rating >= 86) return "prism";
   if (player.rating >= 75) return "crown";

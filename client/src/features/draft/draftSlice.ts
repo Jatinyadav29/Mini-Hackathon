@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { DEFAULT_FORMATION, remapPicks, type Formation } from "@/lib/formation";
-import type { Player, SquadPlayers } from "@/types";
+import type { Player, SquadCardTheme, SquadPlayers } from "@/types";
 
 const DEFAULT_SQUAD_NAME = "My Dream XI";
 
@@ -10,12 +10,20 @@ export interface DraftState {
   activeDraft: SquadPlayers;
   squadName: string;
   formation: Formation;
+  cardTheme: SquadCardTheme;
+  /**
+   * The captain's player id, not slot: moves, swaps and formation changes keep it without extra
+   * bookkeeping. Ignored (and dropped on save) once that player leaves the pitch.
+   */
+  captainId: string | null;
 }
 
 const initialState: DraftState = {
   activeDraft: {},
   squadName: DEFAULT_SQUAD_NAME,
   formation: DEFAULT_FORMATION,
+  cardTheme: "auto",
+  captainId: null,
 };
 
 export const draftSlice = createSlice({
@@ -47,8 +55,16 @@ export const draftSlice = createSlice({
       state.activeDraft = remapPicks(state.activeDraft, state.formation, action.payload);
       state.formation = action.payload;
     },
+    setCardTheme: (state, action: PayloadAction<SquadCardTheme>) => {
+      state.cardTheme = action.payload;
+    },
+    /** `null` clears the captain. */
+    setCaptain: (state, action: PayloadAction<string | null>) => {
+      state.captainId = action.payload;
+    },
     resetDraft: (state) => {
       state.activeDraft = {};
+      state.captainId = null;
     },
     /** After saving, and on logout. */
     clearDraft: () => initialState,
@@ -61,6 +77,8 @@ export const {
   moveSlotPlayer,
   setSquadName,
   setFormation,
+  setCardTheme,
+  setCaptain,
   resetDraft,
   clearDraft,
 } = draftSlice.actions;

@@ -286,6 +286,10 @@ describe("POST /drafts/:id/finish", () => {
     expect(res.body.data.visibility).toBe("public");
     expect(res.body.data.slots).toHaveLength(11);
     expect(res.body.data.ovr).toBeGreaterThan(0);
+    expect(res.body.data.cardTheme).toBe("auto");
+    const captainSlot = full.picks.find((p) => p.chosen?.id === full.captain?.id)?.slotId;
+    expect(captainSlot).toBeDefined();
+    expect(res.body.data.captainSlot).toBe(captainSlot);
     const stored = await DraftModel.findById(full.id);
     expect(stored?.status).toBe("finished");
     expect(stored?.squad?.toHexString()).toBe(res.body.data.id);

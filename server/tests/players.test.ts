@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
+import { IN_FORM_TAG, isInForm } from "../src/modules/players/inForm.js";
 import { PlayerModel } from "../src/modules/players/player.model.js";
 import { useTestDb } from "./helpers/db.js";
 
@@ -63,6 +64,27 @@ describe("GET /players", () => {
     expect(res.body.data[0]).toHaveProperty("id");
     expect(res.body.data[0]).not.toHaveProperty("_id");
     expect(res.body.data[0]).not.toHaveProperty("searchName");
+  });
+
+  it("adds this week's in-form tag to responses without storing it", async () => {
+    // 40 random ids + one picked to be in form this week, so both cases always run.
+    const ids = Array.from({ length: 40 }, () => new Types.ObjectId());
+    let lucky = new Types.ObjectId();
+    while (!isInForm(lucky.toHexString())) lucky = new Types.ObjectId();
+    const docs = await PlayerModel.insertMany(
+      [...ids, lucky].map((_id, i) =>
+        player(`Player ${i}`, { _id, slug: `player-${i}`, tags: ["icon"] }),
+      ),
+    );
+    const res = await list({ limit: 100 });
+    const tagsById = new Map(
+      (res.body.data as { id: string; tags: string[] }[]).map((p) => [p.id, p.tags]),
+    );
+    for (const doc of docs) {
+      const expected = isInForm(doc.id as string) ? ["icon", IN_FORM_TAG] : ["icon"];
+      expect(tagsById.get(doc.id as string)).toEqual(expected);
+    }
+    expect(await PlayerModel.countDocuments({ tags: IN_FORM_TAG })).toBe(0);
   });
 
   it("returns an empty page when nothing matches", async () => {

@@ -10,8 +10,9 @@ import {
   REQUIRED_COLUMNS,
   type SeedPlayer,
 } from "../src/scripts/seed/fc24.js";
+import { cardRules } from "../src/scripts/seed/cardRules.js";
 import { createImageResolver } from "../src/scripts/seed/images.js";
-import { importPlayers } from "../src/scripts/seed/importPlayers.js";
+import { applyCardRules, importPlayers } from "../src/scripts/seed/importPlayers.js";
 import { nationCode } from "../src/scripts/seed/nations.js";
 import { createSportsDbClient, matchCandidate } from "../src/scripts/seed/sportsDb.js";
 import { useTestDb } from "./helpers/db.js";
@@ -136,6 +137,7 @@ describe("mapRow", () => {
         rating: 90,
         stats: { pac: 80, sho: 87, pas: 90, dri: 94, def: 33, phy: 64 },
         price: priceFor(90),
+        tags: [],
         dob: "1987-06-24",
         fullName: "Lionel Andrés Messi Cuccittini",
       },
@@ -184,6 +186,28 @@ describe("mapRow", () => {
   it("lists missing columns", () => {
     expect(missingColumns(["player_id", "overall"])).toContain("short_name");
     expect(missingColumns(Object.keys(fcRow()))).toEqual([]);
+  });
+});
+
+describe("cardRules", () => {
+  it.each([
+    [{ rating: 90, age: 36, potential: 90 }, "marble", ["icon"]],
+    [{ rating: 85, age: 33, potential: 85 }, "marble", ["icon"]],
+    [{ rating: 84, age: 35, potential: 84 }, undefined, []], // old but below the bar
+    [{ rating: 79, age: 20, potential: 89 }, "frost", ["future-star"]], // growth 10
+    [{ rating: 86, age: 20, potential: 92 }, "frost", ["future-star"]], // growth 6, potential 90+
+    [{ rating: 80, age: 21, potential: 87 }, undefined, []], // growth 7, potential < 90
+    [{ rating: 75, age: 22, potential: 88 }, undefined, []], // too old to be a future star
+    [{ rating: 90 }, undefined, []], // no age in the data
+  ])("%o → %s", (input, cardVariant, tags) => {
+    expect(cardRules(input)).toEqual({ ...(cardVariant && { cardVariant }), tags });
+  });
+
+  it("is applied by mapRow from the age and potential columns", () => {
+    const icon = mapRow(fcRow({ age: "36", potential: "90" }));
+    expect(icon.ok && icon.player).toMatchObject({ cardVariant: "marble", tags: ["icon"] });
+    const tier = mapRow(fcRow({ age: "28", potential: "92" }));
+    expect(tier.ok && tier.player.cardVariant).toBeUndefined();
   });
 });
 
@@ -346,6 +370,36 @@ describe("importPlayers", () => {
     const after = await PlayerModel.findOne({ slug: messi.slug }).lean();
     expect(after?._id.equals(before?._id)).toBe(true);
     expect(after?.rating).toBe(91);
+  });
+
+  it("stores card rules and drops a variant the player no longer earns", async () => {
+    const resolveImage = async () => "https://img.test/x.png";
+    const icon = seedPlayer({ cardVariant: "marble", tags: ["icon"] });
+    await importPlayers([icon], { resolveImage });
+    expect(await PlayerModel.findOne({ slug: icon.slug }).lean()).toMatchObject({
+      cardVariant: "marble",
+      tags: ["icon"],
+    });
+
+    await importPlayers([seedPlayer()], { resolveImage });
+    const after = await PlayerModel.findOne({ slug: icon.slug }).lean();
+    expect(after?.cardVariant).toBeUndefined();
+    expect(after?.tags).toEqual([]);
+  });
+
+  it("re-applies card rules alone with applyCardRules (--cards-only)", async () => {
+    const messi = seedPlayer();
+    await importPlayers([messi], { resolveImage: async () => "https://img.test/m.png" });
+
+    const result = await applyCardRules([
+      { ...messi, rating: 1, cardVariant: "marble", tags: ["icon"] },
+      seedPlayer({ slug: "not-seeded-1" }),
+    ]);
+    expect(result).toEqual({ matched: 1, modified: 1 });
+    const stored = await PlayerModel.findOne({ slug: messi.slug }).lean();
+    expect(stored).toMatchObject({ cardVariant: "marble", tags: ["icon"], rating: 90 });
+    expect(stored?.imageUrl).toBe("https://img.test/m.png");
+    expect(await PlayerModel.countDocuments()).toBe(1);
   });
 
   it("rejects invalid players before writing anything in the batch", async () => {

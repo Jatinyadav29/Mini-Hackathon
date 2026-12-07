@@ -1,4 +1,10 @@
-import { POSITIONS, toSearchName, type Position } from "../../modules/players/player.constants.js";
+import {
+  POSITIONS,
+  toSearchName,
+  type CardVariant,
+  type Position,
+} from "../../modules/players/player.constants.js";
+import { cardRules } from "./cardRules.js";
 import type { CsvRecord } from "./csv.js";
 import { nationCode } from "./nations.js";
 
@@ -27,6 +33,8 @@ export const REQUIRED_COLUMNS = [
   "long_name",
   "player_positions",
   "overall",
+  "potential",
+  "age",
   "dob",
   "league_name",
   "club_name",
@@ -48,6 +56,9 @@ export interface SeedPlayer {
   rating: number;
   stats: { pac: number; sho: number; pas: number; dri: number; def: number; phy: number };
   price: number;
+  /** From `cardRules` (Icon → marble, Future Star → frost); unset for everyone else. */
+  cardVariant?: CardVariant;
+  tags: string[];
   /** YYYY-MM-DD, used to match the player on TheSportsDB. */
   dob: string;
   /**
@@ -158,6 +169,7 @@ export function mapRow(row: CsvRecord): MapResult {
   ];
 
   const sourceId = row.player_id ?? "";
+  const card = cardRules({ rating, age: int(row.age), potential: int(row.potential) });
   return {
     ok: true,
     player: {
@@ -172,6 +184,8 @@ export function mapRow(row: CsvRecord): MapResult {
       rating,
       stats: { pac, sho, pas, dri, def, phy },
       price: priceFor(rating),
+      ...(card.cardVariant && { cardVariant: card.cardVariant }),
+      tags: card.tags,
       dob: row.dob?.trim() ?? "",
       fullName: latinWords(row.long_name ?? ""),
     },

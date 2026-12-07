@@ -31,7 +31,13 @@ export default function DraftModeSlot({
   if (player) {
     return (
       <div className="relative">
-        <PlayerCard player={player} size="mini" fluid layoutId={`pack-${player.id}`} />
+        <PlayerCard
+          player={player}
+          variant={captain ? "halftone" : undefined}
+          size="mini"
+          fluid
+          layoutId={`pack-${player.id}`}
+        />
         {captain && (
           <span
             title="Captain"

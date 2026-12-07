@@ -1,12 +1,24 @@
 import { useMemo, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/app/hooks";
 import { useNavigate } from "react-router";
-import { setSlotPlayer, setSquadName, setFormation, resetDraft, clearDraft } from "../draftSlice";
+import {
+  setSlotPlayer,
+  setSquadName,
+  setFormation,
+  setCardTheme,
+  setCaptain,
+  resetDraft,
+  clearDraft,
+} from "../draftSlice";
 import { RotateCcw, Save, ShieldAlert } from "lucide-react";
 import type { PitchSlot, Player } from "@/types";
 import { getApiError } from "@/lib/api";
 import { MAX_SQUAD_CHEMISTRY } from "@/lib/chemistry";
-import { averageRating, squadChemistry, toSlots } from "@/lib/squad";
+import { averageRating, slotOf, squadChemistry, toSlots } from "@/lib/squad";
+import { formationSlots } from "@/lib/formation";
+import { resolveVariant } from "@/components/cards/cardVariants";
+import CardThemeMenu from "@/features/squads/components/CardThemeMenu";
+import CaptainMenu from "@/features/squads/components/CaptainMenu";
 import { useCreateSquad } from "@/features/squads/hooks/useCreateSquad";
 import FormationPicker from "@/components/pitch/FormationPicker";
 import PlayerPicker from "@/features/players/components/PlayerPicker";
@@ -18,6 +30,8 @@ export default function Draft() {
   const activeDraft = useAppSelector((state) => state.draft.activeDraft);
   const squadName = useAppSelector((state) => state.draft.squadName);
   const formation = useAppSelector((state) => state.draft.formation);
+  const cardTheme = useAppSelector((state) => state.draft.cardTheme);
+  const captainId = useAppSelector((state) => state.draft.captainId);
 
   const [activeSlot, setActiveSlot] = useState<PitchSlot | null>(null);
   const createSquad = useCreateSquad();
@@ -26,6 +40,10 @@ export default function Draft() {
 
   const totalRating = averageRating(Object.values(activeDraft));
   const chemistry = useMemo(() => squadChemistry(formation, activeDraft), [formation, activeDraft]);
+  // Keeper → attack, the pitch's order, for the captain list.
+  const onPitch = formationSlots(formation).flatMap((s) => activeDraft[s.id] ?? []);
+  const variantFor = (player: Player) =>
+    resolveVariant(player, { theme: cardTheme, captain: player.id === captainId });
 
   const handleSelectPlayer = (player: Player) => {
     if (!activeSlot) return;
@@ -36,7 +54,13 @@ export default function Draft() {
   // The Save button is disabled until all 11 slots are filled.
   const handleSaveSquad = () => {
     createSquad.mutate(
-      { name: squadName.trim() || "Custom XI", formation, slots: toSlots(activeDraft) },
+      {
+        name: squadName.trim() || "Custom XI",
+        formation,
+        slots: toSlots(activeDraft),
+        cardTheme,
+        captainSlot: slotOf(activeDraft, captainId),
+      },
       {
         onSuccess: () => {
           dispatch(clearDraft());
@@ -125,11 +149,21 @@ export default function Draft() {
 
         <FormationPicker value={formation} onChange={(f) => dispatch(setFormation(f))} />
 
+        <div className="flex flex-wrap items-center gap-2">
+          <CardThemeMenu value={cardTheme} onChange={(theme) => dispatch(setCardTheme(theme))} />
+          <CaptainMenu
+            players={onPitch}
+            value={captainId}
+            onChange={(id) => dispatch(setCaptain(id))}
+          />
+        </div>
+
         <DraftPitch
           formation={formation}
           picks={activeDraft}
           chemistry={chemistry}
           onPickSlot={setActiveSlot}
+          variantFor={variantFor}
         />
       </div>
 

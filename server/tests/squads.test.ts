@@ -89,6 +89,30 @@ describe("POST /squads", () => {
     expect(slots[0]?.player).not.toHaveProperty("searchName");
   });
 
+  it("defaults to the auto card theme with no captain", async () => {
+    const squad = await createSquad();
+    expect(squad.cardTheme).toBe("auto");
+    expect(squad).not.toHaveProperty("captainSlot");
+  });
+
+  it("stores a card theme and a captain in a filled slot", async () => {
+    const squad = await createSquad(alice.auth, { cardTheme: "nation", captainSlot: "st" });
+    expect(squad).toMatchObject({ cardTheme: "nation", captainSlot: "st" });
+  });
+
+  it.each([
+    [{ captainSlot: "lw" }, "body.captainSlot"], // an empty slot
+    [{ cardTheme: "halftone" }, "body.cardTheme"], // reserved for the captain
+    [{ cardTheme: "gold" }, "body.cardTheme"],
+  ])("rejects %o", async (overrides, path) => {
+    const res = await request(app)
+      .post(api)
+      .set("Authorization", alice.auth)
+      .send(squadBody(overrides));
+    expect(res.status).toBe(400);
+    expect(res.body.error.details.map((d: { path: string }) => d.path)).toContain(path);
+  });
+
   it("allows an empty squad", async () => {
     const squad = await createSquad(alice.auth, { slots: [] });
     expect(squad).toMatchObject({ slots: [], ovr: 0, chemistry: 0 });
@@ -270,6 +294,38 @@ describe("PATCH /squads/:id", () => {
     expect(res.status).toBe(200);
     expect(res.body.data).toMatchObject({ name: "Renamed", visibility: "public", ovr: 86 });
     expect(res.body.data.slots).toHaveLength(1);
+  });
+
+  it("changes the card theme and captain, and clears the captain with null", async () => {
+    const squad = await createSquad();
+    const patch = (body: Record<string, unknown>) =>
+      request(app).patch(`${api}/${squad.id}`).set("Authorization", alice.auth).send(body);
+
+    const themed = await patch({ cardTheme: "neon", captainSlot: "gk" });
+    expect(themed.status).toBe(200);
+    expect(themed.body.data).toMatchObject({ cardTheme: "neon", captainSlot: "gk", ovr: 89 });
+
+    expect((await patch({ captainSlot: "lw" })).status).toBe(400);
+
+    const cleared = await patch({ captainSlot: null });
+    expect(cleared.status).toBe(200);
+    expect(cleared.body.data).not.toHaveProperty("captainSlot");
+    expect(cleared.body.data.cardTheme).toBe("neon");
+  });
+
+  it("drops the captain when new slots empty their slot", async () => {
+    const squad = await createSquad(alice.auth, { captainSlot: "st" });
+    const patch = (body: Record<string, unknown>) =>
+      request(app).patch(`${api}/${squad.id}`).set("Authorization", alice.auth).send(body);
+
+    const moved = await patch({ slots: [{ slotId: "gk", player: keeper }] });
+    expect(moved.status).toBe(200);
+    expect(moved.body.data).not.toHaveProperty("captainSlot");
+
+    const kept = await patch({ name: "Still captained", captainSlot: "gk" });
+    expect(kept.body.data.captainSlot).toBe("gk");
+    const renamed = await patch({ name: "Renamed" });
+    expect(renamed.body.data.captainSlot).toBe("gk");
   });
 
   it("keeps OVR when only the name changes", async () => {

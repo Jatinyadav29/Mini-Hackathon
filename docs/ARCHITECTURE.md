@@ -48,9 +48,11 @@ docker-compose.yml  (Phase 4)
 // All have createdAt/updatedAt (RefreshToken: createdAt only). Serialised with `id`, no `_id`/`__v`.
 User      { _id, name, email (unique, lowercase), passwordHash? (select: false), googleId? (unique if set), avatar, emailVerified, coins }
 Player    { _id, slug (unique), name, nation, nationCode, league, club, positions: Position[] /* GK..ST, primary first */,
-            rating, stats: { pac, sho, pas, dri, def, phy }, price, imageUrl, cardVariant?, tags: string[] }
+            rating, stats: { pac, sho, pas, dri, def, phy }, price, imageUrl,
+            cardVariant? /* seed card rules: marble Icon, frost Future Star */, tags: string[] /* + 'in-form' added per response, weekly */ }
 Squad     { _id, owner, name, formation, slots: { slotId, player }[], ovr, chemistry, mode: 'free'|'draft'|'budget',
-            visibility: 'private'|'public', likesCount, remixedFrom?, createdAt, updatedAt }
+            visibility: 'private'|'public', cardTheme: 'auto'|CardVariant (not halftone), captainSlot? /* filled slot, renders halftone */,
+            likesCount, remixedFrom?, createdAt, updatedAt }
 Draft     { _id, owner, formation, picks: { slotId, candidates: ObjectId[], chosen? }[], status, seed, expiresAt }
 Like      { user, squad }               // unique compound index
 Comment   { user, squad, body, createdAt }

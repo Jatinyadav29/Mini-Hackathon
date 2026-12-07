@@ -1,4 +1,4 @@
-import type { Position } from "../players/player.constants.js";
+import { CARD_VARIANTS, type CardVariant, type Position } from "../players/player.constants.js";
 
 /** Formations from the Phase 2 plan. Slot ids for each are in `FORMATION_SLOTS` below. */
 export const FORMATIONS = ["4-3-3", "4-4-2", "4-2-3-1", "3-5-2", "4-1-2-1-2"] as const;
@@ -11,6 +11,18 @@ export const SQUAD_VISIBILITIES = ["private", "public"] as const;
 export type SquadVisibility = (typeof SQUAD_VISIBILITIES)[number];
 
 export const SQUAD_SIZE = 11;
+
+/**
+ * `Squad.cardTheme`: `auto` renders each player's own card (rules, then rating); any other value
+ * renders the whole squad in that design. Halftone is left out: it marks the captain.
+ */
+export const SQUAD_CARD_THEMES = [
+  "auto",
+  ...CARD_VARIANTS.filter(
+    (variant): variant is Exclude<CardVariant, "halftone"> => variant !== "halftone",
+  ),
+] as const;
+export type SquadCardTheme = (typeof SQUAD_CARD_THEMES)[number];
 
 /** Most squads one user can keep. `GET /squads/me` returns them all, unpaginated. */
 export const MAX_SQUADS_PER_USER = 100;

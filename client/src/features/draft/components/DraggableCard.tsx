@@ -3,17 +3,24 @@ import { motion } from "motion/react";
 import PlayerCard from "@/components/cards/PlayerCard";
 import { spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import type { PitchSlot, Player } from "@/types";
+import type { CardVariant, PitchSlot, Player } from "@/types";
 
 interface DraggableCardProps {
   slot: PitchSlot;
   player: Player;
+  variant?: CardVariant;
   flight: boolean;
   onSelect: () => void;
 }
 
 /** The card itself: drag handle (pointer, touch hold, or Space/Enter), click to replace. */
-export default function DraggableCard({ slot, player, flight, onSelect }: DraggableCardProps) {
+export default function DraggableCard({
+  slot,
+  player,
+  variant,
+  flight,
+  onSelect,
+}: DraggableCardProps) {
   const { setNodeRef, listeners, attributes, isDragging } = useDraggable({
     id: player.id,
     data: { slotId: slot.id },
@@ -35,6 +42,7 @@ export default function DraggableCard({ slot, player, flight, onSelect }: Dragga
     >
       <PlayerCard
         player={player}
+        variant={variant}
         size="mini"
         fluid
         layoutId={flight ? `pitch-${player.id}` : undefined}

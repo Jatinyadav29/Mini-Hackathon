@@ -224,7 +224,13 @@ export async function finishDraft(id: string, userId: string, body: FinishBody) 
   if (!closed) throw stateError("This draft isn't in progress");
 
   try {
-    const squad = await createSquad(userId, { ...body, formation, slots }, "draft");
+    // The draft's captain leads the squad too (their card renders as halftone).
+    const captainSlot = draft.picks.find((p) => hex(p.chosen) === hex(draft.captain))?.slotId;
+    const squad = await createSquad(
+      userId,
+      { ...body, cardTheme: "auto", formation, slots, ...(captainSlot && { captainSlot }) },
+      "draft",
+    );
     closed.squad = squad._id;
     await closed.save();
     return squad;

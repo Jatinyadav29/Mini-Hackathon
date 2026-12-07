@@ -20,6 +20,19 @@ describe("resolveVariant", () => {
     expect(resolveVariant({ rating: 50, cardVariant: "neon" })).toBe("neon");
   });
 
+  it("shows this week's In-Form players as neon, below a stored variant", () => {
+    expect(resolveVariant({ rating: 70, tags: ["in-form"] })).toBe("neon");
+    expect(resolveVariant({ rating: 88, cardVariant: "marble", tags: ["in-form"] })).toBe("marble");
+  });
+
+  it("puts the captain first, then the squad theme", () => {
+    const icon = { rating: 91, cardVariant: "marble" as const, tags: ["icon", "in-form"] };
+    expect(resolveVariant(icon, { theme: "nation", captain: true })).toBe("halftone");
+    expect(resolveVariant(icon, { theme: "frost" })).toBe("frost");
+    expect(resolveVariant(icon, { theme: "auto" })).toBe("marble");
+    expect(resolveVariant({ rating: 66 }, { theme: "auto", captain: false })).toBe("chrome");
+  });
+
   it("ignores a variant it doesn't know", () => {
     expect(resolveVariant({ rating: 88, cardVariant: "icon" as CardVariant })).toBe("prism");
     expect(resolveVariant({ rating: 88, cardVariant: "toString" as CardVariant })).toBe("prism");
