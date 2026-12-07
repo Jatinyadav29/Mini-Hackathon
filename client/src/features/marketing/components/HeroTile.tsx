@@ -153,7 +153,7 @@ export default function HeroTile({ signedIn, sessionPending, variants }: HeroTil
   );
 
   return (
-    <motion.div ref={rootRef} variants={variants} className="flex">
+    <motion.div ref={rootRef} variants={variants} data-tick className="flex">
       <HudPanel
         tone="volt"
         pad="none"

@@ -1,9 +1,11 @@
 import { configureStore } from "@reduxjs/toolkit";
 import draftReducer from "@/features/draft/draftSlice";
+import soundReducer from "@/features/sound/soundSlice";
 
 export const store = configureStore({
   reducer: {
     draft: draftReducer,
+    sound: soundReducer,
   },
 });
 

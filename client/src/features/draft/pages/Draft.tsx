@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { playCue } from "@/features/sound/engine";
 import { useAppDispatch, useAppSelector } from "@/app/hooks";
 import { useNavigate } from "react-router";
 import {
@@ -59,6 +60,7 @@ export default function Draft() {
   const handleSelectPlayer = (player: Player) => {
     if (!activeSlot) return;
     dispatch(setSlotPlayer({ slotId: activeSlot.id, player }));
+    playCue("confirm");
     setActiveSlot(null);
   };
 
@@ -74,6 +76,7 @@ export default function Draft() {
       },
       {
         onSuccess: () => {
+          playCue("confirm");
           dispatch(clearDraft());
           navigate("/collection");
         },

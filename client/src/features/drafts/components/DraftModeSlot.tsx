@@ -49,10 +49,12 @@ export default function DraftModeSlot({
 
   return (
     <motion.button
+      data-tick
       type="button"
       onClick={onOpen}
       disabled={opening || blocked}
-      aria-label={packOpen ? `Show the ${slot.label} pack` : `Open a pack for ${slot.label}`}
+      // Starts with the visible position code (WCAG 2.5.3, label in name).
+      aria-label={`${packOpen ? "Show" : "Open"} ${slot.posCode} pack, ${slot.label}`}
       className="group relative block w-full cursor-pointer focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
       whileTap={{ scale: 0.95 }}
       transition={{ type: "spring", ...spring.press }}

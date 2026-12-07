@@ -1,8 +1,10 @@
+import { CountUp } from "@/components/ui/CountUp";
 import { HudPanel } from "@/components/ui/HudPanel";
 import { Meter } from "@/components/ui/Meter";
 import { StatReadout } from "@/components/ui/StatReadout";
 import { MAX_SQUAD_CHEMISTRY } from "@/lib/chemistry";
 import { SQUAD_SIZE, type LineRating } from "../squadStats";
+import SquadRank from "./SquadRank";
 
 interface SquadHudProps {
   formation: string;
@@ -16,6 +18,7 @@ interface SquadHudProps {
 /**
  * The builder's squad stats HUD (DESIGN.md side panel): OVR and chemistry readouts, then
  * chemistry and completion meters and a rating meter per line. The screen's feature panel.
+ * The squad rank sits on top and plays the Rank up moment; the OVR counts to each new value.
  */
 export default function SquadHud({
   formation,
@@ -35,8 +38,9 @@ export default function SquadHud({
       aria-label="Squad stats"
       className={className}
     >
+      <SquadRank ovr={ovr} className="mb-4 border-b border-line pb-4" />
       <div className="grid grid-cols-3 gap-3 lg:grid-cols-2">
-        <StatReadout label="OVR" value={ovr > 0 ? ovr : "--"} tone="gold" />
+        <StatReadout label="OVR" value={ovr > 0 ? <CountUp value={ovr} /> : "--"} tone="gold" />
         <StatReadout
           label="Chemistry"
           value={<span data-testid="chemistry-total">{chemistry}</span>}

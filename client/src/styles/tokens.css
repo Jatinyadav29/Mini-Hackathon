@@ -450,6 +450,10 @@
 :where(.hud-shine-host:hover, .hud-shine-host:focus-visible) .hud-shine {
   animation: hud-shine var(--dur-sweep) var(--ease-glide);
 }
+/* Sweep once as soon as the host mounts (rank up). Re-key the host to replay. */
+:where(.hud-shine-host[data-shine-once]) .hud-shine {
+  animation: hud-shine var(--dur-sweep) var(--ease-glide) 0.15s both;
+}
 
 /* Tabular figures for any number that changes or lines up. */
 @utility nums-tabular {

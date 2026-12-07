@@ -93,7 +93,8 @@ export default function PitchSlotCard({
             key="empty"
             type="button"
             onClick={onSelect}
-            aria-label={`Pick ${slot.label}`}
+            // Starts with the visible position code (WCAG 2.5.3, label in name).
+            aria-label={`Pick ${slot.posCode}, ${slot.label}`}
             className="group block w-full cursor-pointer rounded-[14cqi] focus-visible:outline-none"
             initial={{ opacity: 0, scale: 0.6 }}
             animate={{ opacity: 1, scale: 1 }}

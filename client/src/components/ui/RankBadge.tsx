@@ -26,6 +26,8 @@ type RankBadgeProps = {
   size?: keyof typeof SIZE;
   /** Rarity glow around the emblem (for the highlighted / newly earned rank). */
   glow?: boolean;
+  /** Sweep the shine once on mount (rank up); re-key the badge to replay it. */
+  shineOnce?: boolean;
   className?: string;
 };
 
@@ -36,7 +38,15 @@ const HEX = "[clip-path:polygon(25%_0,75%_0,100%_50%,75%_100%,25%_100%,0_50%)]";
  * in its ink, plus a label. Glow uses a filter drop-shadow, so it follows the
  * hexagon. Shines once on hover when it sits inside a focusable parent.
  */
-function RankBadge({ rank, level, label, size = "md", glow = false, className }: RankBadgeProps) {
+function RankBadge({
+  rank,
+  level,
+  label,
+  size = "md",
+  glow = false,
+  shineOnce = false,
+  className,
+}: RankBadgeProps) {
   const s = SIZE[size];
   const text = label === undefined ? RANK_LABEL[rank] : label;
   const style = {
@@ -48,6 +58,7 @@ function RankBadge({ rank, level, label, size = "md", glow = false, className }:
     <span
       data-slot="rank-badge"
       data-rank={rank}
+      data-shine-once={shineOnce || undefined}
       className={cn("hud-shine-host inline-flex items-center gap-2.5", className)}
       style={style}
       aria-label={level != null ? `${RANK_LABEL[rank]} ${level}` : RANK_LABEL[rank]}

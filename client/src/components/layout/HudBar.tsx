@@ -2,6 +2,7 @@ import { Link, NavLink, useLocation } from "react-router";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/features/auth/hooks/useSession";
+import SoundToggle from "@/features/sound/components/SoundToggle";
 import { spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { AUTH_PATHS, HUD_BAR_ITEMS } from "./navItems";
@@ -61,7 +62,8 @@ export default function HudBar() {
           </nav>
         )}
 
-        <div className="ml-auto flex items-center">
+        <div className="ml-auto flex items-center gap-2">
+          <SoundToggle />
           {user ? (
             <UserMenu user={user} />
           ) : (

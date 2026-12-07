@@ -54,7 +54,7 @@ export default function SquadTile({ squad, deleting, onDelete, variants }: Squad
   const filled = squad.slots.filter((s) => s.player).length;
 
   return (
-    <motion.li variants={variants} className="flex min-w-0">
+    <motion.li variants={variants} data-tick className="flex min-w-0">
       <article
         aria-labelledby={titleId}
         style={{ "--glow-c": `var(--rank-${rank})` } as CSSProperties}

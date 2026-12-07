@@ -76,12 +76,12 @@ export const ROADMAP: RoadmapPhase[] = [
     line: "Card designs, formations, chemistry, draft mode",
     status: "done",
   },
-  { id: "2.5", title: "UI v2", line: "The matchday menu redesign", status: "current" },
+  { id: "2.5", title: "UI v2", line: "The matchday menu redesign", status: "done" },
   {
     id: "3",
     title: "Community",
     line: "Public squads, likes, leaderboard, remix, budget mode",
-    status: "next",
+    status: "current",
   },
   { id: "4", title: "Live", line: "Multiplayer drafts, AI squad builder, CI", status: "next" },
 ];

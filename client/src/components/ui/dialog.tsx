@@ -59,7 +59,12 @@ function DialogContent({
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
-            <Button variant="ghost" className="absolute top-5 right-5" size="icon-sm">
+            <Button
+              variant="ghost"
+              className="absolute top-5 right-5"
+              size="icon-sm"
+              data-sound="back"
+            >
               <XIcon />
               <span className="sr-only">Close</span>
             </Button>
@@ -93,7 +98,9 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline">Close</Button>
+          <Button variant="outline" data-sound="back">
+            Close
+          </Button>
         </DialogPrimitive.Close>
       )}
     </div>

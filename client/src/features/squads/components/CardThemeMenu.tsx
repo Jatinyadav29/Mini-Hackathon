@@ -41,14 +41,13 @@ export default function CardThemeMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild disabled={disabled}>
-        <Button
-          variant="outline"
-          className={className}
-          aria-label={`Card theme: ${themeLabel(value)}`}
-        >
+        {/* Named by its visible text plus hidden context, so the name contains what's on
+            screen (WCAG 2.5.3, label in name). */}
+        <Button variant="outline" className={className}>
           <Palette data-icon="inline-start" aria-hidden />
-          <span className="text-muted-foreground">Cards</span>
+          <span className="text-muted-foreground">Cards</span>{" "}
           <span className="font-semibold">{themeLabel(value)}</span>
+          <span className="sr-only">, card theme</span>
           <ChevronDown data-icon="inline-end" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
