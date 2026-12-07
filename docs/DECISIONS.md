@@ -256,3 +256,11 @@ Phase 2 delivered working systems, but the result still reads as the v1 site wit
 - **Sounds:** optional, Web Audio (no new dependency), muted by default.
 - **Order:** direction first, so every later item builds on the same tokens and component language. Phase 3 starts after 2.5.
 
+### 040 — Visual direction v2: "Matchday menu" (2026-12-07)
+The first Phase 2.5 item. It **supersedes the visual parts of 025** (direction, surface values, radii, the "glows only on hover" wording) and the "Direction" section of the Phase 2 DESIGN.md. Kept from 025: night-blue base, brand blue + one volt CTA per screen, light from above, colour lives on cards.
+- **Game layer on the old base, not a new palette.** The references (R1 red/volt shooter, R4 navy gamestore, xbox) still argue for blue-black + volt. What made v1/v2 read as a website was shape, type and depth. So: chamfered HUD panels with lit rims, pressable keys with an underside, meters, a rank/rarity scale and a lit stage backdrop.
+- **Barlow Condensed as a third face** (`font-display`) for menu titles, game keys, HUD labels and readouts. Outfit has no italic and is wide, so `display-sport` faked the slant. Barlow has real italics and tabular figures, and loads through the existing Google Fonts `@import` (no npm dependency). Kodchasan stays on cards (no card changes), Outfit stays for reading. `display-sport` stays until Home v2, because the landing layout depends on Outfit's widths.
+- **Rank scale separate from card tiers.** Bronze/silver/gold/elite/legend are UI reward colours with AA inks. Tiers stay card art.
+- **Chamfer rules.** `clip-path` clips rings, shadows and filters. Big shapes put the chamfer on background layers (focus outline outside, glow on a filter wrapper). Small self-chamfered controls (shadcn keys, badges, tab cells) use inset focus rings and a brightness hover. Outline/ghost buttons and inputs stay rounded.
+- **shadcn sizes frozen.** Primitives changed look only (same heights/paddings/fonts), so un-migrated pages keep their layout. This was checked box by box against `main`. `GameButton` is the big main-action key; shadcn `Button` is the everyday control in the same key language.
+- **Two critic rounds, then stop.** Critics kept asking for hero art and atmosphere. Those come with real page content in the later 2.5 items, not with the foundation.

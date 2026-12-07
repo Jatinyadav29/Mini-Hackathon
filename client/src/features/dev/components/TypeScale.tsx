@@ -18,7 +18,7 @@ const TypeScale = () => (
             utility,
             "min-w-0 text-fg",
             utility === "text-micro" && "text-dim uppercase",
-            utility === "text-stat" && "nums-tabular",
+            (utility === "text-stat" || utility.startsWith("text-readout")) && "nums-tabular",
           )}
         >
           {sample}

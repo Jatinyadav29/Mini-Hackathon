@@ -1,192 +1,241 @@
 # Design System
 
-> **UI v2 in progress (Phase 2.5, DECISIONS 039).** The "Direction" and token sections below are rewritten by the first 2.5 item, toward a more modern, gamified look: HUD panels, rarity glows, game-menu layouts, punchy game-style buttons and motion. Until then this file describes the Phase 2 look.
+## Direction (v2): "Matchday menu"
+The app should feel like the menu of a polished sports game, not a website. You land in a lobby and pick a mode from big tiles. Every screen has a HUD: status up top, panels with lit edges, meters that fill, ranks that glow. It is built on the Phase 2 base ("stadium at night": blue-tinted blacks, floodlit edges, cards as the hero), which the references still support, with a game layer on top. Decided in DECISIONS 040. It replaces the visual parts of 025.
 
-## Direction
-"Stadium at night": blue-tinted blacks, floodlit edges, crisp type, cards as the hero. Premium and game-like, but readable and fast. Evolves v1's black + blue identity.
+Principles:
+- **Screens, not pages.** Each route is a screen with one job: a menu hub, a builder, a pack opening. Build it from panels on a dark stage, not from long scrolling sections (R4, R2). Marketing-style section stacks stay on the landing page only.
+- **HUD language.** Containers are `HudPanel`s: the top-left and bottom-right corners are cut (chamfered), a 1px rim is lit from the top-left, and a short tone rail sits by the cut corner. Labels are condensed caps (`hud-label`). Numbers are big condensed readouts (`StatReadout`), never body text (R1 stat stack).
+- **Pressable keys.** Everything you press is a key: chamfered, a gradient face over a darker underside. The main action is a `GameButton`: condensed italic caps, lifts and shines on hover, sinks on press. Use one volt key per screen and make the rest brand or secondary (R1, xbox). Everyday controls are shadcn `Button`s in the same key language, at their old sizes.
+- **Reward colour is earned.** The rank scale (bronze → legend) and its glows mark progress and rarity only: rank badges, meters, a newly earned tier. The chrome stays blue and neutral so cards and ranks carry the colour (C1 card-art grid).
+- **Light from above, glow on intent.** Panels float on a lit stage (`bg-stage`: floodlight, key light, vignette). Every raised surface has a top-edge highlight and a dark drop below. Glows appear only on hover, focus, selection and rarity, never as decoration.
+- **One feature per screen.** One panel leads each screen (`HudPanel feature`). It is a step brighter, with a tone-coloured rim and a blue key light, so the panels don't all carry the same weight.
+- **Motion that answers.** Everything you press responds within 80ms: lift, sink, rail snap, meter fill. Big sequences (pack reveal, walkout) stay skippable.
 
-Locked in Phase 2 (DECISIONS 025):
-- **Night, not void.** Every background layer is a blue-tinted near-black, so the brand blue looks lit rather than pasted on (R4, shortwave). Layers are told apart by lightness; hairlines only where two layers touch.
-- **One blue, one volt.** Electric blue is the brand (selection, links, focus, secondary CTAs). Volt yellow-green is the accent for *the one thing to press* on a screen (Start draft, Confirm pick) and for "live/new". Never two volt CTAs side by side (R1, xbox, beardmeatsfood).
-- **Light comes from above.** Elevated surfaces get a 1px top highlight (`inset 0 1px 0`) and a dark drop. Page and overlays can carry the `floodlight` wash. Glows are for hover/selected only, never decoration.
-- **Words in Outfit, numbers in Kodchasan.** Big moments use `display-sport` (heavy, uppercase, slanted) instead of a new font.
-- **Colour lives on the cards.** Chrome stays blue/neutral so the tier colours (bronze → obsidian) carry rarity.
+What v2 does *not* do: purple gradients, glowing orbs, decorative particles, monospace caps, fake 3D chrome. Brand blue and volt stay (025).
 
-Source of truth for values: `client/src/styles/tokens.css` (CSS), `client/src/lib/motion.ts` (JS motion). Change the doc and the file together. Dev preview: `/dev/design` (dev server only) shows every token, live contrast ratios and every primitive; `/dev/cards` shows every card variant × size with toggles.
+Source of truth for values: `client/src/styles/tokens.css` (CSS) and `client/src/lib/motion.ts` (JS motion). Change the doc and the file together. Dev preview: `/dev/design` (dev server only) shows every token, live contrast, the HUD components, the layout pattern demos and every primitive. `/dev/cards` shows every card variant × size.
 
 ## Colour (dark only)
 ### Background layers
+v2 deepens the ramp slightly and makes it bluer, so panels read as lit glass over a night stage.
+
 | Token | Value | Utility | Use |
 |---|---|---|---|
-| `--bg` | `#070a12` | `bg-bg` | Page |
-| `--sunken` | `#04060b` | `bg-sunken` | Wells, inputs |
-| `--surface` | `#0f1626` | `bg-surface` | Panels, cards, nav |
-| `--surface-2` | `#172036` | `bg-surface-2` | Popovers, menus, dialogs, hover |
-| `--surface-3` | `#212c46` | `bg-surface-3` | Tooltips, selected, secondary buttons, skeletons |
-| `--line` | `rgb(255 255 255 / .08)` | `border-line` | Hairlines |
-| `--line-strong` | `rgb(255 255 255 / .14)` | `border-line-strong` | Inputs, popover edges |
-| `--floodlight` | radial wash from the top edge | `bg-floodlight` | Page, dialogs, sheets |
+| `--bg` | `#060a16` | `bg-bg` | Page base |
+| `--stage` | floodlight + volt bloom (low left) + blue key light (right) + vignette | `bg-stage` | Screen backdrop (fixed, includes `--bg`) |
+| `--sunken` | `#03060f` | `bg-sunken` | Wells, inputs, meter tracks, tab rails |
+| `--surface` | `#0c1428` | `bg-surface` | Panels, cards, nav |
+| `--surface-2` | `#131e3a` | `bg-surface-2` | Popovers, menus, dialogs, hover |
+| `--surface-3` | `#1b2a4e` | `bg-surface-3` | Tooltips, selected, secondary keys, skeletons, feature panel top |
+| `--glass` | `rgb(12 20 40 / .72)` | `bg-glass` | HUD over art or the pitch (with `backdrop-blur`) |
+| `--line` | `rgb(255 255 255 / .08)` | `border-line` | Hairlines inside panels |
+| `--line-strong` | `rgb(255 255 255 / .14)` | `border-line-strong` | Inputs |
+| `--hud-edge` | `rgb(111 155 255 / .32)` | `border-hud-edge` / `ring-hud-edge` | Panel rims, popover/dialog/sheet edges, active tab |
+| `--hud-edge-strong` | `rgb(111 155 255 / .7)` | `border-hud-edge-strong` | Lit corner of a rim, hover, focused inputs |
+| `--floodlight` | radial wash from the top edge | `bg-floodlight` | Dialogs, sheets, small stages |
 
 ### Text
 | Token | Value | Utility | Contrast (worst surface) |
 |---|---|---|---|
-| `--fg` | `#f2f5fb` | `text-fg` | 12.7 |
-| `--dim` | `#9aa4bc` | `text-dim` | 5.56 (AA) |
-| `--faint` | `#6b7591` | `text-faint` | 3.03: disabled text and ≥ 18px labels only |
+| `--fg` | `#f2f5fb` | `text-fg` | 12.9 |
+| `--dim` | `#9ba6c2` | `text-dim` | 5.80 (AA) |
+| `--faint` | `#6b7799` | `text-faint` | 3.18: disabled text and ≥ 18px labels only |
 
 ### Brand, accent, status
 | Token | Value | Utility | Notes |
 |---|---|---|---|
-| `--brand` | `#2a63f6` | `bg-brand` | Fill. White on it 4.98. (Was `#2f6bff`: 4.50, too close to the line.) |
-| `--brand-bright` | `#6b97ff` | `text-brand-bright` | Blue *text*, links, focus ring (`--ring`), glows. ≥ 4.95 on every surface |
+| `--brand` | `#2a63f6` | `bg-brand` | Fill. White on it: 4.98 |
+| `--brand-bright` | `#6f9bff` | `text-brand-bright` | Blue text, links, focus ring (`--ring`), rails, glows. ≥ 5.25 on every surface |
 | `--brand-deep` | `#14307a` | `bg-brand-deep` | Gradient floors |
+| `--brand-edge` | `#173a9e` | `bg-(--brand-edge)` | Underside of brand keys |
 | `--brand-soft` | `rgb(42 99 246 / .16)` | `bg-brand-soft` | Selected wash |
-| `--brand-fg` | `#ffffff` | `text-brand-fg` | Text on brand |
-| `--volt` | `#d4ff3a` | `bg-volt` | Accent fill. Dark ink only |
+| `--volt` | `#d4ff3a` | `bg-volt` | The one key to press; live/new. Dark ink only (16.7) |
+| `--volt-edge` | `#8fb300` | `bg-(--volt-edge)` | Underside of volt keys |
 | `--volt-soft` | `rgb(212 255 58 / .14)` | `bg-volt-soft` | Accent wash |
-| `--volt-fg` | `#0b1000` | `text-volt-fg` | Text on volt (16.7) |
-| `--success` | `#34d399` | `text-success` | |
-| `--warning` | `#fbbf24` | `text-warning` | |
-| `--danger` | `#fb7185` | `text-danger` | Danger *text*, invalid rings |
-| `--danger-solid` / `--danger-fg` | `#d61c45` / `#fff` | `bg-danger-solid` | Destructive buttons and badges (5.11) |
+| `--success` / `--warning` / `--danger` | `#34d399` / `#fbbf24` / `#fb7185` | `text-*` | Status text, toast rails, delta chips |
+| `--danger-solid` / `--danger-edge` | `#d61c45` / `#8f0f2c` | `bg-danger-solid` | Destructive keys (white on it: 5.11) |
 
-### Chemistry, pitch
-| Token | Value | Meaning |
-|---|---|---|
-| `--chem-0` | `#f87171` | No link |
-| `--chem-1` | `#fbbf24` | Weak |
-| `--chem-2` | `#a3e635` | Good |
-| `--chem-3` | `#34d399` | Perfect |
-| `--pitch` / `--pitch-stripe` | `#0b3a27` / `#0e4530` | Night pitch + mowing stripe |
-| `--pitch-line` | `rgb(255 255 255 / .16)` | Markings |
+### Rank and rarity (v2)
+The UI's reward scale. It is separate from the card tiers, which belong to card art. Each colour passes AA as text on every surface (worst: legend, 5.01 on `surface-3`), and each `-ink` passes AA on its colour as a fill.
 
-### Card tiers
-Base / highlight / ink per variant (`--tier-<id>`, `--tier-<id>-hi`, `--tier-<id>-ink`; utilities `bg-tier-<id>`). Colour only: frame shapes and materials come with each variant in `CARD_DESIGNS.md`. Ink on base is ≥ 5.35 for all ten.
-
-| Tier | Base | Highlight | Ink |
+| Rank | Colour | Ink | Ink on fill |
 |---|---|---|---|
-| forged | `#8a5a35` | `#d39a66` | `#fff3e6` |
-| chrome | `#9aa7bd` | `#e6ecf5` | `#0c111c` |
-| crown | `#d4aa45` | `#f6dc84` | `#1d1404` |
-| prism | `#d9b44a` | `#7fe3ff` (holo) | `#1d1404` |
-| obsidian | `#0c0c12` | `#d6b25e` (gold hairline) | `#f5e7c2` |
-| neon | `#0a0716` | `#22e3ff` + alt `#ff3df0` | `#eafcff` |
-| marble | `#efe9dd` | `#c9a24a` (gold vein) | `#1e1a14` |
-| frost | `#bfe3ff` | `#f2faff` | `#0b2236` |
-| nation | `#1e40af` | `#ffffff` | `#ffffff`: fallbacks. Real cards use `--n1`/`--n2`/`--n3`/`--nation-ink`, set inline from `nationPalette.ts` (ink = white or near-black, whichever passes AA on `--n1`) |
-| halftone | `#ffd23f` | `#ff4d4d` | `#0b0b0b` |
+| bronze | `#e09a5f` | `#1c0e04` | 8.04 |
+| silver | `#c5d0e0` | `#0c111c` | 12.1 |
+| gold | `#f7c948` | `#1a0f02` | 12.0 |
+| elite | `#3fe0ff` | `#04141a` | 11.9 |
+| legend | `#ff5fa8` | `#1a0610` | 6.92 |
+
+Utilities: `text-rank-*`, `bg-rank-*`, `Badge variant="gold"` and so on, `RankBadge rank="elite"`. Rarity glow: set `--glow-c` to a rank colour and use `shadow-glow-rank`. On clipped shapes, use a `drop-shadow` filter on a wrapper instead.
+
+### Chemistry, pitch, card tiers
+Unchanged from Phase 2: `--chem-0..3` (`#f87171` `#fbbf24` `#a3e635` `#34d399`), `--pitch` / `--pitch-stripe` / `--pitch-line`, and the ten `--tier-<id>` base / highlight / ink sets (see `tokens.css` and `CARD_DESIGNS.md`; ink on base is ≥ 5.35 for all ten). Card CSS reads surfaces from the tokens, so it picks up the v2 ramp automatically.
 
 ### shadcn/ui bridge
-shadcn's semantic names (`--background`, `--primary`, `--muted`, `--border`, `--ring`…) are mapped onto ours in `tokens.css`. Careful: shadcn's **`accent` is the subtle hover surface** (`--surface-3`). Our accent colour is **`volt`**.
+shadcn's semantic names (`--background`, `--primary`, `--muted`, `--border`, `--ring`…) map onto ours in `tokens.css`. Note that shadcn's **`accent` is the subtle hover surface** (`--surface-3`). Our accent colour is **`volt`**.
 
 ## Type
-Fonts: **Outfit** (`font-ui`, words) and **Kodchasan** (`font-num`, ratings, stats, prices, counters). Numbers that change or line up get `nums-tabular`. `font-sans` keeps Tailwind's default until pages migrate (redesign items switch them to `font-ui`).
+Three faces, each with one job:
 
-| Utility | Size / line-height / weight / tracking | Use |
+| Face | Utility | Job |
 |---|---|---|
-| `text-display` | clamp(44px → 72px) / 0.95 / 800 / -0.03em | Hero lines |
-| `+ display-sport` | 900, italic (synthesised), uppercase, -0.02em | Opt-in hero treatment, display sizes only |
-| `text-h1` | clamp(34px → 44px) / 1.05 / 700 / -0.02em | Page titles |
-| `text-h2` | 32 / 1.1 / 700 / -0.015em | Section titles |
-| `text-h3` | 24 / 1.2 / 600 / -0.01em | Panel, dialog and sheet titles |
-| `text-title` | 18 / 1.35 / 600 | Card/list titles, player names |
-| `text-body` | 16 / 1.55 | Body |
-| `text-small` | 14 / 1.45 | UI text, secondary copy |
-| `text-caption` | 12 / 1.4 / +0.01em | Meta |
-| `text-micro` | 11 / 1.3 / 600 / +0.08em | Stat labels (PAC, SHO…), uppercase |
-| `text-rating-xl` | Kodchasan 64 / 1 / 700 | `lg` card, detail drawer |
-| `text-rating` | Kodchasan 32 / 1 / 700 | `md` card rating, squad OVR |
-| `text-stat` | Kodchasan 15 / 1 / 600 | Stat values (tabular) |
+| **Barlow Condensed** (600–800, real italics 700–900) | `font-display`, `display-game`, `hud-label`, `text-readout*`, `text-menu` | Menu titles, game keys, HUD labels, readouts, section heads |
+| **Outfit** | `font-ui` | Words: body, UI text, inputs, menus, dialogs, shadcn buttons |
+| **Kodchasan** | `font-num` | Card ratings and stats only (cards are unchanged) |
+
+Why a new display face: game menus run on condensed, heavy caps (R1's headline, FK Screamer on ploy.ai, the tight labels on xbox.com). Outfit is a wide geometric sans with no italic, so Phase 2's `display-sport` had to fake the slant and still read as a website heading. Barlow Condensed is loaded from Google Fonts through the existing `@import`, so there is no npm dependency. It has real italics and tabular figures, and its 700 weight holds up as 13px HUD labels. Kodchasan stays on the cards, so no card changes. Outfit stays for reading. `display-sport` is kept until the landing page moves to v2, because its layout depends on Outfit's widths.
+
+| Utility | Spec | Use |
+|---|---|---|
+| `text-menu display-game` | Barlow clamp(48px → 96px) / 0.86 / 800 italic, uppercase | Menu screen titles ("Draft") |
+| `display-game` | Barlow 800 italic, uppercase | Pair with any size: tile titles, section heads, GameButton |
+| `text-readout` | Barlow 44 / 1 / 700, tabular | Big HUD numbers (OVR, chemistry) |
+| `text-readout-sm` | Barlow 24 / 1 / 700, tabular | Small readouts |
+| `hud-label` | Barlow 13 / 1 / 700 / +0.12em, uppercase | Labels over readouts, panel titles, HUD bar nav |
+| `text-display` (+ `display-sport`) | Outfit clamp(44 → 72) / 0.95 / 800 | Landing hero (until Home v2) |
+| `text-h1` / `h2` / `h3` | Outfit 34–44 / 32 / 24 | Page, section, dialog titles |
+| `text-title` | Outfit 18 / 1.35 / 600 | Player names, list titles |
+| `text-body` / `small` / `caption` | Outfit 16 / 14 / 12 | Reading, UI text, meta |
+| `text-micro` | Outfit 11 / 600 / +0.08em | Card stat labels |
+| `text-rating-xl` / `rating` / `stat` | Kodchasan 64 / 32 / 15 | Card numbers |
+
+`font-sans` keeps Tailwind's default until pages migrate (each page's v2 item switches it).
 
 ## Spacing, layout
-- 4px grid: Tailwind's spacing scale unchanged (`p-1` = 4px).
-- `--space-gutter`: `clamp(16px, 4vw, 32px)`, page side padding (`px-(--space-gutter)`).
-- `--space-section`: `clamp(72px, 10vw, 140px)`, vertical rhythm between page sections.
-- `max-w-page`: 80rem / 1280px content column.
-- Breakpoints: Tailwind defaults (`sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536) plus **`xs` 480**. Mobile-first. Pitch view: full-width on mobile with mini cards; side picker panel on `lg+`.
+- 4px grid: Tailwind's spacing scale is unchanged.
+- `--space-gutter`: `clamp(16px, 4vw, 32px)`, screen side padding. `--space-section`: `clamp(72px, 10vw, 140px)`, landing only.
+- `max-w-page`: 80rem / 1280px. Breakpoints: Tailwind defaults plus **`xs` 480**. Mobile-first.
 
-## Radii
+### Layout patterns (v2)
+Each pattern has a demo under "Layouts" on `/dev/design`. Pages adopt them in their own Phase 2.5 items.
+
+- **HUD bar** (App shell v2): a sticky 56px glass strip. Left: the wordmark in `display-game`. Middle: three or four nav items as `hud-label`s, with a volt rail under the active one. Right: player status (coins as a gold readout, a `RankBadge` emblem, avatar). No About link; About moves to the footer.
+- **Menu hub** (Home v2): a two-column grid on `lg`. The left column holds one hero tile (`HudPanel feature`) for the main mode: a `text-menu` title, a one-line pitch, the volt `GameButton`, and a fan of cards with a gold glow over faint pitch markings. The right column holds the secondary tiles: an icon well, a `display-game` title and one line of copy. Locked modes show a lock and "Coming soon". Tiles boot in with the menu stagger. Mobile: one column, hero first, a smaller fan under the copy.
+- **Side panel** (builder, draft): the squad HUD sits beside the pitch on `lg+` (320px) and above it on mobile. It holds two readouts (OVR, chemistry), then meters (chemistry, completion, line ratings). The picker and detail views stay right-side sheets.
+- **Mobile bottom tabs** (below `md`): a glass bar with four tabs (Home, Build, Draft, Squads). The main mode sits raised in the middle as a chamfered volt key. The active tab gets a brand-bright icon and a rail on the bar's top edge. Respect `env(safe-area-inset-bottom)`.
+- **Stage**: every screen sits on `bg-stage`. Panels float on it with `gap-4`/`gap-5`. No full-width bands.
+
+## Shape
+### Radii
+Sharper than Phase 2: more like a game, less like an app.
+
 | Utility | Value | Use |
 |---|---|---|
-| `rounded-chip` | 6px | Badges, tags |
-| `rounded-control` | 10px | Buttons, inputs, menu items, tabs (= shadcn `--radius`) |
-| `rounded-panel` | 14px | Cards, popovers, dialogs, menus |
-| `rounded-sheet` | 22px | Sheet inner edge, hero panels |
+| `rounded-chip` | 4px | Badges, tags |
+| `rounded-control` | 8px | Buttons, inputs, menu items, tabs (= shadcn `--radius`) |
+| `rounded-panel` | 12px | Unchamfered panels, popovers, dialogs, menus |
+| `rounded-sheet` | 18px | Sheet inner edge, phone frames |
 
-Tailwind's `rounded-sm/md/lg/xl` keep their stock values (legacy pages use them).
+### Chamfer
+`chamfer` cuts the top-left and bottom-right corners by `--cut` (default `--chamfer` 14px; `--chamfer-sm` 8px; shadcn keys 11px, badges 7px). `clip-path` clips everything outside the shape: focus rings, box-shadows and filters. So:
+- On a big shape (panel, GameButton), put the chamfer on **background layers**, not on the focusable element, and put glows on a wrapper as a `drop-shadow` filter.
+- On a small control that is chamfered itself (shadcn filled keys, tab cells, badges), draw the focus ring **inside** (`ring-inset`) and use a `brightness` filter instead of an outer glow on hover.
+- Outline and ghost buttons and inputs stay rounded. They are bordered wells, and a chamfer would cut their border.
 
-## Shadows and glows
+### Shadows and glows
 | Utility | Use |
 |---|---|
-| `shadow-e1` | Resting panels, inputs: top highlight + 1–2px drop |
-| `shadow-e2` | Menus, tooltips, active tab |
-| `shadow-e3` | Dialogs, sheets, toasts |
-| `shadow-glow` | Brand hover/selected (blue ring + bloom) |
-| `shadow-glow-volt` | Volt CTA hover |
-| `shadow-glow-gold` | Elite (90+) highlight |
-| `shadow-glow-danger` | Destructive hover |
-| `drop-shadow-glow` | Glowing text/icons (filter) |
+| `shadow-e1` / `e2` / `e3` | Resting panels and inputs / menus, tooltips, HUD bar / dialogs, sheets, toasts. Each has a 1px top highlight |
+| `shadow-glow` / `-volt` / `-danger` / `-gold` | Hover on unclipped brand / volt / destructive / elite elements |
+| `shadow-glow-rank` | Rarity glow tinted by `--glow-c` |
+| `drop-shadow-glow` | Glowing text and icons |
+
+`HudPanel` drops its shadow with a `drop-shadow` filter, so the shadow follows the chamfer. A filtered ancestor turns off `backdrop-filter` in its children, so don't nest a glass panel inside a solid one.
+
+## Components
+### shadcn/ui primitives (`components/ui/*.tsx`, restyled for v2)
+Sizes and paddings are unchanged from Phase 2, so pages keep their layout. Only the look changed.
+- **Button**: `default` (brand), `volt`, `secondary` and `destructive` are chamfered keys: a top-to-bottom gradient, a 1px top highlight and a 2px darker underside (`--*-edge`). Hover brightens and lifts the key 1px; press sinks it 1px. The focus ring is inset. `outline` (a sunken well whose border lights on hover), `ghost` and `link` stay rounded. Sizes: `sm` 32 / `default` 40 / `lg` 48.
+- **Badge**: chamfered chips. New rank variants: `bronze`, `silver`, `gold`, `elite`, `legend`. `outline` uses the HUD rim.
+- **Tabs**: the list is a chamfered sunken rail. The active tab is a raised, chamfered `surface-3` cell with a glowing brand-bright rail along its bottom edge. The `line` variant keeps the underline.
+- **Input**: a sunken well. The rim lights on hover and glows blue on focus.
+- **Dialog / Sheet**: HUD-rim edge plus a thin brand-bright light line along the top edge.
+- **Dropdown menu / Tooltip**: HUD-rim edge. The focused menu item gets a 2px brand rail on its left.
+- **Toast** (sonner): a status rail down the left edge in the success / info / warning / error colour, like a HUD notification.
+
+### v2 game primitives (`components/ui/`)
+- **`HudPanel`**: the container. Props: `title` and `meta` (a header in `hud-label`), `tone` (rail colour: brand, volt, gold, elite, legend, danger or none), `feature` (the leading panel), `glass`, `chamfer` (default true), `pad`. Two background layers (rim and fill) carry the chamfer, so content is never clipped.
+- **`GameButton`**: the main action. Props: `variant` (volt / brand / secondary / danger), `size` (md 44 / lg 56 / xl 64), `asChild` for router links. Condensed italic caps on a chamfered face over a 4px underside. A shine sweeps across on hover, and the face sinks on press. The focus outline sits 4px outside the shape. Disabled keys desaturate.
+- **`Meter`**: `role="meter"`, with a `hud-label` and readout header over a chamfered track. Props: `tone` (brand / volt / chem (red → green) / gold / elite / legend), optional `segments` (HUD cells), `size` (sm / md). The fill is a `scaleX` spring.
+- **`RankBadge`**: a faceted metal hexagon in the rank colour, with a specular top band and the level in the rank's ink, plus a label. `glow` adds a rank-coloured `drop-shadow`. It has `role="img"`, named like "Gold 3".
+- **`StatReadout`**: a `hud-label` over a big condensed number. Optional `unit`, `delta` (a green + chip or a red − chip) and `tone`.
 
 ## Z-index
-Use as `z-(--z-<name>)`: `base` 0 · `raised` 10 · `sticky` 20 · `nav` 30 · `overlay` 40 · `modal` 50 (dialog, sheet) · `popover` 60 (menus, so they work inside dialogs) · `toast` 70 · `tooltip` 80.
+Use as `z-(--z-<name>)`: `base` 0 · `raised` 10 · `sticky` 20 · `nav` 30 · `overlay` 40 · `modal` 50 · `popover` 60 · `toast` 70 · `tooltip` 80.
 
-## Motion tokens
+## Motion (v2)
+### Tokens
 | Token | CSS | JS (`lib/motion.ts`) | Use |
 |---|---|---|---|
-| instant | `--dur-instant` 80ms | `duration.instant` | Press feedback |
-| fast | `--dur-fast` 150ms | `duration.fast` | Hover, menus |
+| instant | `--dur-instant` 80ms | `duration.instant` | Press / lift of keys |
+| fast | `--dur-fast` 150ms | `duration.fast` | Hover, menus, rail fade |
 | base | `--dur-base` 250ms | `duration.base` | Enter/exit, dialogs |
-| slow | `--dur-slow` 350ms | `duration.slow` | Sheets, larger moves |
+| slow | `--dur-slow` 350ms | `duration.slow` | Sheets, menu tiles booting |
 | slower | `--dur-slower` 600ms | `duration.slower` | Chemistry lines, showcases |
 | count | `--dur-count` 800ms | `duration.count` | Number counters |
+| sweep | `--dur-sweep` 1100ms | `duration.sweep` | Shine across a key or badge |
 
-Easings (`ease-*` utilities and `ease.*` in JS): **glide** `cubic-bezier(.16,1,.3,1)` default enter · **swift** `(.25,1,.5,1)` hover/UI · **surge** `(.76,0,.24,1)` big in-out moves · **pop** `(.34,1.56,.64,1)` overshoot (badges, reveal thud).
+Easings (`ease-*` / `ease.*`): **glide** `(.16,1,.3,1)`, the default enter · **swift** `(.25,1,.5,1)` for hover and UI · **surge** `(.76,0,.24,1)` for big moves · **pop** `(.34,1.56,.64,1)` for overshoot · **kick** `(.2,1.3,.35,1)` (v2) for rails and tiles snapping in.
 
-Springs (`spring.*` in `lib/motion.ts`): **press** 400/30 · **flight** 260/26 (card → slot) · **soft** 170/24 (panels) · **thud** 520/18 (90+ reveal). Stagger: `stagger.tight` 0.04s, `stagger.base` 0.08s.
+Springs (`spring.*`): **press** 400/30 · **flight** 260/26 (card → slot) · **soft** 170/24 (panels) · **thud** 520/18 (90+ reveal) · **snap** 600/38 (v2, tab rail and selection indicator) · **fill** 140/20 (v2, meters). Stagger: `tight` 0.04s, `base` 0.08s, `menu` 0.06s (v2).
 
-## Motion rules
-| Use | Tool | Duration / easing |
+### Signature animations
+| Moment | What moves | Tool, timing |
 |---|---|---|
-| Hover / press | Motion | `spring.press` |
-| Enter / exit | Motion `AnimatePresence` | `duration.base`–`slow`, `ease.glide` |
-| Card → slot | Motion `layoutId` | `spring.flight` |
-| Draft reveal, hero intro | GSAP timeline | 1.5–3s total, skippable |
-| Chemistry lines | Motion `pathLength` | `duration.slower`, `stagger.tight` |
-| Number counters | Motion `animate()` / AnimateNumber | `duration.count` |
-| Route change | Motion `AnimatePresence mode="wait"` (`AnimatedOutlet`) | out `fast` fade, in `base` glide fade + 12px rise |
+| Key press | The `GameButton` face lifts 2px on hover and sinks 4px onto its edge on press. A shine sweeps across once | CSS transform, `instant` + `swift`; shine `sweep` + `glide` |
+| Menu boot | Hub tiles and HUD panels rise 18px and fade in, one after another | Motion variants, `slow` + `glide`, `stagger.menu`; once per visit |
+| Meter fill | The fill grows from the left to its value and settles with a hint of overshoot. It re-animates when the value changes | Motion `scaleX`, `spring.fill` |
+| Rail snap | The active tab or nav rail slides to the new item | Motion `layoutId`, `spring.snap` |
+| Rank up | The emblem pops (`pop`), its glow blooms, a shine sweeps across, and the readout counts up | Motion + CSS, ~1.2s, skippable |
+| Pack reveal, walkout | Unchanged (GSAP, 1.5–3s, Skip) | |
+| Route change | Unchanged (`AnimatedOutlet`) | |
 
-- Animate only `transform`, `opacity`, `filter`. Add `will-change` only while animating. shadcn primitives were narrowed from `transition-all` accordingly; colour/shadow changes on hover snap.
-- `prefers-reduced-motion`: one `<MotionConfig reducedMotion="user">` at the root (`main.tsx`), so every Motion animation and `useReducedMotionConfig()` follow the OS; nested configs only add transitions. Read it with `useReducedMotionConfig()` (not `useReducedMotion()`, which ignores a forced config like `/dev/cards`'). Start `initial` values in place when reduced, or the first frame shows the offset. CSS idle pulses (`animate-pulse/ping/bounce`) stop; spinners keep turning. No tilt, no holo movement, no reveal sequence (cards appear instantly face-up), fades only. Use `useReducedMotion()` and `gsap.matchMedia()`. `tokens.css` already pins tw-animate-css's enter/exit scale/translate/rotate to identity under reduced motion, so every shadcn zoom/slide becomes a plain fade.
-- Every long sequence has a **Skip** button.
-- Pause expensive effects (holo, particles) for off-screen cards (IntersectionObserver).
-- Touch devices: no pointer tilt. Use a slow auto-shimmer instead (optional gyro later).
-- Budget: 60fps on a mid-range Android. Max ~2 cards with full holo animating at once.
+### Sound cues (planned for the Motion + feel pass)
+A Web Audio synth: no files and no dependency. Sound is **muted by default**, with a toggle in the HUD bar (DECISIONS 039). Cues are short and quiet (under 150ms, about −18 dB):
+- **tick** on hover or focus of a menu tile
+- **press** (a low thump) on a GameButton
+- **confirm** (two rising notes) on save or pick
+- **back** (a falling note) on close
+- **reveal** (a whoosh plus a chime that varies with rarity) on card flips
+- **rank-up** fanfare
 
-## UI primitives
-shadcn/ui (Radix) in `client/src/components/ui/`: button (`default` blue, `volt`, `secondary`, `outline`, `ghost`, `destructive`, `link`; sizes `sm` 32 / `default` 40 / `lg` 48), badge (incl. `volt`), dialog, sheet, tabs (`default`, `line`), tooltip, input, skeleton, dropdown-menu, sonner. They are our files: edit them, but keep shadcn's structure so `npx shadcn add` diffs stay readable. Mount `<TooltipProvider>` and `<Toaster />` once at the root when the first page uses them.
+Under `prefers-reduced-motion` there is no sound unless the user turned it on.
+
+### Rules
+- Animate only `transform`, `opacity` and `filter`. Add `will-change` only while animating. Colour and shadow changes snap.
+- `prefers-reduced-motion`: one `<MotionConfig reducedMotion="user">` at the root makes Motion skip transforms, so meters jump to their value and tiles only fade. In CSS, keys don't lift or sink (`motion-reduce:`), `.hud-shine` and idle pulses stop, spinners keep turning, and tw-animate-css enter/exit animations become plain fades (pinned in `tokens.css`). Cards: no tilt, no holo movement, and reveals appear face up. Read the setting with `useReducedMotionConfig()`, and start `initial` values in place when reduced.
+- Every long sequence has a **Skip**. Pause off-screen effects. Touch: no pointer tilt. Budget: 60fps on a mid-range Android, with at most about 2 full-holo cards animating.
 
 ## States
-Every data view has loading (skeleton shimmer), empty (glyph + CTA), and error (retry) states. Use `components/feedback`: `StatusView` (`tone` empty/error, `size` page/inline, a lucide glyph in a tinted ring that bobs when empty and pops in on error), `ApiErrorView` (a failed query: title from `errorTitle`, the API's message, Try again), `PageFallback` (lazy chunk / session restore, spinner after 400ms). Skeletons mirror the real layout (`SquadCardSkeleton`, `SquadViewerSkeleton`, `CardSkeleton`). Lottie stays planned for authored animations (DECISIONS 038).
+Every data view has loading (skeleton shimmer), empty (glyph + CTA) and error (retry) states, via `components/feedback` (`StatusView`, `ApiErrorView`, `PageFallback`). Skeletons mirror the real layout. Lottie is still planned (DECISIONS 038).
 
 ## Accessibility
-Keyboard-operable picker and pitch (dnd-kit keyboard sensor), visible focus rings (`ring-ring/60`, brand-bright), contrast AA on all text: `fg`, `dim`, `brand-bright`, `volt`, status and chemistry colours pass on every surface (live table at `/dev/design`); `faint` is disabled/large-only. Check every card variant too. `aria-label` on cards ("Mbappé, ST, 91 rated, France").
+- Keyboard: the picker and pitch are keyboard-operable.
+- Focus: rings are visible, in brand-bright (`ring-ring/60`). They are inset on chamfered controls; `GameButton` draws a 2px outline 4px outside its shape.
+- Contrast: all text meets AA. `fg`, `dim`, `brand-bright`, `volt`, and the status, chemistry and rank colours pass on every surface (see the live table on `/dev/design`). `faint` is for disabled or large text only.
+- Roles: `Meter` has `role="meter"` with its label as the name, and `RankBadge` has `role="img"`.
+- Never rely on colour alone: ranks carry a name or number, and chemistry carries a count.
 
 ## References
-What was taken from each source. Nothing copied: no assets, art, logos or code.
+What was taken from each source. Nothing was copied: no assets, art, logos or code. The mood-board images live in `reference images/` (gitignored).
 
-**Local mood board** (`reference images/`, gitignored):
-| Ref | Taken |
+**Local mood board**
+| Ref | Taken for v2 |
 |---|---|
-| R1: red/volt shooter landing | One acid-volt CTA on dark; condensed italic hero energy (→ `display-sport`); stat stack = small label over big number; hairline dividers |
-| R2: maroon game dashboard | Surfaces separated by lightness, not borders; large panel radii; a single warm hero accent |
-| R3: pastel light dashboard | Only the stat-card-with-sparkline idea for later dashboards. Light theme rejected |
-| R4: navy gamestore | Closest match: blue-tinted black, muted blue selection fill, bright-blue badge sparingly, centre card lifted with neighbours dimmed |
-| R5: card-art grid | Tier palette families (bronze, silver, gold, holo, black-gold, white-gold) on deep indigo. Colours only |
-| R6: character cards | Coloured edge rail and neon rim on the selected card; big name over art (ideas for card variants) |
-| R7: purple store | Flat near-black cards with icon chips on section heads; discount badge shape. Purple rejected |
+| R1: red/volt shooter landing | Condensed italic caps as the display voice (→ Barlow Condensed, `display-game`); one acid CTA key; the HUD stat stack, a small label over a big number (→ `StatReadout`); the event/prize mini-panels with thin rims (→ `HudPanel`) |
+| R2: maroon game dashboard | A screen built from panels on a dark stage; the "Your statistic" block with three small stats (→ side panel pattern); icon-rail navigation (→ bottom tabs) |
+| R3: pastel light dashboard | Only the idea of compact stat tiles, from its activity cards. Light theme and 3D mascots rejected |
+| R4: navy gamestore | Closest base: blue-black panels; left nav with a highlighted pill; a lifted centre card with dimmed neighbours (→ the menu hub hero tile with a card fan); the download progress bar (→ `Meter`) |
+| R7: purple store | Icon chips on section heads (→ tile icon wells); the "Pick a spending tier" blocks (→ big readout tiles); the discount badge shape. Purple rejected |
+| Auth A1 (blue split sign-up) | Step cards for multi-step flows; a strong blue CTA. For the auth item |
+| Auth A2 (dark split, glowing art) | A dark form beside art, a white primary on black. For the auth item |
+| Auth A3 (light 3D shapes) | Only the split layout. Light theme rejected |
+| C1: card-art grid | The rarity families (bronze, silver, gold, holo cyan, black-gold) → the colour logic of the rank scale. Colours only |
+| C2: character cards | The coloured edge rail on each card (→ the `HudPanel` tone rail); a big condensed name over art; a raised selected card with a rim glow (→ `HudPanel feature`) |
 
-**Inspo archive** (`get_design_system` on the three strongest):
-- **xbox.com**: dark charcoal with a single lime CTA (`#7dc40e`), 0/50px radii. Confirms volt-on-dark as a gaming CTA convention.
-- **shortwave.com**: `--primary #356AFF` on `--bg #0F0F16`, card `#161620`, `rgba(255,255,255,.12)` borders, three text-emphasis tiers. Basis for the blue-black ramp, white-alpha hairlines and the fg/dim/faint split.
-- **beardmeatsfood.co.uk**: neon `#e0ff00` on `#1a1a1a` with heavy display type. Volt paired with near-black and big type.
-- Also scanned: leonardo.ai, copilot.money (blue on indigo), lusion.co (stat blocks). Not used directly.
+**Inspo archive** (`recommend`; `search_screens` for game lobbies, HUD and futurist dashboards; `find_components` for stats; `compare`; `get_design_system` on the three closest). The archive has few game UIs, so these shaped type and colour more than layout:
+- **ploy.ai**: FK Screamer at 144px with 0.86 line-height over a dark image, small Geist body. The basis for a condensed display face with tight leading (`text-menu`, 0.86) and a plain sans for reading.
+- **xbox.com**: a charcoal stage, a lime `#7dc40e` key, radii of 0 or pill, tight caps labels. Confirms one acid key on dark as the gaming CTA, and sharper radii.
+- **nopan.com**: a cobalt `#237bf6` glow on an obsidian stage, isometric cards lit from above. The basis for blue rims lit from above (`--hud-edge`) and glow on the subject only.
+- Also compared: agentcard.sh (electric cobalt and pixel caps; too brutal), codepen.io and astro.build (dark panels with header strips), lusion.co (stat blocks). Not used directly.
