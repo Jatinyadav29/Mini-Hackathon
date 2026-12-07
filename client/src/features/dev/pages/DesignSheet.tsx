@@ -1,7 +1,12 @@
 import { Link } from "react-router";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { BRAND, CHEMISTRY, PITCH, STATUS, SURFACES, TEXT, TIERS } from "../designTokens";
+import { BRAND, CHEMISTRY, PITCH, RANKS, STATUS, SURFACES, TEXT, TIERS } from "../designTokens";
+import BottomTabsDemo from "../components/BottomTabsDemo";
+import HudBarDemo from "../components/HudBarDemo";
+import HudShowcase from "../components/HudShowcase";
+import MenuHubDemo from "../components/MenuHubDemo";
+import SidePanelDemo from "../components/SidePanelDemo";
 import ContrastTable from "../components/ContrastTable";
 import LayoutTokens from "../components/LayoutTokens";
 import MotionTokens from "../components/MotionTokens";
@@ -20,6 +25,8 @@ const INDEX = [
   ["motion", "Motion"],
   ["layout", "Layout"],
   ["contrast", "Contrast"],
+  ["hud", "HUD"],
+  ["layouts", "Layouts"],
   ["primitives", "Primitives"],
   ["cards", "Player card"],
 ] as const;
@@ -31,14 +38,15 @@ const INDEX = [
  */
 const DesignSheet = () => (
   <TooltipProvider delayDuration={150}>
-    <div className="min-h-svh bg-bg bg-floodlight bg-no-repeat font-ui text-body text-fg [color-scheme:dark]">
+    <div className="min-h-svh bg-stage font-ui text-body text-fg [color-scheme:dark]">
       <div className="mx-auto max-w-page px-(--space-gutter) pt-14 pb-24">
         <header className="mb-10 flex flex-wrap items-end justify-between gap-6">
           <div>
-            <h1 className="text-h1 text-fg">Design tokens</h1>
-            <p className="mt-3 max-w-xl text-dim">
-              Squad Draft Studio, stadium at night: blue-tinted blacks, floodlit edges, electric
-              blue for the brand and volt for the one thing to press. Source:{" "}
+            <p className="hud-label text-volt">Design system v2</p>
+            <h1 className="mt-3 display-game text-menu text-fg">Matchday menu</h1>
+            <p className="mt-4 max-w-xl text-dim">
+              A game menu, not a website: chamfered HUD panels with lit rims, pressable game keys,
+              meters and rank colours, on the stadium-at-night base. Source:{" "}
               <code>styles/tokens.css</code> and <code>docs/DESIGN.md</code>.
             </p>
           </div>
@@ -64,6 +72,7 @@ const DesignSheet = () => (
             <SwatchGrid label="Surfaces" tokens={SURFACES} />
             <SwatchGrid label="Text and lines" tokens={TEXT} />
             <SwatchGrid label="Brand and accent" tokens={BRAND} />
+            <SwatchGrid label="Rank and rarity" tokens={RANKS} />
             <SwatchGrid label="Status" tokens={STATUS} />
             <SwatchGrid label="Chemistry" tokens={CHEMISTRY} />
             <SwatchGrid label="Pitch" tokens={PITCH} />
@@ -84,7 +93,7 @@ const DesignSheet = () => (
           <Section
             id="type"
             title="Type"
-            description="Outfit for words, Kodchasan for numbers. Ratings and stats use tabular figures."
+            description="Barlow Condensed for menu titles, game keys, HUD labels and readouts. Outfit for words. Kodchasan stays on the cards. Numbers that change use tabular figures."
           >
             <TypeScale />
           </Section>
@@ -114,9 +123,32 @@ const DesignSheet = () => (
           </Section>
 
           <Section
+            id="hud"
+            title="HUD components"
+            description="The v2 game primitives in components/ui: GameButton, HudPanel, Meter, RankBadge, StatReadout."
+          >
+            <HudShowcase />
+          </Section>
+
+          <Section
+            id="layouts"
+            title="Layout patterns"
+            description="How screens are put together in v2: HUD bar, menu hub, side panel, mobile bottom tabs. Demos only; pages adopt them in their own Phase 2.5 items."
+          >
+            <div className="space-y-5">
+              <HudBarDemo />
+              <MenuHubDemo />
+              <div className="grid items-start gap-5 md:grid-cols-2">
+                <SidePanelDemo />
+                <BottomTabsDemo />
+              </div>
+            </div>
+          </Section>
+
+          <Section
             id="primitives"
             title="Primitives"
-            description="shadcn/ui (Radix), themed from the tokens. components/ui/*"
+            description="shadcn/ui (Radix), restyled for v2: keyed buttons, lit rims, rails on active tabs and menu items. components/ui/*"
           >
             <PrimitivesShowcase />
           </Section>

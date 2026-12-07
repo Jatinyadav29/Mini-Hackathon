@@ -28,14 +28,20 @@ const Toaster = ({ ...props }: ToasterProps) => {
         {
           "--normal-bg": "var(--surface-2)",
           "--normal-text": "var(--fg)",
-          "--normal-border": "var(--line-strong)",
+          "--normal-border": "var(--hud-edge)",
           "--border-radius": "var(--radius-panel)",
         } as CSSProperties
       }
       toastOptions={{
         classNames: {
           toast: "font-ui shadow-e3",
+          title: "font-semibold",
           description: "text-dim!",
+          // v2: a status rail down the left edge, like a HUD notification.
+          success: "shadow-[inset_3px_0_0_var(--success),var(--shadow-e3)]!",
+          info: "shadow-[inset_3px_0_0_var(--brand-bright),var(--shadow-e3)]!",
+          warning: "shadow-[inset_3px_0_0_var(--warning),var(--shadow-e3)]!",
+          error: "shadow-[inset_3px_0_0_var(--danger),var(--shadow-e3)]!",
         },
       }}
       {...props}

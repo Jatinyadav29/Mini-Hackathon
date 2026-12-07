@@ -11,6 +11,7 @@ export const SURFACES: ColorToken[] = [
   { name: "surface", utility: "bg-surface", note: "Panels, cards, nav" },
   { name: "surface-2", utility: "bg-surface-2", note: "Popovers, menus, hover" },
   { name: "surface-3", utility: "bg-surface-3", note: "Tooltips, selected" },
+  { name: "glass", utility: "bg-glass", note: "HUD over art (blurred)", translucent: true },
 ];
 
 export const TEXT: ColorToken[] = [
@@ -24,6 +25,13 @@ export const TEXT: ColorToken[] = [
     note: "Inputs, popover edges",
     translucent: true,
   },
+  { name: "hud-edge", utility: "border-hud-edge", note: "Panel rim", translucent: true },
+  {
+    name: "hud-edge-strong",
+    utility: "border-hud-edge-strong",
+    note: "Lit rim, hover, focus",
+    translucent: true,
+  },
 ];
 
 export const BRAND: ColorToken[] = [
@@ -33,6 +41,14 @@ export const BRAND: ColorToken[] = [
   { name: "brand-soft", utility: "bg-brand-soft", note: "Selected wash", translucent: true },
   { name: "volt", utility: "bg-volt", note: "Accent: CTAs, live" },
   { name: "volt-soft", utility: "bg-volt-soft", note: "Accent wash", translucent: true },
+];
+
+export const RANKS: ColorToken[] = [
+  { name: "rank-bronze", utility: "text-rank-bronze", note: "Rank 1" },
+  { name: "rank-silver", utility: "text-rank-silver", note: "Rank 2" },
+  { name: "rank-gold", utility: "text-rank-gold", note: "Rank 3" },
+  { name: "rank-elite", utility: "text-rank-elite", note: "Rank 4" },
+  { name: "rank-legend", utility: "text-rank-legend", note: "Rank 5" },
 ];
 
 export const STATUS: ColorToken[] = [
@@ -82,6 +98,11 @@ export const CONTRAST_TEXT = [
   "chem-1",
   "chem-2",
   "chem-3",
+  "rank-bronze",
+  "rank-silver",
+  "rank-gold",
+  "rank-elite",
+  "rank-legend",
 ];
 
 /** Text-on-fill pairs: [text var, fill var, label]. */
@@ -89,6 +110,14 @@ export const CONTRAST_PAIRS: [string, string, string][] = [
   ["brand-fg", "brand", "Primary button"],
   ["volt-fg", "volt", "Volt button"],
   ["danger-fg", "danger-solid", "Danger fill"],
+  ...(["bronze", "silver", "gold", "elite", "legend"] as const).map(
+    (r) =>
+      [`rank-${r}-ink`, `rank-${r}`, `${r[0].toUpperCase()}${r.slice(1)} badge`] as [
+        string,
+        string,
+        string,
+      ],
+  ),
   ...TIERS.map(
     ({ id, label }) =>
       [`tier-${id}-ink`, `tier-${id}`, `${label} card ink`] as [string, string, string],
@@ -96,6 +125,30 @@ export const CONTRAST_PAIRS: [string, string, string][] = [
 ];
 
 export const TYPE_SCALE = [
+  {
+    utility: "text-menu display-game",
+    font: "font-display",
+    sample: "Kick off",
+    spec: "v2 · Barlow Condensed clamp 48→96 / 0.86 / 800 italic, uppercase",
+  },
+  {
+    utility: "text-readout",
+    font: "font-display",
+    sample: "87 · 33/33",
+    spec: "v2 · Barlow Condensed 40 / 1 / 700, tabular",
+  },
+  {
+    utility: "text-readout-sm",
+    font: "font-display",
+    sample: "11 of 11",
+    spec: "v2 · Barlow Condensed 24 / 1 / 700, tabular",
+  },
+  {
+    utility: "hud-label",
+    font: "",
+    sample: "Squad OVR · Chemistry",
+    spec: "v2 · Barlow Condensed 13 / 1 / 700 / +0.12em, uppercase",
+  },
   {
     utility: "text-display",
     font: "font-ui",
@@ -152,9 +205,18 @@ export const TYPE_SCALE = [
 ];
 
 export const RADII = ["chip", "control", "panel", "sheet"] as const;
-export const SHADOWS = ["e1", "e2", "e3", "glow", "glow-volt", "glow-gold", "glow-danger"] as const;
-export const EASINGS = ["glide", "swift", "surge", "pop"] as const;
-export const DURATIONS = ["instant", "fast", "base", "slow", "slower", "count"] as const;
+export const SHADOWS = [
+  "e1",
+  "e2",
+  "e3",
+  "glow",
+  "glow-volt",
+  "glow-gold",
+  "glow-danger",
+  "glow-rank",
+] as const;
+export const EASINGS = ["glide", "swift", "surge", "pop", "kick"] as const;
+export const DURATIONS = ["instant", "fast", "base", "slow", "slower", "count", "sweep"] as const;
 export const Z_INDEX = [
   "base",
   "raised",

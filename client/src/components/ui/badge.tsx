@@ -8,12 +8,20 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
-        secondary: "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
+        default: "chamfer [--cut:7px] bg-primary text-primary-foreground [a]:hover:bg-primary/80",
+        secondary:
+          "chamfer [--cut:7px] bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
         destructive:
-          "bg-danger-solid text-danger-fg focus-visible:ring-destructive/45 [a]:hover:shadow-glow-danger",
-        volt: "bg-volt text-volt-fg [a]:hover:shadow-glow-volt",
-        outline: "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
+          "chamfer [--cut:7px] bg-danger-solid text-danger-fg focus-visible:ring-destructive/45 [a]:hover:shadow-glow-danger",
+        volt: "chamfer [--cut:7px] bg-volt text-volt-fg [a]:hover:shadow-glow-volt",
+        outline:
+          "border-hud-edge bg-sunken/60 text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
+        // v2 rank / rarity fills (ink passes AA on each).
+        bronze: "chamfer [--cut:7px] bg-rank-bronze text-[var(--rank-bronze-ink)]",
+        silver: "chamfer [--cut:7px] bg-rank-silver text-[var(--rank-silver-ink)]",
+        gold: "chamfer [--cut:7px] bg-rank-gold text-[var(--rank-gold-ink)]",
+        elite: "chamfer [--cut:7px] bg-rank-elite text-[var(--rank-elite-ink)]",
+        legend: "chamfer [--cut:7px] bg-rank-legend text-[var(--rank-legend-ink)]",
         ghost: "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-brand-bright underline-offset-4 hover:underline",
       },

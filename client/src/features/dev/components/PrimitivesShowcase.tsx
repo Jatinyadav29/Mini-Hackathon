@@ -22,6 +22,7 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { HudPanel } from "@/components/ui/HudPanel";
 import { Input } from "@/components/ui/input";
 import {
   Sheet,
@@ -37,10 +38,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 const Demo = ({ title, children }: { title: string; children: ReactNode }) => (
-  <div className="rounded-panel bg-surface p-5 shadow-e1 ring-1 ring-line">
-    <h3 className="mb-4 text-small font-semibold text-dim">{title}</h3>
+  <HudPanel title={title} tone="none">
     {children}
-  </div>
+  </HudPanel>
 );
 
 /** Every shadcn/ui primitive we ship, themed from tokens. */
