@@ -1,28 +1,37 @@
+import { HudPanel } from "@/components/ui/HudPanel";
 import { Skeleton } from "@/components/ui/skeleton";
 
-/** Placeholder for the squad viewer while the squad loads: header bar, then the pitch. */
+/** Placeholder for the squad viewer while it loads: header, then the pitch beside the HUD. */
 export default function SquadViewerSkeleton() {
   return (
-    <div
-      role="status"
-      aria-label="Loading squad"
-      className="min-h-screen bg-bg px-3 pt-4 pb-24 sm:px-6 sm:pt-6 md:px-8"
-    >
-      <div aria-hidden className="mx-auto max-w-7xl space-y-6 md:space-y-8">
-        <div className="flex flex-col gap-4 rounded-3xl border border-line bg-surface/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-          <div className="flex items-center gap-3 sm:gap-4">
-            <Skeleton className="size-10 rounded-2xl sm:size-11" />
-            <div className="space-y-2">
-              <Skeleton className="h-7 w-48 sm:h-8 sm:w-64" />
-              <Skeleton className="h-4 w-40" />
-            </div>
-          </div>
-          <div className="flex justify-end gap-3">
-            <Skeleton className="h-14 w-24 rounded-2xl" />
-            <Skeleton className="h-14 w-24 rounded-2xl" />
+    <div role="status" aria-label="Loading squad" className="bg-stage font-ui">
+      <div aria-hidden className="mx-auto max-w-page px-(--space-gutter) pt-6 pb-12 sm:pt-8">
+        <div className="flex items-start gap-4">
+          <Skeleton className="size-10 shrink-0" />
+          <div className="w-full space-y-2.5">
+            <Skeleton className="h-3.5 w-24" />
+            <Skeleton className="h-10 w-64 max-w-full sm:h-12 sm:w-80" />
+            <Skeleton className="h-3.5 w-40" />
           </div>
         </div>
-        <Skeleton className="h-150 rounded-sheet bg-pitch/60 sm:h-190 md:h-210" />
+        <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] xl:gap-x-6">
+          <HudPanel tone="none" className="lg:col-start-2 lg:row-start-1">
+            <div className="grid grid-cols-3 gap-3 lg:grid-cols-2">
+              <Skeleton className="h-14" />
+              <Skeleton className="h-14" />
+            </div>
+            <div className="mt-5 space-y-4 border-t border-line pt-5">
+              {Array.from({ length: 4 }, (_, i) => (
+                <Skeleton key={i} className="h-7" />
+              ))}
+            </div>
+          </HudPanel>
+          <Skeleton className="h-150 rounded-none bg-pitch/60 [--cut:28px] chamfer sm:h-190 md:h-210 lg:col-start-1 lg:row-span-2 lg:row-start-1" />
+          <HudPanel tone="none" className="lg:col-start-2 lg:row-start-2 lg:self-start">
+            <Skeleton className="h-10" />
+            <Skeleton className="mt-3 h-4 w-3/4" />
+          </HudPanel>
+        </div>
       </div>
     </div>
   );

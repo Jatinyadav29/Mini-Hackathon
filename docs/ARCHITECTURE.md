@@ -10,7 +10,7 @@ client/
       auth/         # pages/{Login,Register}, api/{authApi,session} (session query, init), hooks/{useSession,useLogin,useRegister,useLogout}
       draft/        # pages/Draft, components/{DraftPitch (dnd context), PitchSlotCard, DraggableCard, DragCard}, pitchKeyboard.ts (arrow keys → nearest slot), pitchAnnouncements.ts, draftSlice (active picks only)
       players/      # api/playersApi (+ meta lists), hooks/{usePlayers (infinite query per filter set), useFilterOptions, useDebouncedValue, useLoadMoreOnView}, components/{PlayerPicker (sheet), PickerFilterBar, PickerResults, PickerCandidate, CardSkeleton, ToggleGroup, FilterSelect}, pickerFilters.ts (filter state → `/players` query)
-      squads/       # pages/{Collection,SquadViewer (public route)}, components/{ViewSlotCard,ShareControls}, api/squadsApi (+ squadKeys), hooks/{useMySquads,useSquad,useCreateSquad,useUpdateSquad,useDeleteSquad}; remix later
+      squads/       # pages/{Collection,SquadViewer (public route)}, components/{SquadTile,SquadSortRail,ViewerHeader,ViewSlotCard,SharePanel}, collection.ts (rank, sort, featured players), api/squadsApi (+ squadKeys), hooks/{useMySquads,useSquad,useCreateSquad,useUpdateSquad,useDeleteSquad}; remix later
       marketing/    # pages/{Home,About}
       community/    # feed, likes, comments, leaderboard (Phase 3)
       match/        # squad-vs-squad sim (Phase 3+)

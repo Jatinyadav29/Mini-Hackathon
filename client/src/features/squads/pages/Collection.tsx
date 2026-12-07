@@ -1,165 +1,144 @@
-import { Link, useNavigate } from "react-router";
-import { Trash2, Eye, Plus, Calendar, Globe, Lock, ShieldAlert, Shirt } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Link } from "react-router";
+import { motion, type Variants } from "motion/react";
+import { HammerIcon, PackageOpenIcon, Shirt } from "lucide-react";
 import ApiErrorView from "@/components/feedback/ApiErrorView";
+import FormAlert from "@/components/feedback/FormAlert";
 import StatusView from "@/components/feedback/StatusView";
 import { Button } from "@/components/ui/button";
+import { GameButton } from "@/components/ui/GameButton";
+import { StatReadout } from "@/components/ui/StatReadout";
 import { getApiError } from "@/lib/api";
-import { flagEmoji } from "@/lib/player";
-import { squadPlayers } from "@/lib/squad";
-import { useMySquads } from "../hooks/useMySquads";
-import { useDeleteSquad } from "../hooks/useDeleteSquad";
+import { duration, ease, stagger } from "@/lib/motion";
+import { squadChemistry, squadPlayers } from "@/lib/squad";
+import { sortSquads, type SquadSort } from "../collection";
 import SquadCardSkeleton from "../components/SquadCardSkeleton";
+import SquadSortRail from "../components/SquadSortRail";
+import SquadTile from "../components/SquadTile";
+import { useDeleteSquad } from "../hooks/useDeleteSquad";
+import { useMySquads } from "../hooks/useMySquads";
 
+/** Menu boot (DESIGN.md): tiles rise 18px and fade in, one after another. */
+const boot: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: stagger.menu } },
+};
+const tile: Variants = {
+  hidden: { opacity: 0, y: 18 },
+  show: { opacity: 1, y: 0, transition: { duration: duration.slow, ease: ease.glide } },
+};
+
+const GRID = "grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3";
+
+/** `/collection`: the player's saved squads as collectible tiles, sortable, newest first. */
 export default function Collection() {
-  const navigate = useNavigate();
   const squads = useMySquads();
   const deleteSquad = useDeleteSquad();
-  const savedSquads = squads.data ?? [];
+  const [sort, setSort] = useState<SquadSort>("newest");
+
+  // Live chemistry, so squads saved before chemistry existed (stored 0) show and sort by their
+  // real value, the same number the viewer shows.
+  const saved = useMemo(
+    () =>
+      (squads.data ?? []).map((squad) => ({
+        ...squad,
+        chemistry: squadChemistry(squad.formation, squadPlayers(squad)).total,
+      })),
+    [squads.data],
+  );
+  const sorted = useMemo(() => sortSquads(saved, sort), [saved, sort]);
+  const bestOvr = saved.reduce((best, s) => Math.max(best, s.ovr), 0);
+  const deleteError = deleteSquad.error ? getApiError(deleteSquad.error).message : null;
 
   return (
-    <div className="min-h-screen bg-[#000000] px-4 pt-6 pb-20 font-['Outfit'] text-slate-100 selection:bg-blue-600 selection:text-white sm:px-6 sm:pt-10 md:px-8">
-      <div className="mx-auto max-w-7xl space-y-8 sm:space-y-10">
-        <div className="flex flex-col items-start justify-between gap-6 border-b border-slate-800/80 pb-6 md:flex-row md:items-end">
-          <div className="max-w-2xl space-y-2">
-            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl">
-              Squad Collection
+    <div className="bg-stage font-ui">
+      <div className="mx-auto max-w-page px-(--space-gutter) pt-6 pb-12 sm:pt-8">
+        <header className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <div className="min-w-0">
+            <p className="hud-label text-brand-bright">My squads</p>
+            <h1 className="mt-2 display-game text-4xl leading-none text-fg sm:text-5xl">
+              Collection
             </h1>
-            <p className="text-xs leading-relaxed font-normal text-zinc-400 sm:text-sm md:text-base">
-              View your saved line-ups here.
-            </p>
           </div>
 
-          <div className="flex w-full items-center justify-between gap-3 sm:gap-4 md:w-auto md:justify-end">
-            <span className="rounded-full border border-slate-800 bg-slate-900 px-3.5 py-2 font-['Kodchasan'] text-xs font-bold whitespace-nowrap text-blue-400 sm:px-4 sm:py-2.5 sm:text-sm md:text-base">
-              Squads: {savedSquads.length}
-            </span>
+          <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
+            {saved.length > 0 && (
+              <div className="flex gap-6">
+                <StatReadout label="Squads" value={saved.length} size="sm" />
+                <StatReadout label="Best OVR" value={bestOvr} tone="gold" size="sm" />
+              </div>
+            )}
+            <div className="flex items-center gap-3">
+              <Button variant="secondary" asChild>
+                <Link to="/draft">
+                  <HammerIcon data-icon="inline-start" aria-hidden />
+                  Free build
+                </Link>
+              </Button>
+              <GameButton size="md" asChild>
+                <Link to="/draft/play">
+                  <PackageOpenIcon aria-hidden />
+                  New draft
+                </Link>
+              </GameButton>
+            </div>
+          </div>
+        </header>
 
-            <button
-              onClick={() => navigate("/draft")}
-              className="flex cursor-pointer items-center justify-center gap-2 rounded-full bg-blue-600 px-4 py-2.5 font-['Kodchasan'] text-xs font-bold whitespace-nowrap text-white shadow-lg shadow-blue-600/30 transition-transform duration-200 hover:bg-blue-500 active:scale-95 sm:px-6 sm:py-3 sm:text-sm md:text-base"
+        {saved.length > 1 && <SquadSortRail value={sort} onChange={setSort} className="mt-6" />}
+
+        {deleteError && (
+          <div className="mt-4">
+            <FormAlert message={deleteError} />
+          </div>
+        )}
+
+        <div className="mt-6">
+          {squads.isPending ? (
+            <ul role="status" aria-label="Loading your squads" className={GRID}>
+              {Array.from({ length: 3 }, (_, i) => (
+                <SquadCardSkeleton key={i} />
+              ))}
+            </ul>
+          ) : squads.isError ? (
+            <ApiErrorView error={squads.error} onRetry={() => void squads.refetch()} />
+          ) : sorted.length > 0 ? (
+            <motion.ul
+              aria-label="Saved squads"
+              className={GRID}
+              variants={boot}
+              initial="hidden"
+              animate="show"
             >
-              <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
-              <span>New Draft</span>
-            </button>
-          </div>
-        </div>
-
-        {deleteSquad.isError && (
-          <p role="alert" className="flex items-center gap-1.5 text-sm font-semibold text-red-400">
-            <ShieldAlert className="h-4 w-4 shrink-0" />
-            {getApiError(deleteSquad.error).message}
-          </p>
-        )}
-
-        {squads.isPending ? (
-          <div
-            role="status"
-            aria-label="Loading your squads"
-            className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 md:gap-8 lg:grid-cols-3"
-          >
-            {Array.from({ length: 3 }, (_, i) => (
-              <SquadCardSkeleton key={i} />
-            ))}
-          </div>
-        ) : squads.isError ? (
-          <ApiErrorView error={squads.error} onRetry={() => void squads.refetch()} />
-        ) : savedSquads.length > 0 ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 md:gap-8 lg:grid-cols-3">
-            {savedSquads.map((squad) => {
-              const playersList = Object.values(squadPlayers(squad));
-              const isDeleting = deleteSquad.isPending && deleteSquad.variables === squad.id;
-
-              return (
-                <div
+              {sorted.map((squad) => (
+                <SquadTile
                   key={squad.id}
-                  className="group flex flex-col justify-between space-y-5 rounded-3xl border border-slate-800 bg-slate-900/40 p-5 shadow-xl transition-transform duration-300 hover:border-blue-600/60 hover:shadow-2xl hover:shadow-blue-600/10 sm:space-y-6 sm:p-6 md:p-8"
-                >
-                  <div className="space-y-4 sm:space-y-6">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0 space-y-1">
-                        <h2 className="truncate text-lg font-bold text-white transition-transform duration-200 group-hover:text-blue-500 sm:text-xl md:text-2xl">
-                          {squad.name}
-                        </h2>
-                        <p className="flex items-center gap-1.5 font-['Kodchasan'] text-xs text-zinc-400 sm:gap-2 sm:text-sm">
-                          <Calendar className="h-3.5 w-3.5 shrink-0 text-blue-500" />
-                          <span>{new Date(squad.createdAt).toLocaleDateString()}</span>
-                          <span>•</span>
-                          <span className="font-semibold text-blue-400">{squad.formation}</span>
-                          <span>•</span>
-                          {squad.visibility === "public" ? (
-                            <Globe className="h-3.5 w-3.5 shrink-0" aria-label="Public" />
-                          ) : (
-                            <Lock className="h-3.5 w-3.5 shrink-0" aria-label="Private" />
-                          )}
-                        </p>
-                      </div>
-
-                      <div className="shrink-0 rounded-xl border border-blue-600/30 bg-blue-600/10 px-2.5 py-1 font-['Kodchasan'] text-xs font-bold text-blue-400 sm:px-3.5 sm:py-1.5 sm:text-sm">
-                        OVR {squad.ovr}
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-800/80 bg-black/60 p-3 sm:grid-cols-3 sm:gap-2.5 sm:p-4">
-                      {playersList.slice(0, 6).map((player) => (
-                        <div
-                          key={player.id}
-                          className="flex items-center gap-1.5 overflow-hidden rounded-lg border border-slate-800/40 bg-slate-900/40 p-1.5"
-                        >
-                          <span className="shrink-0 text-xs sm:text-sm">{flagEmoji(player)}</span>
-                          <span className="truncate text-xs font-medium text-zinc-300 sm:text-sm">
-                            {player.name.split(" ").pop()}
-                          </span>
-                        </div>
-                      ))}
-                      {playersList.length > 6 && (
-                        <div className="col-span-2 border-t border-slate-800/60 pt-1.5 text-center font-['Kodchasan'] text-xs text-zinc-400 sm:col-span-3 sm:text-sm">
-                          + {playersList.length - 6} more players
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-3 border-t border-slate-800/80 pt-4 sm:pt-6">
-                    <button
-                      onClick={() => navigate(`/squad/${squad.id}`)}
-                      className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-blue-600 px-3 py-2.5 font-['Kodchasan'] text-xs font-bold text-white shadow-md transition-transform hover:bg-blue-500 active:scale-95 sm:px-4 sm:py-3 sm:text-sm md:text-base"
-                    >
-                      <Eye className="h-4 w-4" />
-                      <span>View Pitch</span>
-                    </button>
-
-                    <button
-                      onClick={() => deleteSquad.mutate(squad.id)}
-                      disabled={isDeleting}
-                      className="flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-red-500/20 bg-red-500/10 px-3 py-2.5 font-['Kodchasan'] text-xs font-semibold text-red-400 transition-transform hover:bg-red-600 hover:text-white active:scale-95 disabled:cursor-wait disabled:opacity-60 sm:gap-2 sm:px-4 sm:py-3 sm:text-sm md:text-base"
-                      title="Delete Squad"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                      <span>{isDeleting ? "Deleting…" : "Delete"}</span>
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <StatusView
-            tone="empty"
-            icon={Shirt}
-            title="No squads yet"
-            description="Draft an XI from packs or build one freely, then save it to find it here."
-            actions={
-              <>
-                <Button variant="volt" size="lg" asChild>
-                  <Link to="/draft/play">Start a draft</Link>
-                </Button>
-                <Button variant="outline" size="lg" asChild>
-                  <Link to="/draft">Free build</Link>
-                </Button>
-              </>
-            }
-          />
-        )}
+                  squad={squad}
+                  variants={tile}
+                  deleting={deleteSquad.isPending && deleteSquad.variables === squad.id}
+                  onDelete={() => deleteSquad.mutate(squad.id)}
+                />
+              ))}
+            </motion.ul>
+          ) : (
+            <StatusView
+              tone="empty"
+              icon={Shirt}
+              title="No squads yet"
+              description="Draft an XI from packs or build one freely, then save it to find it here."
+              actions={
+                <>
+                  <Button variant="volt" size="lg" asChild>
+                    <Link to="/draft/play">Start a draft</Link>
+                  </Button>
+                  <Button variant="outline" size="lg" asChild>
+                    <Link to="/draft">Free build</Link>
+                  </Button>
+                </>
+              }
+            />
+          )}
+        </div>
       </div>
     </div>
   );
