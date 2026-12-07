@@ -7,7 +7,7 @@ const NAV = ["Play", "Build", "Squads"] as const;
 /**
  * HUD bar pattern (App shell v2): brand mark, nav with a lit rail under the
  * active item, and the player's status (coins, rank, avatar) on the right.
- * Demo only; the real navbar ships with the App shell v2 item.
+ * Demo only; the real one is `components/layout/HudBar`.
  */
 const HudBarDemo = () => (
   <div className="relative flex h-14 items-center gap-6 rounded-panel bg-glass px-4 shadow-e2 ring-1 ring-hud-edge backdrop-blur-md">

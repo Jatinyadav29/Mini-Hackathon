@@ -17,7 +17,7 @@ const TABS = [
 /**
  * Mobile bottom tab bar pattern (App shell v2): four tabs, the main mode
  * raised as a volt key in the middle, a lit rail over the active tab.
- * Demo only, drawn inside a phone-width frame.
+ * Demo only, drawn inside a phone-width frame; the real one is `components/layout/BottomTabs`.
  */
 const BottomTabsDemo = () => (
   <div className="mx-auto w-full max-w-[360px] overflow-hidden rounded-sheet bg-bg ring-1 ring-line-strong">
