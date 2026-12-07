@@ -52,6 +52,15 @@ async function checkSlots(formation: Formation, slots: readonly SlotInput[]) {
   return { ovr: ids.length > 0 ? Math.round(total / ids.length) : 0, chemistry: chemistry.total };
 }
 
+/** The captain must be one of the squad's filled slots. */
+function checkCaptain(captainSlot: string | null | undefined, slots: readonly SlotInput[]) {
+  if (captainSlot && !slots.some((slot) => slot.slotId === captainSlot)) {
+    throw new AppError(400, "VALIDATION_ERROR", "Request validation failed", [
+      { path: "body.captainSlot", message: "The captain must be in a filled slot" },
+    ]);
+  }
+}
+
 function populated(squad: SquadDocument) {
   return squad.populate(POPULATE);
 }
@@ -91,8 +100,16 @@ export async function createSquad(userId: string, body: CreateSquadBody, mode: S
       `You can keep at most ${MAX_SQUADS_PER_USER} squads. Delete one to save another.`,
     );
   }
+  checkCaptain(body.captainSlot, body.slots);
   const computed = await checkSlots(body.formation, body.slots);
-  const squad = await SquadModel.create({ ...body, ...computed, owner: userId, mode });
+  const { captainSlot, ...fields } = body;
+  const squad = await SquadModel.create({
+    ...fields,
+    ...computed,
+    ...(captainSlot && { captainSlot }),
+    owner: userId,
+    mode,
+  });
   return populated(squad);
 }
 
@@ -103,17 +120,24 @@ export async function getSquad(id: string, viewerId: string | undefined) {
 
 /**
  * Partial update. Changing the formation without sending slots re-checks the existing slots
- * against the new formation, so the client must send fitting slots along with it.
+ * against the new formation, so the client must send fitting slots along with it. A captain
+ * whose slot is emptied by new slots is dropped; a `captainSlot` sent with the body must fit.
  */
 export async function updateSquad(id: string, userId: string, body: UpdateSquadBody) {
   const squad = await findOwned(id, userId);
+  const { captainSlot, ...fields } = body;
+  const slots =
+    body.slots ?? squad.slots.map((s) => ({ slotId: s.slotId, player: s.player.toHexString() }));
   if (body.formation || body.slots) {
-    const formation = body.formation ?? squad.formation;
-    const slots =
-      body.slots ?? squad.slots.map((s) => ({ slotId: s.slotId, player: s.player.toHexString() }));
-    squad.set(await checkSlots(formation, slots));
+    squad.set(await checkSlots(body.formation ?? squad.formation, slots));
   }
-  squad.set(body);
+  checkCaptain(captainSlot, slots);
+  squad.set(fields);
+  const captain = captainSlot === undefined ? squad.captainSlot : captainSlot;
+  squad.set(
+    "captainSlot",
+    captain && slots.some((s) => s.slotId === captain) ? captain : undefined,
+  );
   await squad.save();
   return populated(squad);
 }

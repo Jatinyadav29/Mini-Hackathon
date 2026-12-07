@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import type { ApiSuccess, Squad, SquadVisibility } from "@/types";
+import type { ApiSuccess, Squad, SquadCardTheme, SquadVisibility } from "@/types";
 
 export const squadKeys = {
   all: ["squads"] as const,
@@ -12,6 +12,9 @@ export interface SquadInput {
   formation: string;
   slots: { slotId: string; player: string }[];
   visibility?: SquadVisibility;
+  cardTheme?: SquadCardTheme;
+  /** A filled slot; `null` clears the captain (PATCH). */
+  captainSlot?: string | null;
 }
 
 export async function fetchMySquads() {

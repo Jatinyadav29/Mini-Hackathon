@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { FORMATIONS, SQUAD_SIZE, SQUAD_VISIBILITIES } from "./squad.constants.js";
+import {
+  FORMATIONS,
+  SQUAD_CARD_THEMES,
+  SQUAD_SIZE,
+  SQUAD_VISIBILITIES,
+} from "./squad.constants.js";
 
 const objectId = z.string().regex(/^[a-f0-9]{24}$/i, "Must be a valid id");
 
@@ -27,6 +32,9 @@ const fields = {
   /** Filled slots only. Whether each slotId fits the formation is checked by the service. */
   slots: slotsSchema,
   visibility: z.enum(SQUAD_VISIBILITIES),
+  cardTheme: z.enum(SQUAD_CARD_THEMES),
+  /** A filled slot's id (checked by the service); `null` clears the captain. */
+  captainSlot: z.string().trim().min(1).max(20).nullable(),
 };
 
 /** `ovr`, `chemistry`, `mode`, `likesCount`, `owner` are server-owned: unknown keys are rejected. */
@@ -34,6 +42,8 @@ export const createSquadSchema = z.strictObject({
   ...fields,
   slots: fields.slots.default([]),
   visibility: fields.visibility.default("private"),
+  cardTheme: fields.cardTheme.default("auto"),
+  captainSlot: fields.captainSlot.optional(),
 });
 
 export const updateSquadSchema = z

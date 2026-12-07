@@ -6,15 +6,20 @@ import StatusView from "@/components/feedback/StatusView";
 import { Button } from "@/components/ui/button";
 import { getApiError } from "@/lib/api";
 import { MAX_SQUAD_CHEMISTRY } from "@/lib/chemistry";
-import { squadChemistry, squadPlayers } from "@/lib/squad";
+import { formationSlots } from "@/lib/formation";
+import { slotOf, squadChemistry, squadPlayers } from "@/lib/squad";
+import { resolveVariant } from "@/components/cards/cardVariants";
 import Pitch from "@/components/pitch/Pitch";
 import { useSession } from "@/features/auth/hooks/useSession";
 import PlayerDetailSheet from "@/features/players/components/PlayerDetailSheet";
 import type { Player } from "@/types";
 import ViewSlotCard from "../components/ViewSlotCard";
+import CaptainMenu from "../components/CaptainMenu";
+import CardThemeMenu from "../components/CardThemeMenu";
 import ShareControls from "../components/ShareControls";
 import SquadViewerSkeleton from "../components/SquadViewerSkeleton";
 import { useSquad } from "../hooks/useSquad";
+import { useUpdateSquad } from "../hooks/useUpdateSquad";
 
 /** `/squad/:squadId`: open to everyone, so public squads work as share links. */
 export default function SquadViewer() {
@@ -23,6 +28,7 @@ export default function SquadViewer() {
   const { user } = useSession();
   const { data: squad, isPending, error, refetch } = useSquad(squadId);
   const [inspected, setInspected] = useState<Player | null>(null);
+  const updateSquad = useUpdateSquad(squadId);
   // Signed-out visitors (share links) have no collection to go back to.
   const backTo = user ? "/collection" : "/";
 
@@ -56,6 +62,9 @@ export default function SquadViewer() {
   // Live, so squads saved before chemistry existed (stored 0) show their real value.
   const chemistry = squadChemistry(squad.formation, players);
   const isOwner = user?.id === squad.owner.id;
+  const theme = squad.cardTheme ?? "auto";
+  const captainId = squad.captainSlot ? (players[squad.captainSlot]?.id ?? null) : null;
+  const styleError = updateSquad.error ? getApiError(updateSquad.error).message : null;
 
   return (
     <div className="min-h-screen bg-[#000000] px-3 pt-4 pb-24 font-['Outfit'] text-slate-100 selection:bg-blue-600 selection:text-white sm:px-6 sm:pt-6 md:px-8">
@@ -114,12 +123,43 @@ export default function SquadViewer() {
           </div>
         </div>
 
+        {isOwner && (
+          <div className="flex flex-wrap items-center gap-2">
+            <CardThemeMenu
+              value={theme}
+              disabled={updateSquad.isPending}
+              onChange={(cardTheme) => updateSquad.mutate({ cardTheme })}
+            />
+            <CaptainMenu
+              players={formationSlots(squad.formation).flatMap((s) => players[s.id] ?? [])}
+              value={captainId}
+              disabled={updateSquad.isPending}
+              onChange={(id) => updateSquad.mutate({ captainSlot: slotOf(players, id) ?? null })}
+            />
+            {styleError && (
+              <p role="alert" className="text-sm font-semibold text-danger">
+                {styleError}
+              </p>
+            )}
+          </div>
+        )}
+
         <Pitch
           formation={squad.formation}
           chemistry={chemistry}
-          renderSlot={(slot) => (
-            <ViewSlotCard slot={slot} player={players[slot.id]} onInspect={setInspected} />
-          )}
+          renderSlot={(slot) => {
+            const player = players[slot.id];
+            const captain = slot.id === squad.captainSlot;
+            return (
+              <ViewSlotCard
+                slot={slot}
+                player={player}
+                variant={player && resolveVariant(player, { theme, captain })}
+                captain={captain}
+                onInspect={setInspected}
+              />
+            );
+          }}
         />
         <PlayerDetailSheet player={inspected} onClose={() => setInspected(null)} />
       </div>

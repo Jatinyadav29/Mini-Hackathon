@@ -1,5 +1,6 @@
 import { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
 import { toJSONOptions } from "../../lib/db/toJSON.js";
+import { IN_FORM_TAG, isInForm } from "./inForm.js";
 import { CARD_VARIANTS, POSITIONS, STAT_KEYS, toSearchName } from "./player.constants.js";
 
 const rating = { type: Number, required: true, min: 1, max: 99 } as const;
@@ -11,6 +12,14 @@ const statsSchema = new Schema(
   >,
   { _id: false },
 );
+
+/** The weekly In-Form event is computed per response, never stored (see inForm.ts). */
+function addInFormTag(ret: Record<string, unknown>) {
+  const id = ret.id;
+  if (typeof id !== "string" || !isInForm(id)) return;
+  const tags = Array.isArray(ret.tags) ? (ret.tags as string[]) : [];
+  if (!tags.includes(IN_FORM_TAG)) ret.tags = [...tags, IN_FORM_TAG];
+}
 
 const playerSchema = new Schema(
   {
@@ -36,10 +45,12 @@ const playerSchema = new Schema(
     /** Coins, for budget mode. */
     price: { type: Number, required: true, min: 0 },
     imageUrl: { type: String, required: true, trim: true },
+    /** Set by the seed's card rules (`marble` Icon, `frost` Future Star); unset = by rating. */
     cardVariant: { type: String, enum: CARD_VARIANTS },
+    /** Stored rule tags (`icon`, `future-star`). Responses add `in-form` for this week's set. */
     tags: { type: [String], default: [] },
   },
-  { timestamps: true, toJSON: toJSONOptions(["searchName"]) },
+  { timestamps: true, toJSON: toJSONOptions(["searchName"], addInFormTag) },
 );
 
 // Runs for save(), create() and insertMany(). bulkWrite/updateOne skip it: set searchName there.

@@ -5,6 +5,7 @@
  *   npm run seed                     # top 1200 players by rating
  *   npm run seed -- --limit 2000 --file data/other.csv
  *   npm run seed -- --dry-run        # parse + map only: no DB, no network
+ *   npm run seed -- --cards-only     # re-apply card rules to seeded players: DB only, no images
  */
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -15,7 +16,7 @@ import { logger } from "../../config/logger.js";
 import { readCsvFile, type CsvRecord } from "./csv.js";
 import { mapRow, missingColumns, pickLatest, type SeedPlayer } from "./fc24.js";
 import { configureCloudinary, createImageResolver, loadCache, saveCache } from "./images.js";
-import { importPlayers } from "./importPlayers.js";
+import { applyCardRules, importPlayers } from "./importPlayers.js";
 import { createSportsDbClient } from "./sportsDb.js";
 
 const MIN_PLAYERS = 1000;
@@ -26,6 +27,7 @@ const { values: args } = parseArgs({
     file: { type: "string", default: "data/male_players.csv" },
     limit: { type: "string", default: "1200" },
     "dry-run": { type: "boolean", default: false },
+    "cards-only": { type: "boolean", default: false },
   },
 });
 
@@ -35,6 +37,7 @@ if (!Number.isInteger(limit) || limit < 1) {
   process.exit(1);
 }
 const dryRun = args["dry-run"];
+const cardsOnly = args["cards-only"];
 
 const SeedEnv = z.object({
   CLOUDINARY_URL: z
@@ -76,7 +79,7 @@ async function loadPlayers(file: string) {
 
 async function main() {
   const file = resolve(args.file);
-  const seedEnv = dryRun ? undefined : SeedEnv.safeParse(process.env);
+  const seedEnv = dryRun || cardsOnly ? undefined : SeedEnv.safeParse(process.env);
   if (seedEnv && !seedEnv.success) {
     throw new Error(`Invalid seed environment variables:\n${z.prettifyError(seedEnv.error)}`);
   }
@@ -92,6 +95,22 @@ async function main() {
   }
   if (players.length < MIN_PLAYERS) {
     logger.warn(`only ${players.length} players, fewer than the ${MIN_PLAYERS} the app expects`);
+  }
+
+  const themed = (variant: string) => players.filter((p) => p.cardVariant === variant);
+  logger.info(
+    `card rules: ${themed("marble").length} Icons (marble), ${themed("frost").length} Future Stars (frost)`,
+  );
+
+  if (cardsOnly && !dryRun) {
+    await connectDb(env.MONGO_URI);
+    try {
+      const { matched, modified } = await applyCardRules(players);
+      logger.info(`card rules applied: ${matched} players matched, ${modified} changed`);
+    } finally {
+      await disconnectDb();
+    }
+    return;
   }
 
   if (dryRun || !seedEnv?.success) {

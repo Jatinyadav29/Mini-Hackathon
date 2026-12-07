@@ -60,6 +60,8 @@ Problem: the five themed variants only appear when `player.cardVariant` is set, 
    - Captain: one slot can be captain, and that card renders as `halftone` (stored on the squad).
 Resolution order becomes: squad captain → squad theme (if not `auto`) → `player.cardVariant` → weekly in-form → rating tiers.
 
+**Built (2026-12-07):** `resolveVariant(player, { theme, captain })` in `cardVariants.ts`. Seed: `cardRules.ts` (Icon also needs nothing curated: the age/rating rule already catches Messi, Ronaldo, Modrić, Benzema, Lewandowski, Neuer, Kroos…; Future Star also takes potential ≥ 90 so Pedri, Musiala, Wirtz, Gavi qualify: 12 Icons + 26 Future Stars in the top 1200). In-Form: `server/src/modules/players/inForm.ts`, ~1 in 40 players per ISO week, tag `in-form`. Squad themes are every variant except `halftone` (kept for the captain). Draft-mode squads take the draft's captain.
+
 ## The variants
 
 ### 1. Forged (bronze, OVR < 65)

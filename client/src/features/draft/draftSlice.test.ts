@@ -1,12 +1,22 @@
 import { describe, expect, it } from "vitest";
 import type { Player } from "@/types";
-import reducer, { moveSlotPlayer, type DraftState } from "./draftSlice";
+import reducer, {
+  clearDraft,
+  moveSlotPlayer,
+  resetDraft,
+  setCaptain,
+  setCardTheme,
+  setFormation,
+  type DraftState,
+} from "./draftSlice";
 
 const player = (id: string) => ({ id, name: id }) as Player;
 const state = (picks: Record<string, string>): DraftState => ({
   activeDraft: Object.fromEntries(Object.entries(picks).map(([slot, id]) => [slot, player(id)])),
   squadName: "XI",
   formation: "4-3-3",
+  cardTheme: "auto",
+  captainId: null,
 });
 const ids = (s: DraftState) =>
   Object.fromEntries(Object.entries(s.activeDraft).map(([slot, p]) => [slot, p.id]));
@@ -29,5 +39,23 @@ describe("moveSlotPlayer", () => {
     const start = state({ st: "a" });
     expect(reducer(start, moveSlotPlayer({ from: "st", to: "st" }))).toEqual(start);
     expect(reducer(start, moveSlotPlayer({ from: "lw", to: "st" }))).toEqual(start);
+  });
+});
+
+describe("card theme and captain", () => {
+  it("keeps the captain on their player through swaps and formation changes", () => {
+    let next = reducer(state({ st: "a", lw: "b" }), setCaptain("a"));
+    next = reducer(next, moveSlotPlayer({ from: "st", to: "lw" }));
+    next = reducer(next, setFormation("4-4-2"));
+    expect(next.captainId).toBe("a");
+    expect(Object.values(next.activeDraft).map((p) => p.id)).toContain("a");
+  });
+
+  it("sets the theme, and reset clears the captain but keeps the theme", () => {
+    let next = reducer(state({ st: "a" }), setCardTheme("nation"));
+    next = reducer(next, setCaptain("a"));
+    next = reducer(next, resetDraft());
+    expect(next).toMatchObject({ cardTheme: "nation", captainId: null, activeDraft: {} });
+    expect(reducer(next, clearDraft()).cardTheme).toBe("auto");
   });
 });

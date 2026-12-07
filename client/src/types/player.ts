@@ -57,7 +57,8 @@ export interface Player {
   stats: PlayerStats;
   price: number;
   imageUrl: string;
-  /** Set in the DB to force a design; otherwise resolved from the rating. */
+  /** Set by the server's card rules (Icon → marble, Future Star → frost); otherwise by rating. */
   cardVariant?: CardVariant;
+  /** `icon`, `future-star`, and `in-form` for this week's In-Form players (renders as neon). */
   tags: string[];
 }

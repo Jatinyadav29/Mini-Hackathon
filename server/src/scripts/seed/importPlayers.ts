@@ -56,6 +56,8 @@ export async function importPlayers(
           stats: player.stats,
           price: player.price,
           imageUrl: imageUrls[i] ?? "",
+          tags: player.tags,
+          ...(player.cardVariant && { cardVariant: player.cardVariant }),
         };
         const doc = new PlayerModel(fields);
         await doc.validate(); // throws on bad data, and its pre-hook sets searchName
@@ -65,7 +67,14 @@ export async function importPlayers(
 
     const result = await PlayerModel.bulkWrite(
       docs.map((fields) => ({
-        updateOne: { filter: { slug: fields.slug }, update: { $set: fields }, upsert: true },
+        updateOne: {
+          filter: { slug: fields.slug },
+          // A player who no longer matches a card rule goes back to their rating tier.
+          update: fields.cardVariant
+            ? { $set: fields }
+            : { $set: fields, $unset: { cardVariant: "" } },
+          upsert: true,
+        },
       })),
       { ordered: false },
     );
@@ -75,4 +84,23 @@ export async function importPlayers(
   }
 
   return { inserted, updated };
+}
+
+/**
+ * Rewrites only `cardVariant` and `tags` of players already in the DB (matched by slug), for
+ * `npm run seed -- --cards-only`: no image lookups, no Cloudinary. Unknown slugs are skipped.
+ */
+export async function applyCardRules(players: readonly SeedPlayer[]) {
+  const result = await PlayerModel.bulkWrite(
+    players.map((player) => ({
+      updateOne: {
+        filter: { slug: player.slug },
+        update: player.cardVariant
+          ? { $set: { cardVariant: player.cardVariant, tags: player.tags } }
+          : { $set: { tags: player.tags }, $unset: { cardVariant: "" } },
+      },
+    })),
+    { ordered: false },
+  );
+  return { matched: result.matchedCount, modified: result.modifiedCount };
 }

@@ -264,3 +264,12 @@ The first Phase 2.5 item. It **supersedes the visual parts of 025** (direction, 
 - **Chamfer rules.** `clip-path` clips rings, shadows and filters. Big shapes put the chamfer on background layers (focus outline outside, glow on a filter wrapper). Small self-chamfered controls (shadcn keys, badges, tab cells) use inset focus rings and a brightness hover. Outline/ghost buttons and inputs stay rounded.
 - **shadcn sizes frozen.** Primitives changed look only (same heights/paddings/fonts), so un-migrated pages keep their layout. This was checked box by box against `main`. `GameButton` is the big main-action key; shadcn `Button` is the everyday control in the same key language.
 - **Two critic rounds, then stop.** Critics kept asking for hero art and atmosphere. Those come with real page content in the later 2.5 items, not with the foundation.
+
+### 041 — Themed cards in the real app (2026-12-07)
+- **Stored rules at seed time, a computed weekly event at response time.** Icon/Future Star come from the dataset (age, potential), so they're stored on the player and the server stays the source of truth. In-Form changes weekly, so it's a hash of (ISO week, player id) in the Player `toJSON`: no cron, no writes, and every endpoint that returns players (list, squads, draft packs) agrees.
+- **Future Star also takes potential ≥ 90.** The planned "gap ≥ 8" alone missed Pedri, Musiala, Wirtz and Gavi (gap 6–7). No curated legends list: the FC 24 data holds active players only and the age/rating rule already catches the obvious ones.
+- **`--cards-only` seed flag** so an existing DB gets the rules without re-running image lookups or needing Cloudinary.
+- **Halftone isn't a squad theme.** It marks the captain; a halftone squad would hide them.
+- **Captain is a slot on the server, a player id in the builder.** Slots match the draft model and the API's `slots`; in the builder a player id survives drags, swaps and formation remaps without bookkeeping, and is turned into a slot on save (`slotOf`). The server drops a captain whose slot new `slots` empty, and rejects a `captainSlot` that isn't filled.
+- **Variants are passed down as the existing `variant` prop**, not through a React context, so the picker sheet inside the builder keeps showing each player's own design.
+

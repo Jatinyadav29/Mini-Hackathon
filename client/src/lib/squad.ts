@@ -14,6 +14,10 @@ export const squadPlayers = (squad: Squad): SquadPlayers =>
     squad.slots.flatMap(({ slotId, player }) => (player ? [[slotId, player]] : [])),
   );
 
+/** The slot `playerId` fills, if they are on the pitch (the builder keeps its captain by player). */
+export const slotOf = (players: SquadPlayers, playerId: string | null): string | undefined =>
+  playerId ? Object.keys(players).find((slotId) => players[slotId]?.id === playerId) : undefined;
+
 /** The draft's picks as the API's `slots`. */
 export const toSlots = (players: SquadPlayers) =>
   Object.entries(players).map(([slotId, player]) => ({ slotId, player: player.id }));

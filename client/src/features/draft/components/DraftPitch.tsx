@@ -20,7 +20,7 @@ import Pitch from "@/components/pitch/Pitch";
 import { formationSlots, type Formation } from "@/lib/formation";
 import { spring } from "@/lib/motion";
 import type { Chemistry } from "@/lib/chemistry";
-import type { PitchSlot, Player, SquadPlayers } from "@/types";
+import type { CardVariant, PitchSlot, Player, SquadPlayers } from "@/types";
 import { moveSlotPlayer, removeSlotPlayer } from "../draftSlice";
 import { pitchAnnouncements, pitchInstructions } from "../pitchAnnouncements";
 import { pitchKeyboardCoordinates } from "../pitchKeyboard";
@@ -34,6 +34,8 @@ interface DraftPitchProps {
   chemistry: Chemistry;
   /** Open the picker for this slot (empty: pick, filled: replace). */
   onPickSlot: (slot: PitchSlot) => void;
+  /** Card design per player (squad theme, captain); each player's own when omitted. */
+  variantFor?: (player: Player) => CardVariant;
 }
 
 /**
@@ -52,7 +54,13 @@ const dropAnimation: DropAnimation = { duration: 250, easing: "cubic-bezier(.16,
  * page still scrolls), keyboard with Space/Enter + arrows. Cards fly between slots with
  * `spring.flight`; under reduced motion Motion drops the flights and the overlay just vanishes.
  */
-export default function DraftPitch({ formation, picks, chemistry, onPickSlot }: DraftPitchProps) {
+export default function DraftPitch({
+  formation,
+  picks,
+  chemistry,
+  onPickSlot,
+  variantFor,
+}: DraftPitchProps) {
   const dispatch = useAppDispatch();
   const reducedMotion = useReducedMotionConfig();
   const [dragging, setDragging] = useState<Player | null>(null);
@@ -102,6 +110,7 @@ export default function DraftPitch({ formation, picks, chemistry, onPickSlot }: 
               <PitchSlotCard
                 slot={slot}
                 player={player}
+                variant={player && variantFor?.(player)}
                 onPitch={onPitch}
                 flight={player?.id !== dropped}
                 onSelect={() => onPickSlot(slot)}
@@ -111,7 +120,7 @@ export default function DraftPitch({ formation, picks, chemistry, onPickSlot }: 
           }}
         />
         <DragOverlay dropAnimation={reducedMotion ? null : dropAnimation}>
-          {dragging && <DragCard player={dragging} />}
+          {dragging && <DragCard player={dragging} variant={variantFor?.(dragging)} />}
         </DragOverlay>
       </DndContext>
     </MotionConfig>

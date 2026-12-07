@@ -3,12 +3,13 @@ import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import EmptySlot from "@/components/pitch/EmptySlot";
 import { duration, ease } from "@/lib/motion";
-import type { PitchSlot, Player } from "@/types";
+import type { CardVariant, PitchSlot, Player } from "@/types";
 import DraggableCard from "./DraggableCard";
 
 interface PitchSlotCardProps {
   slot: PitchSlot;
   player: Player | undefined;
+  variant?: CardVariant;
   /** Player ids on the pitch. A card leaving for another slot vanishes (its flight shows the move); a removed one shrinks away. */
   onPitch: ReadonlySet<string>;
   /** Fly the card in from its last slot (`layoutId`). Off for the card just dropped: the drag overlay carried it. */
@@ -22,6 +23,7 @@ interface PitchSlotCardProps {
 export default function PitchSlotCard({
   slot,
   player,
+  variant,
   onPitch,
   flight,
   onSelect,
@@ -55,7 +57,13 @@ export default function PitchSlotCard({
               data-over={overByOther || undefined}
               className="pointer-events-none absolute -inset-[8%] rounded-full bg-brand/40 opacity-0 blur-lg transition-opacity duration-(--dur-fast) data-over:opacity-100"
             />
-            <DraggableCard slot={slot} player={player} flight={flight} onSelect={onSelect} />
+            <DraggableCard
+              slot={slot}
+              player={player}
+              variant={variant}
+              flight={flight}
+              onSelect={onSelect}
+            />
             <button
               type="button"
               hidden={dragged}
