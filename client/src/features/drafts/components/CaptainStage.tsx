@@ -17,8 +17,9 @@ export default function CaptainStage({ draft }: { draft: Draft }) {
   if (!choice) {
     return (
       <PackReveal
-        title="Captain pack"
-        subtitle="Choose the player to build your XI around."
+        kicker="Captain pack"
+        title="Choose your captain"
+        subtitle="Five stars rated 84+. Build your XI around one of them."
         players={draft.captainCandidates}
         animate={!seen}
         onRevealed={() => setSeen(true)}

@@ -1,12 +1,12 @@
-import { useState } from "react";
-import { LoaderCircle, RotateCcw } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import ApiErrorView from "@/components/feedback/ApiErrorView";
-import { Button } from "@/components/ui/button";
 import { getApiError } from "@/lib/api";
 import { startDraft } from "../api/draftsApi";
 import CaptainStage from "../components/CaptainStage";
+import DraftHeader from "../components/DraftHeader";
 import DraftingStage from "../components/DraftingStage";
 import StartScreen from "../components/StartScreen";
+import { draftStep, packProgress } from "../draftPlay";
 import { useCurrentDraft } from "../hooks/useCurrentDraft";
 import { useDraftMutation } from "../hooks/useDraftMutation";
 
@@ -14,10 +14,7 @@ import { useDraftMutation } from "../hooks/useDraftMutation";
 export default function DraftPlay() {
   const { data: draft, isPending, error, refetch } = useCurrentDraft();
   const start = useDraftMutation(() => startDraft());
-  const [confirmRestart, setConfirmRestart] = useState(false);
   const startError = start.error ? getApiError(start.error).message : null;
-
-  const restart = () => start.mutate(undefined, { onSettled: () => setConfirmRestart(false) });
 
   let body;
   if (isPending) {
@@ -34,41 +31,28 @@ export default function DraftPlay() {
     );
   } else {
     body = (
-      <>
-        <div className="flex flex-wrap items-center justify-end gap-2 text-sm">
-          {confirmRestart ? (
-            <>
-              <span className="text-dim">Abandon this draft and start over?</span>
-              <Button size="sm" variant="ghost" onClick={() => setConfirmRestart(false)}>
-                Keep drafting
-              </Button>
-              <Button size="sm" variant="destructive" onClick={restart} disabled={start.isPending}>
-                {start.isPending ? "Starting…" : "Start over"}
-              </Button>
-            </>
-          ) : (
-            <Button size="sm" variant="ghost" onClick={() => setConfirmRestart(true)}>
-              <RotateCcw aria-hidden /> New draft
-            </Button>
-          )}
-        </div>
-        {startError && (
-          <p role="alert" className="text-right text-sm font-semibold text-danger">
-            {startError}
-          </p>
-        )}
+      <div className="space-y-6">
+        <DraftHeader
+          step={draftStep(draft)}
+          packs={packProgress(draft)}
+          restarting={start.isPending}
+          restartError={startError}
+          onRestart={(done) => start.mutate(undefined, { onSettled: done })}
+        />
         {draft.status === "captain" ? (
           <CaptainStage key={draft.id} draft={draft} />
         ) : (
           <DraftingStage key={draft.id} draft={draft} />
         )}
-      </>
+      </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-bg px-3 pt-4 pb-24 font-ui text-fg sm:px-6 sm:pt-6 md:px-8">
-      <div className="mx-auto max-w-7xl space-y-4">{body}</div>
+    <div className="min-h-screen bg-stage font-ui text-fg">
+      <div className="mx-auto max-w-page px-(--space-gutter) pt-6 pb-24 sm:pt-8 md:pb-12">
+        {body}
+      </div>
     </div>
   );
 }

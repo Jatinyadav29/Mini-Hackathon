@@ -1,29 +1,35 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
+import FormAlert from "@/components/feedback/FormAlert";
+import ChemGain from "@/components/pitch/ChemGain";
 import Pitch from "@/components/pitch/Pitch";
+import SquadHud from "@/features/draft/components/SquadHud";
+import { lineRatings } from "@/features/draft/squadStats";
 import { getApiError } from "@/lib/api";
-import { MAX_SQUAD_CHEMISTRY } from "@/lib/chemistry";
 import { formationSlots } from "@/lib/formation";
-import { averageRating, squadChemistry } from "@/lib/squad";
-import { cn } from "@/lib/utils";
+import { averageRating, chemistryGain, squadChemistry } from "@/lib/squad";
 import type { Draft, Player } from "@/types";
 import { openSlot, pickPlayer } from "../api/draftsApi";
-import ChemGain from "@/components/pitch/ChemGain";
-import { chemistryGain } from "@/lib/squad";
-import { draftPicks, openPick } from "../draftPlay";
+import { draftPicks, openPick, packProgress } from "../draftPlay";
 import { useDraftMutation } from "../hooks/useDraftMutation";
 import { useFinishDraft } from "../hooks/useFinishDraft";
 import DraftModeSlot from "./DraftModeSlot";
 import FinishPanel from "./FinishPanel";
 import PackReveal from "./PackReveal";
+import PacksPanel from "./PacksPanel";
 
-/** Draft status "drafting": the pitch, one pack per empty slot, then save. */
+/**
+ * Draft status "drafting": the builder's layout. The pitch (one pack per empty slot), and beside
+ * it (lg+) the squad HUD over the Packs panel, which the Save panel replaces once all 11 are in.
+ * Below lg: HUD, Save (when complete), pitch, Packs.
+ */
 export default function DraftingStage({ draft }: { draft: Draft }) {
   const navigate = useNavigate();
   const formation = draft.formation ?? "4-3-3";
   const slots = formationSlots(formation);
   const picks = useMemo(() => draftPicks(draft), [draft]);
   const chemistry = useMemo(() => squadChemistry(formation, picks), [formation, picks]);
+  const lines = useMemo(() => lineRatings(formation, picks), [formation, picks]);
   const pending = openPick(draft);
   const pendingSlot = slots.find((s) => s.id === pending?.slotId);
 
@@ -51,55 +57,25 @@ export default function DraftingStage({ draft }: { draft: Draft }) {
     pick.mutate({ id: draft.id, slotId: pending.slotId, playerId: player.id });
   };
 
-  const stats = [
-    { label: "Picked", value: `${filled} / ${slots.length}`, className: "text-brand-bright" },
-    {
-      label: "Rating",
-      value: filled ? averageRating(Object.values(picks)) : "--",
-      className: "text-warning",
-    },
-    {
-      label: "Chemistry",
-      value: `${chemistry.total} / ${MAX_SQUAD_CHEMISTRY}`,
-      className: "text-chem-3",
-      testId: "chemistry-total",
-    },
-  ];
+  const side = "lg:col-start-2 lg:row-start-2 lg:self-start";
 
   return (
-    <section className="space-y-6" data-testid="drafting">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="font-num text-xs font-bold tracking-[0.3em] text-brand-bright uppercase">
-            Draft · {formation}
-          </p>
-          <h1 className="font-num text-2xl font-bold text-fg">
-            {complete ? "Your XI is ready" : "Tap a slot to open its pack"}
-          </h1>
-        </div>
-        <dl className="flex gap-2">
-          {stats.map(({ label, value, className, testId }) => (
-            <div
-              key={label}
-              className="rounded-control border border-line bg-surface px-3 py-1.5 text-center"
-            >
-              <dt className="text-[0.7rem] text-dim">{label}</dt>
-              <dd data-testid={testId} className={cn("font-num text-lg font-bold", className)}>
-                {value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-
-      {pitchError && (
-        <p role="alert" className="text-sm font-semibold text-danger">
-          {pitchError}
-        </p>
-      )}
+    <div
+      className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] xl:gap-x-6"
+      data-testid="drafting"
+    >
+      <SquadHud
+        formation={formation}
+        ovr={averageRating(Object.values(picks))}
+        chemistry={chemistry.total}
+        filled={filled}
+        lines={lines}
+        className="lg:col-start-2 lg:row-start-1"
+      />
 
       {complete && (
         <FinishPanel
+          className={side}
           pending={finish.isPending}
           error={finish.error ? getApiError(finish.error).message : null}
           onFinish={(name, visibility) =>
@@ -111,26 +87,42 @@ export default function DraftingStage({ draft }: { draft: Draft }) {
         />
       )}
 
-      <Pitch
-        formation={formation}
-        chemistry={chemistry}
-        renderSlot={(slot) => (
-          <DraftModeSlot
-            slot={slot}
-            player={picks[slot.id]}
-            captain={picks[slot.id]?.id === draft.captain?.id}
-            packOpen={pending?.slotId === slot.id}
-            opening={open.isPending && open.variables?.slotId === slot.id}
-            blocked={open.isPending || (pending !== undefined && pending.slotId !== slot.id)}
-            onOpen={() => onOpen(slot.id)}
-          />
-        )}
-      />
+      <section
+        aria-label="Pitch"
+        className="min-w-0 space-y-4 lg:col-start-1 lg:row-span-2 lg:row-start-1"
+      >
+        <FormAlert message={pitchError} />
+        <Pitch
+          formation={formation}
+          chemistry={chemistry}
+          renderSlot={(slot) => (
+            <DraftModeSlot
+              slot={slot}
+              player={picks[slot.id]}
+              captain={picks[slot.id]?.id === draft.captain?.id}
+              packOpen={pending?.slotId === slot.id}
+              opening={open.isPending && open.variables?.slotId === slot.id}
+              blocked={open.isPending || (pending !== undefined && pending.slotId !== slot.id)}
+              onOpen={() => onOpen(slot.id)}
+            />
+          )}
+        />
+      </section>
+
+      {!complete && (
+        <PacksPanel
+          className={side}
+          progress={packProgress(draft)}
+          hiddenPack={pendingSlot && !showPack ? pendingSlot.label : null}
+          onShowPack={() => setHiddenSlot(null)}
+        />
+      )}
 
       {showPack && (
         <PackReveal
           key={pending.slotId}
-          title={`${pendingSlot.label} pack`}
+          kicker={`${pendingSlot.posCode} pack`}
+          title={pendingSlot.label}
           subtitle="Pick one. The number under each card is the chemistry it adds."
           players={pending.candidates}
           animate={!seen.has(pending.slotId)}
@@ -146,6 +138,6 @@ export default function DraftingStage({ draft }: { draft: Draft }) {
           onHide={() => setHiddenSlot(pending.slotId)}
         />
       )}
-    </section>
+    </div>
   );
 }
