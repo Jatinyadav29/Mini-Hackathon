@@ -239,21 +239,3 @@ export const SHOWCASE_PLAYERS: ShowcasePlayer[] = [
 
 /** The hero's fan, left to right: the centre card is the star. */
 export const HERO_FAN = [SHOWCASE_PLAYERS[2]!, SHOWCASE_PLAYERS[0]!, SHOWCASE_PLAYERS[1]!];
-
-export interface LandingCta {
-  to: string;
-  label: string;
-}
-
-/** The hero's two actions: one volt, one quiet (DESIGN.md: never two volt CTAs side by side). */
-export function landingCtas(signedIn: boolean): { primary: LandingCta; secondary: LandingCta } {
-  return signedIn
-    ? {
-        primary: { to: "/draft/play", label: "Start a draft" },
-        secondary: { to: "/draft", label: "Free build" },
-      }
-    : {
-        primary: { to: "/register", label: "Start drafting, free" },
-        secondary: { to: "/login", label: "Sign in" },
-      };
-}

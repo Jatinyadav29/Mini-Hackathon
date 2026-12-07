@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CARD_VARIANTS, resolveVariant } from "@/components/cards/cardVariants";
-import { HERO_FAN, SHOWCASE_PLAYERS, kitCutout, landingCtas } from "./showcase";
+import { HERO_FAN, SHOWCASE_PLAYERS, kitCutout } from "./showcase";
 
 const RATING_TIERS = new Set(["forged", "chrome", "crown", "prism", "obsidian"]);
 
@@ -43,20 +43,5 @@ describe("kitCutout", () => {
     }
     // `#` would end the URI early (fragment); raw `<`, `>` and spaces aren't valid in it.
     expect(uri).not.toMatch(/[<>#\s]/);
-  });
-});
-
-describe("landingCtas", () => {
-  it("sends signed-out visitors to register, with sign in as the quiet option", () => {
-    expect(landingCtas(false)).toEqual({
-      primary: { to: "/register", label: "Start drafting, free" },
-      secondary: { to: "/login", label: "Sign in" },
-    });
-  });
-
-  it("sends signed-in players straight into draft mode or the builder", () => {
-    const ctas = landingCtas(true);
-    expect(ctas.primary.to).toBe("/draft/play");
-    expect(ctas.secondary.to).toBe("/draft");
   });
 });

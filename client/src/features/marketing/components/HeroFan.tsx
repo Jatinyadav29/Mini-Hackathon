@@ -4,37 +4,35 @@ import { HERO_FAN } from "../showcase";
 
 /** Where each card sits in the fan, left to right. Widths are % of the fan, so it scales. */
 const SLOTS = [
-  "left-[21%] top-[56%] z-10 w-[36%] -rotate-10",
-  "left-1/2 top-1/2 z-20 w-[44%]",
-  "left-[79%] top-[56%] z-10 w-[36%] rotate-10",
+  "left-[22%] top-[57%] z-10 w-[37%] -rotate-12",
+  "left-1/2 top-1/2 z-20 w-[45%]",
+  "left-[78%] top-[57%] z-10 w-[37%] rotate-12",
 ];
 
 interface HeroFanProps {
   /** Per card, left to right. The hero timeline turns them over. */
   faceDown: boolean[];
+  className?: string;
 }
 
 /**
- * Three fictional cards fanned out (Crown, Obsidian, Prism), with a light beam behind the star.
- * Nesting, outside in: parallax (scroll) → float (idle) → slot (layout) → deal → flip → card,
- * so every GSAP tween owns its own element's transform and none fight the CSS rotation.
+ * Three fictional cards fanned out (Crown, Obsidian, Prism) with a gold glow and a light beam
+ * behind the star. Nesting, outside in: float (idle) → slot (layout) → deal → flip → card, so
+ * every GSAP tween owns its own element's transform and none fight the CSS rotation.
  */
-export default function HeroFan({ faceDown }: HeroFanProps) {
+export default function HeroFan({ faceDown, className }: HeroFanProps) {
   return (
-    <div
-      data-hero-parallax
-      className="relative mx-auto w-full max-w-[22rem] sm:max-w-[28rem] lg:max-w-[34rem]"
-    >
+    <div className={cn("relative", className)}>
       <div data-hero-float className="relative aspect-[6/5]">
         <div
           data-hero-beam
           aria-hidden
-          className="absolute top-[-15%] left-1/2 h-[130%] w-[46%] origin-bottom -translate-x-1/2 bg-[linear-gradient(to_top,transparent,rgb(107_151_255/0.28)_40%,rgb(107_151_255/0.08)_80%,transparent)] blur-xl"
+          className="absolute top-[-20%] left-1/2 h-[135%] w-[46%] origin-bottom -translate-x-1/2 bg-[linear-gradient(to_top,transparent,rgb(111_155_255/0.3)_40%,rgb(111_155_255/0.08)_80%,transparent)] blur-xl"
         />
         <div
           data-hero-burst
           aria-hidden
-          className="absolute top-1/2 left-1/2 aspect-square w-[85%] -translate-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(214_178_94/0.45),rgb(214_178_94/0.12)_55%,transparent)] opacity-60"
+          className="absolute top-1/2 left-1/2 aspect-square w-[88%] -translate-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(247_201_72/0.42),rgb(247_201_72/0.1)_55%,transparent)] opacity-60"
         />
         {HERO_FAN.map((player, i) => (
           <div key={player.id} className={cn("@container absolute -translate-1/2", SLOTS[i])}>
@@ -56,7 +54,7 @@ export default function HeroFan({ faceDown }: HeroFanProps) {
       {/* Floor shadow under the fan. */}
       <div
         aria-hidden
-        className="mx-auto -mt-2 h-6 w-3/4 rounded-[50%] bg-[radial-gradient(closest-side,rgb(0_0_0/0.6),transparent)]"
+        className="mx-auto -mt-3 h-5 w-3/4 rounded-[50%] bg-[radial-gradient(closest-side,rgb(0_0_0/0.65),transparent)]"
       />
     </div>
   );
