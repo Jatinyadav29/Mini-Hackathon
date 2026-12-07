@@ -305,3 +305,9 @@ The first Phase 2.5 item. It **supersedes the visual parts of 025** (direction, 
 - **The captain gets a marker in the builder:** a volt "C" chip on the left edge of their card (named "Captain"), besides the Halftone design. The viewer keeps its aria-label only until Collection + viewer v2.
 - **`FormAlert` moved to `components/feedback`**, because the builder now shows its save error the same way the auth screen does.
 
+### 046 — Draft mode v2 (2026-12-07)
+- **Draft mode reuses the builder's layout and its `SquadHud`.** The drafting screen is the same grid (pitch left, 320px side column), and `features/drafts` imports `SquadHud` and `lineRatings` from `features/draft` instead of keeping its own stat chips. One HUD for both modes, so they read as one game. The captain step uses the same grid with a gold-railed Captain panel.
+- **The pack is a full screen, not a dimmed overlay.** It sits on `bg-stage` (opaque), so the pitch doesn't show through, and the actions moved to a bottom bar with the selected player, so a phone user sees what they're about to pick next to the confirm key.
+- **Reveal glows use the rank scale:** gold for 86+, elite for 90+ (was brand blue and volt). Rarity is what the rank colours are for (DESIGN.md), and volt stays the action colour. The Packs panel shows the legend.
+- **A three-step tracker in the header** (Captain, Packs n/10, Save) from `draftStep()` and `packProgress()` (pure, tested). "Packs" counts picked slots, not the captain's, and not a pack still open.
+- **Fixed: face-down cards were invisible during the reveal.** The flip's `fromTo({ rotationY: -90 })` rendered its start value when the timeline was built (GSAP's default), so every unflipped card sat edge-on until its turn. Now `immediateRender: false`. This bug predates v2.

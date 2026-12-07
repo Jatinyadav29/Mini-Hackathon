@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { SaveIcon } from "lucide-react";
+import FormAlert from "@/components/feedback/FormAlert";
+import { GameButton } from "@/components/ui/GameButton";
+import { HudPanel } from "@/components/ui/HudPanel";
 import { Input } from "@/components/ui/input";
 import type { SquadVisibility } from "@/types";
 
@@ -7,53 +10,51 @@ interface FinishPanelProps {
   pending: boolean;
   error?: string | null;
   onFinish: (name: string, visibility: SquadVisibility) => void;
+  className?: string;
 }
 
-/** All 11 picked: name the squad and save it (a `draft`-mode squad). */
-export default function FinishPanel({ pending, error, onFinish }: FinishPanelProps) {
+/** All 11 picked: name the squad and save it (a `draft`-mode squad). Holds the screen's volt key. */
+export default function FinishPanel({ pending, error, onFinish, className }: FinishPanelProps) {
   const [name, setName] = useState("Draft XI");
   const [isPublic, setIsPublic] = useState(false);
 
   return (
-    <form
-      data-testid="finish-panel"
-      className="flex flex-col gap-4 rounded-panel border border-volt/40 bg-surface p-4 sm:flex-row sm:items-end sm:p-6"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (name.trim()) onFinish(name.trim(), isPublic ? "public" : "private");
-      }}
-    >
-      <div className="flex-1 space-y-1.5">
-        <label
-          htmlFor="draft-name"
-          className="text-xs font-semibold tracking-wider text-brand-bright uppercase"
-        >
-          Squad name
+    <HudPanel tone="volt" title="Save squad" titleAs="h2" className={className}>
+      <form
+        data-testid="finish-panel"
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (name.trim()) onFinish(name.trim(), isPublic ? "public" : "private");
+        }}
+      >
+        <div className="space-y-1.5">
+          <label htmlFor="draft-name" className="hud-label text-dim">
+            Squad name
+          </label>
+          <Input
+            id="draft-name"
+            value={name}
+            maxLength={40}
+            className="h-12"
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
+        <label className="flex cursor-pointer items-center gap-2.5 text-sm text-dim">
+          <input
+            type="checkbox"
+            checked={isPublic}
+            onChange={(e) => setIsPublic(e.target.checked)}
+            className="size-4 accent-(--color-volt)"
+          />
+          Public (anyone with the link)
         </label>
-        <Input
-          id="draft-name"
-          value={name}
-          maxLength={40}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </div>
-      <label className="flex items-center gap-2 text-sm text-dim">
-        <input
-          type="checkbox"
-          checked={isPublic}
-          onChange={(e) => setIsPublic(e.target.checked)}
-          className="size-4 accent-(--color-brand)"
-        />
-        Public (anyone with the link)
-      </label>
-      <Button type="submit" variant="volt" size="lg" disabled={pending || !name.trim()}>
-        {pending ? "Saving…" : "Save squad"}
-      </Button>
-      {error && (
-        <p role="alert" className="text-sm font-semibold text-danger sm:basis-full">
-          {error}
-        </p>
-      )}
-    </form>
+        <FormAlert message={error} />
+        <GameButton type="submit" size="md" disabled={pending || !name.trim()} className="w-full">
+          <SaveIcon aria-hidden />
+          {pending ? "Saving…" : "Save squad"}
+        </GameButton>
+      </form>
+    </HudPanel>
   );
 }

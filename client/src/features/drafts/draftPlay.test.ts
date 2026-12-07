@@ -2,7 +2,15 @@ import { describe, expect, it } from "vitest";
 import { FORMATIONS } from "@/lib/formation";
 import { chemistryGain } from "@/lib/squad";
 import type { Draft, Player, Position } from "@/types";
-import { bestSlotFor, draftPicks, openPick, revealKind, revealOrder } from "./draftPlay";
+import {
+  bestSlotFor,
+  draftPicks,
+  draftStep,
+  openPick,
+  packProgress,
+  revealKind,
+  revealOrder,
+} from "./draftPlay";
 
 const player = (id: string, positions: Position[], extra: Partial<Player> = {}) =>
   ({
@@ -99,5 +107,39 @@ describe("draft state", () => {
     expect(chemistryGain("4-3-3", { st }, "lw", lw)).toBeGreaterThan(
       chemistryGain("4-3-3", { st }, "lw", stranger),
     );
+  });
+});
+
+describe("draftStep / packProgress", () => {
+  const base = {
+    id: "d",
+    status: "drafting",
+    formation: "4-3-3",
+    captainCandidates: [],
+  } as unknown as Draft;
+  const picks = (n: number) =>
+    ["gk", "lb", "lcb", "rcb", "rb", "lcm", "cm", "rcm", "lw", "st", "rw"]
+      .slice(0, n)
+      .map((slotId, i) => ({ slotId, candidates: [], chosen: player(`p${i}`, ["ST"]) }));
+
+  it("is the captain step until the captain is confirmed", () => {
+    expect(draftStep({ ...base, status: "captain", picks: [] })).toBe("captain");
+  });
+
+  it("is packs while slots are empty, save once all 11 are picked", () => {
+    expect(draftStep({ ...base, picks: picks(1) })).toBe("packs");
+    expect(draftStep({ ...base, picks: [...picks(10), { slotId: "rw", candidates: [] }] })).toBe(
+      "packs",
+    );
+    expect(draftStep({ ...base, picks: picks(11) })).toBe("save");
+  });
+
+  it("counts picked packs, not the captain or a pack still open", () => {
+    expect(packProgress({ ...base, picks: [] })).toEqual({ opened: 0, total: 10 });
+    expect(packProgress({ ...base, picks: picks(1) })).toEqual({ opened: 0, total: 10 });
+    expect(
+      packProgress({ ...base, picks: [...picks(4), { slotId: "rb", candidates: [] }] }),
+    ).toEqual({ opened: 3, total: 10 });
+    expect(packProgress({ ...base, picks: picks(11) })).toEqual({ opened: 10, total: 10 });
   });
 });

@@ -38,3 +38,22 @@ export const revealOrder = (players: readonly Pick<Player, "rating">[]): number[
     .map((p, i) => ({ rating: p.rating, i }))
     .sort((a, b) => a.rating - b.rating || a.i - b.i)
     .map((x) => x.i);
+
+export type DraftStep = "captain" | "packs" | "save";
+
+/** Where the player is in a draft: the captain pack, the slot packs, or naming and saving. */
+export function draftStep(draft: Draft): DraftStep {
+  if (draft.status === "captain") return "captain";
+  const slots = formationSlots(draft.formation ?? "4-3-3").length;
+  return Object.keys(draftPicks(draft)).length >= slots ? "save" : "packs";
+}
+
+/**
+ * Slot packs opened so far, out of how many: every slot but the captain's gets one. Counts
+ * picked slots only; an opened pack still waiting for a pick isn't done yet.
+ */
+export function packProgress(draft: Draft): { opened: number; total: number } {
+  const slots = formationSlots(draft.formation ?? "4-3-3").length;
+  const picked = Object.keys(draftPicks(draft)).length;
+  return { opened: Math.max(0, picked - 1), total: slots - 1 };
+}

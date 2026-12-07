@@ -4,6 +4,7 @@ import PlayerCard from "@/components/cards/PlayerCard";
 import EmptySlot from "@/components/pitch/EmptySlot";
 import { spring } from "@/lib/motion";
 import type { PitchSlot, Player } from "@/types";
+import CaptainChip from "./CaptainChip";
 
 interface DraftModeSlotProps {
   slot: PitchSlot;
@@ -18,7 +19,10 @@ interface DraftModeSlotProps {
   onOpen: () => void;
 }
 
-/** A slot in draft mode: the picked card (captain marked), or a button that opens its pack. */
+/**
+ * A slot in draft mode: the picked card (the captain on Halftone with the armband), or a HUD
+ * socket that opens its pack. A pack left open lights the socket volt with a pulsing pack icon.
+ */
 export default function DraftModeSlot({
   slot,
   player,
@@ -38,14 +42,7 @@ export default function DraftModeSlot({
           fluid
           layoutId={`pack-${player.id}`}
         />
-        {captain && (
-          <span
-            title="Captain"
-            className="absolute -top-1.5 -left-1.5 z-10 flex size-5 items-center justify-center rounded-full bg-volt font-num text-[0.65rem] font-bold text-volt-fg shadow-e2 sm:size-6 sm:text-xs"
-          >
-            C<span className="sr-only">aptain</span>
-          </span>
-        )}
+        {captain && <CaptainChip />}
       </div>
     );
   }
@@ -56,7 +53,7 @@ export default function DraftModeSlot({
       onClick={onOpen}
       disabled={opening || blocked}
       aria-label={packOpen ? `Show the ${slot.label} pack` : `Open a pack for ${slot.label}`}
-      className="group relative block w-full cursor-pointer rounded-[14cqi] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+      className="group relative block w-full cursor-pointer focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
       whileTap={{ scale: 0.95 }}
       transition={{ type: "spring", ...spring.press }}
     >
