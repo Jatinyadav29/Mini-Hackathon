@@ -61,6 +61,8 @@ const AppRoutes = () => {
         />
         {/* Public: share links must open signed out. The API decides who may see a squad. */}
         <Route path="/squad/:squadId" element={<SquadViewer />} />
+        {/* Linked from the footer, which signed-out visitors see too. */}
+        <Route path="/about" element={<About />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/draft" element={<Draft />} />
           <Route
@@ -72,7 +74,6 @@ const AppRoutes = () => {
             }
           />
           <Route path="/collection" element={<Collection />} />
-          <Route path="/about" element={<About />} />
         </Route>
       </Route>
 

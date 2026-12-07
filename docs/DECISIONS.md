@@ -273,3 +273,9 @@ The first Phase 2.5 item. It **supersedes the visual parts of 025** (direction, 
 - **Captain is a slot on the server, a player id in the builder.** Slots match the draft model and the API's `slots`; in the builder a player id survives drags, swaps and formation remaps without bookkeeping, and is turned into a slot on save (`slotOf`). The server drops a captain whose slot new `slots` empty, and rejects a `captainSlot` that isn't filled.
 - **Variants are passed down as the existing `variant` prop**, not through a React context, so the picker sheet inside the builder keeps showing each player's own design.
 
+### 042 — App shell v2 (2026-12-07)
+- **No rank emblem in the HUD bar yet.** Users have `coins` but no rank or level, and showing a made-up rank would look like a real stat. The slot comes back when Phase 3 adds a rank.
+- **The bar shows signed out too** (wordmark + Sign in). The old navbar disappeared when signed out, which left share links and the landing page with no way into the app. The Sign in key carries `from`, so a visitor on a share link lands back on it.
+- **`/about` is public.** About is now linked only from the footer, which signed-out visitors see; behind the guard the link would just bounce them to `/login`. The page reads no user data.
+- **Sign out moved into an avatar menu** (shadcn dropdown + dialog) instead of a bare link in the bar. The dialog returns focus to the avatar on cancel by hand, because it's opened from a menu item that no longer exists when it closes.
+- **The Draft tab is the raised volt key on phones; the HUD bar lists Draft first.** Draft is the main mode, so it gets the one volt key (DESIGN.md: one volt key per screen). Home is the wordmark on desktop and a tab on phones.
