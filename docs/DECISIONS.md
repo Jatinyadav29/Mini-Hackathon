@@ -320,3 +320,9 @@ The first Phase 2.5 item. It **supersedes the visual parts of 025** (direction, 
 - **The viewer reuses the builder's grid and `SquadHud`**, so all three squad screens read as one. Share moved from the header into an owner-only panel: a Private | Public rail, the link in a read-only field (select it by hand if the clipboard fails), Copy, and `navigator.share` where it exists. Visitors get a "Your turn" panel with Start a draft instead.
 - **`CaptainChip` moved to `components/pitch`**, now that draft mode and the viewer both use it. The viewer's captain gets the chip (DECISIONS 045).
 - **Grid columns are `minmax(0, 1fr)`** (`grid-cols-1`, `min-w-0` on tiles). With a plain `1fr` a long squad name (nowrap, truncated) widened the single phone column past the screen.
+
+### 048 — About v2 (2026-12-07)
+- **The About copy is rewritten, not restyled.** v1 claimed "0 backend dependencies" and localStorage persistence, both false now. Content lives in `features/marketing/about.ts`; formation and card-style counts are read from `FORMATIONS` and `CARD_VARIANTS` (tested), players stay "1,000+" (the seed default is 1200 but the DB can differ).
+- **The roadmap is static data.** Move `status: "current"` in `ROADMAP` when a phase ships; a test checks there is exactly one current phase with done before it and next after.
+- **The volt key reuses `heroAction`** from the menu hub: Start drafting → `/register` signed out, Play draft → `/draft/play` signed in.
+- **Social links drop tracking parameters**, and GitHub points at the profile (the repo has its own key).
