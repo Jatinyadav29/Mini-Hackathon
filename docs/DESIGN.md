@@ -1,5 +1,7 @@
 # Design System
 
+> **UI v2 in progress (Phase 2.5, DECISIONS 039).** The "Direction" and token sections below are rewritten by the first 2.5 item, toward a more modern, gamified look: HUD panels, rarity glows, game-menu layouts, punchy game-style buttons and motion. Until then this file describes the Phase 2 look.
+
 ## Direction
 "Stadium at night": blue-tinted blacks, floodlit edges, crisp type, cards as the hero. Premium and game-like, but readable and fast. Evolves v1's black + blue identity.
 

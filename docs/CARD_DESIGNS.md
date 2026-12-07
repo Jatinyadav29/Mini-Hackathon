@@ -48,6 +48,18 @@ The user can also pick a **card theme** for the whole squad view (e.g. all `nati
 
 ---
 
+## Themed variant rules (UI v2)
+Problem: the five themed variants only appear when `player.cardVariant` is set, and nothing sets it. v2 makes them reachable in three ways (the 2.5 "Themed cards" item builds this; check which fields the seed actually stores, e.g. age/potential, and add what's missing via the seed's mapping):
+1. **Data rules at seed time** (stored in `cardVariant`/`tags`, so the server stays the source of truth):
+   - `marble` (Icon): veterans, e.g. age ≥ 33 and rating ≥ 85, or a curated list of legends
+   - `frost` (Future Star): age ≤ 21 and potential − rating ≥ 8
+   - Leave everyone else unset so the rating tiers still apply.
+2. **Rotating events** (computed, not stored): `neon` "In-Form" = a small deterministic set of players per ISO week (seeded by the week number), exposed as a tag on `/players` responses.
+3. **Per-squad choices:**
+   - `Squad.cardTheme`: `auto` (default, the rules above) | `nation` | `neon` | `frost` | … The whole squad view renders with it. Picker in the builder and viewer.
+   - Captain: one slot can be captain, and that card renders as `halftone` (stored on the squad).
+Resolution order becomes: squad captain → squad theme (if not `auto`) → `player.cardVariant` → weekly in-form → rating tiers.
+
 ## The variants
 
 ### 1. Forged (bronze, OVR < 65)

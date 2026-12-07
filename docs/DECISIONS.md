@@ -247,3 +247,12 @@ Fills in 008's "source TBD".
 - **A route error boundary inside the transition wrapper**, keyed by path, so a crash or a failed lazy chunk (usually a stale tab after a deploy) shows a Reload instead of a blank page, and the navbar stays.
 - **Legacy `transition`/`transition-all` classes narrowed to `transition-transform`** across older pages (colours now snap on hover, the `active:scale` press still animates), per the transform/opacity/filter rule.
 
+### 039 — UI v2: a gamified redesign as its own phase (2026-12-07)
+Phase 2 delivered working systems, but the result still reads as the v1 site with new parts bolted on, and five of the ten card designs can't be reached in the real app. Rather than patching pages one by one inside Phase 3, **Phase 2.5** redesigns the whole UI first.
+- **Keeps:** every API contract, Redux/Query split, card component contract (`PlayerCard` props, variant CSS files), chemistry/formation/draft logic, tests. Visual layers get replaced, logic doesn't.
+- **Replaces:** DESIGN.md "Direction" and any tokens the new direction needs (the first 2.5 item supersedes the visual parts of 026/037/038 where it says so), page layouts, navbar/footer, animations.
+- **Navigation:** About leaves the navbar and moves to the footer. Mobile gets a bottom tab bar.
+- **Themed cards:** chosen by data rules + a per-squad theme, not only by an explicit DB field (see CARD_DESIGNS "Themed variant rules"). This item is the only one in 2.5 that may change the server.
+- **Sounds:** optional, Web Audio (no new dependency), muted by default.
+- **Order:** direction first, so every later item builds on the same tokens and component language. Phase 3 starts after 2.5.
+
