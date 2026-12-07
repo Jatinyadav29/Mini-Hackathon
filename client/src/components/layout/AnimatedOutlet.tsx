@@ -3,12 +3,13 @@ import { useLocation, useNavigationType, useOutlet } from "react-router";
 import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
 import RouteErrorBoundary from "@/components/feedback/RouteErrorBoundary";
 import { duration, ease } from "@/lib/motion";
+import { routeTransitionKey } from "./routeKey";
 
 /**
  * The route's page with a short cross-route transition: the old page fades out
  * (`fast`), then the new one rises in (`base`, glide). Under reduced motion it only
  * fades. Keyed by path, so query-string changes (filters, playground toggles) don't
- * replay it. The page a visit lands on appears at once (its own intro plays).
+ * replay it; sign in and sign up share a key (one screen, two tabs). The page a visit lands on appears at once (its own intro plays).
  */
 export default function AnimatedOutlet() {
   const location = useLocation();
@@ -33,7 +34,7 @@ export default function AnimatedOutlet() {
       }}
     >
       <motion.div
-        key={location.pathname}
+        key={routeTransitionKey(location.pathname)}
         initial={location.key === landingKey ? false : { opacity: 0, y: reducedMotion ? 0 : 12 }}
         animate={{ opacity: 1, y: 0, transition: { duration: duration.base, ease: ease.glide } }}
         exit={{ opacity: 0, transition: { duration: duration.fast, ease: ease.swift } }}

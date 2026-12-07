@@ -48,7 +48,7 @@ Phase 2 shipped the systems (tokens, cards, pitch, chemistry, draft mode, picker
 - [x] Themed cards reachable in the real app (server + client): seed/derived rules set `cardVariant` (CARD_DESIGNS.md → "Themed variant rules"), per-squad card theme picker (`Squad.cardTheme`), captain pick → Halftone
 - [x] App shell v2: HUD-style navbar (no About link), mobile bottom tab bar, new footer (About + GitHub + data credits + docs links)
 - [x] Home v2: game "main menu" hub (Play Draft, Free Build, My Squads, Community: coming soon), new hero motion
-- [ ] Auth pages v2 (login/register as a game "sign in" screen)
+- [x] Auth pages v2 (login/register as a game "sign in" screen)
 - [ ] Squad builder v2: pitch, slot cards, picker sheet, detail drawer, squad stats HUD (OVR / chemistry / completion meters)
 - [ ] Draft mode v2: pack screen, reveal and walkout restyled to match
 - [ ] Collection + Squad viewer v2 (squad cards as collectible tiles, share UI)

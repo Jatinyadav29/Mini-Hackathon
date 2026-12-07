@@ -4,6 +4,7 @@ import AppShell from "@/components/layout/AppShell";
 import NotFound from "@/components/NotFound";
 import PageFallback from "@/components/feedback/PageFallback";
 import About from "@/features/marketing/pages/About";
+import AuthLayout from "@/features/auth/components/AuthLayout";
 import Login from "@/features/auth/pages/Login";
 import Register from "@/features/auth/pages/Register";
 import Draft from "@/features/draft/pages/Draft";
@@ -79,8 +80,10 @@ const AppRoutes = () => {
 
       <Route element={<AppShell withFooter={false} />}>
         <Route element={<PublicRoute />}>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          <Route element={<AuthLayout />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+          </Route>
         </Route>
         <Route path="*" element={<NotFound />} />
       </Route>

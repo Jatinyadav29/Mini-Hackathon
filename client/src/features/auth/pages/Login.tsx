@@ -1,7 +1,10 @@
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router";
+import { ArrowRightIcon, LockIcon, MailIcon } from "lucide-react";
+import { GameButton } from "@/components/ui/GameButton";
 import { getApiError } from "@/lib/api";
-import { Mail, Lock, ArrowRight, ShieldAlert } from "lucide-react";
+import { EMAIL_PATTERN } from "../authForm";
+import AuthField from "../components/AuthField";
+import FormAlert from "../components/FormAlert";
 import { useLogin } from "../hooks/useLogin";
 
 interface LoginFormValues {
@@ -9,15 +12,14 @@ interface LoginFormValues {
   password: string;
 }
 
+/** The Sign in form, inside `AuthLayout`. */
 export default function Login() {
-  const navigate = useNavigate();
   const login = useLogin();
-
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<LoginFormValues>({ mode: "onChange" });
+  } = useForm<LoginFormValues>({ mode: "onTouched" });
 
   // Success needs no handling here: PublicRoute redirects once the session is set.
   const onSubmit = (data: LoginFormValues) => login.mutate(data);
@@ -29,111 +31,38 @@ export default function Login() {
       : apiError?.message;
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-x-hidden bg-[#000000] p-4 font-['Outfit'] text-slate-100 selection:bg-blue-600 selection:text-white sm:p-6">
-      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <img
-          src="https://4kwallpapers.com/images/walls/thumbs_2t/11400.jpg"
-          alt="Background"
-          className="h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 bg-linear-to-b from-[#000000]/10 via-[#000000]/40 to-[#000000]/80" />
-      </div>
-
-      <div className="relative z-10 my-6 w-full max-w-md overflow-hidden rounded-3xl border border-white/40 bg-[#ebebeb00] shadow-2xl backdrop-blur-xl">
-        <div className="relative flex h-44 items-end justify-center overflow-hidden p-6 sm:h-42">
-          <div className="relative z-10 space-y-1 text-center">
-            <span className="text-md rounded-full py-1 font-['Kodchasan'] font-bold tracking-widest text-blue-100 uppercase">
-              Welcome Back
-            </span>
-            <h1 className="pt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              Manager Login
-            </h1>
-          </div>
-        </div>
-
-        <div className="space-y-6 p-6 sm:p-8">
-          <div className="space-y-1.5">
-            <p className="text-xs leading-relaxed text-zinc-400 sm:text-sm">
-              {authError ? (
-                <span className="flex items-center gap-1.5 font-semibold text-red-400">
-                  <ShieldAlert className="h-4 w-4 shrink-0" />
-                  {authError}
-                </span>
-              ) : (
-                "Enter your registered account credentials to start drafting."
-              )}
-            </p>
-          </div>
-
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div className="space-y-1">
-              <label className="block font-['Kodchasan'] text-xs font-semibold text-zinc-300">
-                Email Address
-              </label>
-              <div className="relative flex items-center">
-                <Mail className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-500" />
-                <input
-                  {...register("email", {
-                    required: "Email is required",
-                    pattern: {
-                      value: /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/,
-                      message: "Enter a valid email address",
-                    },
-                  })}
-                  type="email"
-                  placeholder="manager@example.com"
-                  className="w-full rounded-2xl border border-white/40 bg-black/80 py-3 pr-4 pl-11 text-xs text-white transition-transform focus:border-blue-600 focus:outline-none sm:text-sm"
-                />
-              </div>
-              {errors.email && (
-                <p className="pl-1 text-[11px] font-medium text-red-400">{errors.email.message}</p>
-              )}
-            </div>
-
-            <div className="space-y-1">
-              <label className="block font-['Kodchasan'] text-xs font-semibold text-zinc-300">
-                Password
-              </label>
-              <div className="relative flex items-center">
-                <Lock className="pointer-events-none absolute left-4 h-4 w-4 text-zinc-500" />
-                <input
-                  {...register("password", {
-                    required: "Password is required",
-                  })}
-                  type="password"
-                  placeholder="••••••••"
-                  className="w-full rounded-2xl border border-white/40 bg-black/80 py-3 pr-4 pl-11 text-xs text-white transition-transform focus:border-blue-600 focus:outline-none sm:text-sm"
-                />
-              </div>
-              {errors.password && (
-                <p className="pl-1 text-[11px] font-medium text-red-400">
-                  {errors.password.message}
-                </p>
-              )}
-            </div>
-
-            <button
-              type="submit"
-              disabled={login.isPending}
-              className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 py-3.5 font-['Kodchasan'] text-xs font-bold text-white shadow-lg shadow-blue-600/30 transition-transform hover:bg-blue-500 active:scale-95 disabled:cursor-wait disabled:opacity-60 sm:text-sm"
-            >
-              <span>{login.isPending ? "Signing In…" : "Sign In"}</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </form>
-
-          <div className="flex items-center justify-center gap-2 border-t border-white/50 pt-4 text-xs text-zinc-400">
-            <span>Don't have an account?</span>
-            <button
-              type="button"
-              onClick={() => navigate("/register")}
-              className="cursor-pointer font-['Kodchasan'] font-bold text-blue-500 hover:underline"
-            >
-              Create Account
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      aria-busy={login.isPending}
+      className="space-y-5"
+    >
+      <FormAlert message={authError} />
+      <AuthField
+        label="Email"
+        icon={MailIcon}
+        type="email"
+        autoComplete="email"
+        placeholder="manager@example.com"
+        error={errors.email?.message}
+        {...register("email", {
+          required: "Email is required",
+          pattern: { value: EMAIL_PATTERN, message: "Enter a valid email address" },
+        })}
+      />
+      <AuthField
+        label="Password"
+        icon={LockIcon}
+        type="password"
+        autoComplete="current-password"
+        placeholder="••••••••"
+        error={errors.password?.message}
+        {...register("password", { required: "Password is required" })}
+      />
+      <GameButton type="submit" size="lg" className="mt-2 w-full" disabled={login.isPending}>
+        {login.isPending ? "Signing in…" : "Sign in"}
+        <ArrowRightIcon aria-hidden />
+      </GameButton>
+    </form>
   );
 }
