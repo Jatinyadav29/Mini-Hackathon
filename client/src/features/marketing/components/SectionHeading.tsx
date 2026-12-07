@@ -19,10 +19,14 @@ export default function SectionHeading({
 }: SectionHeadingProps) {
   return (
     <div className={cn("max-w-2xl", className)}>
-      <p data-reveal className="text-micro text-brand-bright uppercase">
+      <p data-reveal className="hud-label text-brand-bright">
         {eyebrow}
       </p>
-      <h2 id={id} data-split className="mt-3 text-h1 display-sport text-fg">
+      <h2
+        id={id}
+        data-split
+        className="mt-3 display-game text-5xl leading-[0.9] text-fg sm:text-6xl"
+      >
         {title}
       </h2>
       {children && (

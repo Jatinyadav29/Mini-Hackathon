@@ -279,3 +279,11 @@ The first Phase 2.5 item. It **supersedes the visual parts of 025** (direction, 
 - **`/about` is public.** About is now linked only from the footer, which signed-out visitors see; behind the guard the link would just bounce them to `/login`. The page reads no user data.
 - **Sign out moved into an avatar menu** (shadcn dropdown + dialog) instead of a bare link in the bar. The dialog returns focus to the avatar on cancel by hand, because it's opened from a menu item that no longer exists when it closes.
 - **The Draft tab is the raised volt key on phones; the HUD bar lists Draft first.** Draft is the main mode, so it gets the one volt key (DESIGN.md: one volt key per screen). Home is the wordmark on desktop and a tab on phones.
+
+### 043 — Home v2: the main menu (2026-12-07)
+- **One hub for everyone, marketing below it only when signed out.** Visitors and players both land on the menu hub, so the first screen is the game, not an ad. Signed-out visitors still need a reason to sign up, so the card showcase and a closing sign-up panel stay under the hub for them. Signed in, `/` is a single screen. The old "How you play" section is gone; the hub tiles do its job.
+- **Tiles link even when signed out.** Free build and My squads go to their routes, and `ProtectedRoute` sends the visitor to `/login` with `from`, so they come back to the mode they picked. The hero key goes to `/register` instead ("Start drafting"), since a new visitor is more likely new than returning; Sign in stays in the HUD bar.
+- **My squads shows the real count** (`useMySquads({ enabled })`, the same query as Collection, so opening Collection afterwards is instant). Nothing is invented: no fake rank, level or "last played".
+- **Community is a locked tile that isn't focusable.** It's a `group` with "Community: coming soon" as its name, not a disabled link, so keyboard users don't tab to a dead stop.
+- **GSAP stays for the hero, Motion for the boot.** Motion's variants give the menu stagger (DESIGN.md). The deal/flip/burst sequence already worked in GSAP, and the letter slam needs SplitText, so the hero tile keeps one GSAP timeline. Home stays a lazy chunk.
+- **The title slams in by letter, not by word.** "Draft" is one word. The chars skew in from the left, which suits the italic face; no line mask, because a mask would clip the italic overhang.
