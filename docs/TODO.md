@@ -42,6 +42,19 @@ Work top to bottom. One item at a time. Tick `[x]` when done and log it in `PROG
 - [x] Landing page redesign (GSAP hero, SplitText)
 - [x] Page transitions, empty/error states, reduced-motion pass
 
+## Phase 2.5 — UI v2 (modern, gamified redesign)
+Phase 2 shipped the systems (tokens, cards, pitch, chemistry, draft mode, picker). v2 reworks how the whole app **looks and feels**. Rules: UI-only unless an item says otherwise, keep every API contract, keep all tests green, one item per PR. Phase 3 waits until this is done. See DECISIONS 039.
+- [ ] Visual direction v2: research (`reference images/` + inspo MCP), rewrite DESIGN.md "Direction" + tokens for a gamified look (HUD panels, rarity glows, menu-screen layouts, game-style buttons), update `/dev/design`
+- [ ] Themed cards reachable in the real app (server + client): seed/derived rules set `cardVariant` (CARD_DESIGNS.md → "Themed variant rules"), per-squad card theme picker (`Squad.cardTheme`), captain pick → Halftone
+- [ ] App shell v2: HUD-style navbar (no About link), mobile bottom tab bar, new footer (About + GitHub + data credits + docs links)
+- [ ] Home v2: game "main menu" hub (Play Draft, Free Build, My Squads, Community: coming soon), new hero motion
+- [ ] Auth pages v2 (login/register as a game "sign in" screen)
+- [ ] Squad builder v2: pitch, slot cards, picker sheet, detail drawer, squad stats HUD (OVR / chemistry / completion meters)
+- [ ] Draft mode v2: pack screen, reveal and walkout restyled to match
+- [ ] Collection + Squad viewer v2 (squad cards as collectible tiles, share UI)
+- [ ] About page v2 (reached from the footer only)
+- [ ] Motion + feel pass: new animation set per DESIGN.md v2, optional UI sounds (Web Audio, muted by default, toggle), reduced-motion, mobile + Lighthouse + a11y QA
+
 ## Phase 3 — Community + modes
 - [ ] Public/private squads, likes, comments
 - [ ] Leaderboard (aggregation pipeline + Redis cache)
