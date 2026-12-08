@@ -1,7 +1,14 @@
 import { useId, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import { motion, type Variants } from "motion/react";
-import { ChevronRightIcon, GlobeIcon, LockIcon, Trash2Icon } from "lucide-react";
+import {
+  ChevronRightIcon,
+  GlobeIcon,
+  HeartIcon,
+  LockIcon,
+  MessageSquareIcon,
+  Trash2Icon,
+} from "lucide-react";
 import PlayerCard from "@/components/cards/PlayerCard";
 import { resolveVariant } from "@/components/cards/cardVariants";
 import { Badge } from "@/components/ui/badge";
@@ -32,18 +39,23 @@ const MODE_LABEL: Record<Squad["mode"], string> = {
 
 interface SquadTileProps {
   squad: Squad;
-  deleting: boolean;
-  onDelete: () => void;
   variants: Variants;
+  /**
+   * Owned tiles (the collection) show the visibility chip and Delete. Without `onDelete` the
+   * tile is a community card: who made it, likes and comments.
+   */
+  onDelete?: () => void;
+  deleting?: boolean;
 }
 
 /**
  * A saved squad as a collectible tile: its best three cards fanned over faint pitch markings in
  * the squad's own card theme, a rarity badge and rim glow from its OVR (`squadRank`), the name,
  * OVR and chemistry readouts. The whole tile links to the viewer; Delete sits above the link and
- * asks first.
+ * asks first. Community tiles swap Delete for the maker and the like and comment counts.
  */
-export default function SquadTile({ squad, deleting, onDelete, variants }: SquadTileProps) {
+export default function SquadTile({ squad, deleting = false, onDelete, variants }: SquadTileProps) {
+  const owned = onDelete !== undefined;
   const titleId = useId();
   const [confirm, setConfirm] = useState(false);
   const rank = squadRank(squad.ovr);
@@ -98,14 +110,16 @@ export default function SquadTile({ squad, deleting, onDelete, variants }: Squad
             <Badge variant={rank} className="absolute top-2.5 left-3.5">
               {RANK_LABEL[rank]}
             </Badge>
-            <Badge variant="outline" className="absolute top-2.5 right-2.5">
-              {squad.visibility === "public" ? (
-                <GlobeIcon data-icon="inline-start" aria-hidden />
-              ) : (
-                <LockIcon data-icon="inline-start" aria-hidden />
-              )}
-              {squad.visibility === "public" ? "Public" : "Private"}
-            </Badge>
+            {owned && (
+              <Badge variant="outline" className="absolute top-2.5 right-2.5">
+                {squad.visibility === "public" ? (
+                  <GlobeIcon data-icon="inline-start" aria-hidden />
+                ) : (
+                  <LockIcon data-icon="inline-start" aria-hidden />
+                )}
+                {squad.visibility === "public" ? "Public" : "Private"}
+              </Badge>
+            )}
           </div>
 
           <div className="flex flex-1 flex-col p-5 pt-4">
@@ -136,7 +150,27 @@ export default function SquadTile({ squad, deleting, onDelete, variants }: Squad
             </div>
 
             <div className="mt-auto flex min-h-10 items-center justify-between gap-2 border-t border-line pt-4">
-              {confirm ? (
+              {!owned ? (
+                <>
+                  <span className="min-w-0 truncate hud-label text-dim">
+                    by <span className="text-fg">{squad.owner.name}</span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-3.5 hud-label text-dim [&_svg]:size-4">
+                    <span className="flex items-center gap-1.5">
+                      <HeartIcon aria-hidden />
+                      <span className="tabular-nums">{squad.likesCount}</span>
+                      <span className="sr-only">{squad.likesCount === 1 ? "like" : "likes"}</span>
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <MessageSquareIcon aria-hidden />
+                      <span className="tabular-nums">{squad.commentsCount ?? 0}</span>
+                      <span className="sr-only">
+                        {squad.commentsCount === 1 ? "comment" : "comments"}
+                      </span>
+                    </span>
+                  </span>
+                </>
+              ) : confirm ? (
                 <div
                   role="group"
                   aria-label={`Delete ${squad.name}?`}

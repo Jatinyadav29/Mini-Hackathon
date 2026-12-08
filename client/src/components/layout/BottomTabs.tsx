@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { NAV_ITEMS } from "./navItems";
 
 /**
- * Phone navigation below `md` (DESIGN.md → Mobile bottom tabs): a glass bar of four
+ * Phone navigation below `md` (DESIGN.md → Mobile bottom tabs): a glass bar of five
  * tabs with Draft raised in the middle as a volt key. A brand-bright rail on the
  * bar's top edge snaps to the active tab. Pads itself for the home indicator.
  */
@@ -13,7 +13,7 @@ export default function BottomTabs() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-(--z-nav) grid grid-cols-4 border-t border-hud-edge bg-glass pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-e3 backdrop-blur-md md:hidden"
+      className="fixed inset-x-0 bottom-0 z-(--z-nav) grid grid-cols-5 border-t border-hud-edge bg-glass pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-e3 backdrop-blur-md md:hidden"
     >
       {NAV_ITEMS.map(({ to, label, icon: Icon, primary }) => (
         <NavLink

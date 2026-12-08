@@ -39,9 +39,8 @@ describe("squadsLine", () => {
 });
 
 describe("HUB_TILES", () => {
-  it("lists Free build, My squads, then the locked Community mode", () => {
+  it("lists Free build, My squads, then Community, all unlocked", () => {
     expect(HUB_TILES.map((t) => t.id)).toEqual(["build", "squads", "community"]);
-    expect(HUB_TILES.find((t) => t.id === "community")?.to).toBeUndefined();
-    expect(HUB_TILES.filter((t) => t.to).map((t) => t.to)).toEqual(["/draft", "/collection"]);
+    expect(HUB_TILES.map((t) => t.to)).toEqual(["/draft", "/collection", "/community"]);
   });
 });

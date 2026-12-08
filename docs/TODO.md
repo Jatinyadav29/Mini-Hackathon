@@ -56,7 +56,7 @@ Phase 2 shipped the systems (tokens, cards, pitch, chemistry, draft mode, picker
 - [x] Motion + feel pass: new animation set per DESIGN.md v2, optional UI sounds (Web Audio, muted by default, toggle), reduced-motion, mobile + Lighthouse + a11y QA
 
 ## Phase 3 — Community + modes
-- [ ] Public/private squads, likes, comments
+- [x] Public/private squads, likes, comments (+ community feed `/community`)
 - [ ] Leaderboard (aggregation pipeline + Redis cache)
 - [ ] Remix squad
 - [ ] Budget mode (player prices, coin cap)

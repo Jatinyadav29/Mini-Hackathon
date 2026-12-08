@@ -39,7 +39,7 @@ export interface HubTileDef {
   line: string;
   icon: LucideIcon;
   tone: HudTone;
-  /** Route, or absent for a locked mode. */
+  /** Route, or absent for a locked mode (none right now; the tile still supports it). */
   to?: string;
 }
 
@@ -64,9 +64,10 @@ export const HUB_TILES: HubTileDef[] = [
   {
     id: "community",
     title: "Community",
-    line: "Browse and rate other players' squads.",
+    line: "Browse public squads, like them and comment.",
     icon: UsersIcon,
-    tone: "none",
+    tone: "volt",
+    to: "/community",
   },
 ];
 

@@ -1,4 +1,6 @@
 import { AppError } from "../../lib/AppError.js";
+import { CommentModel } from "../community/comment.model.js";
+import { LikeModel } from "../community/like.model.js";
 import { PlayerModel } from "../players/player.model.js";
 import { calcChemistry } from "./chemistry.js";
 import {
@@ -11,7 +13,7 @@ import { SquadModel, type SquadDocument } from "./squad.model.js";
 import type { CreateSquadBody, SlotInput, UpdateSquadBody } from "./squad.schema.js";
 
 /** Players in full, and only what other users may see of the owner (never the email). */
-const POPULATE = [{ path: "slots.player" }, { path: "owner", select: "name avatar" }];
+export const SQUAD_POPULATE = [{ path: "slots.player" }, { path: "owner", select: "name avatar" }];
 
 function slotError(index: number, message: string) {
   return new AppError(400, "VALIDATION_ERROR", "Request validation failed", [
@@ -62,14 +64,14 @@ function checkCaptain(captainSlot: string | null | undefined, slots: readonly Sl
 }
 
 function populated(squad: SquadDocument) {
-  return squad.populate(POPULATE);
+  return squad.populate(SQUAD_POPULATE);
 }
 
 /**
  * A squad the viewer may see: their own, or anyone's public one. A private squad of someone
  * else is a 404, so ids of private squads can't be probed.
  */
-async function findVisible(id: string, viewerId: string | undefined) {
+export async function findVisible(id: string, viewerId: string | undefined) {
   const squad = await SquadModel.findById(id);
   const isOwner = squad !== null && squad.owner.toHexString() === viewerId;
   if (!squad || (!isOwner && squad.visibility !== "public")) {
@@ -87,7 +89,7 @@ async function findOwned(id: string, userId: string) {
 
 /** The user's squads, newest first. */
 export async function listMine(userId: string) {
-  return SquadModel.find({ owner: userId }).sort({ createdAt: -1 }).populate(POPULATE);
+  return SquadModel.find({ owner: userId }).sort({ createdAt: -1 }).populate(SQUAD_POPULATE);
 }
 
 /** `mode` is server-owned: the API creates `free` squads, `/drafts/:id/finish` creates `draft` ones. */
@@ -113,9 +115,14 @@ export async function createSquad(userId: string, body: CreateSquadBody, mode: S
   return populated(squad);
 }
 
+/** The squad plus `likedByMe` (always false signed out, and for the owner, who can't like it). */
 export async function getSquad(id: string, viewerId: string | undefined) {
-  const { squad } = await findVisible(id, viewerId);
-  return populated(squad);
+  const { squad, isOwner } = await findVisible(id, viewerId);
+  const likedByMe =
+    viewerId !== undefined && !isOwner
+      ? (await LikeModel.exists({ squad: squad._id, user: viewerId })) !== null
+      : false;
+  return Object.assign((await populated(squad)).toJSON(), { likedByMe });
 }
 
 /**
@@ -145,4 +152,9 @@ export async function updateSquad(id: string, userId: string, body: UpdateSquadB
 export async function deleteSquad(id: string, userId: string) {
   const squad = await findOwned(id, userId);
   await squad.deleteOne();
+  // Its likes and comments go with it.
+  await Promise.all([
+    LikeModel.deleteMany({ squad: squad._id }),
+    CommentModel.deleteMany({ squad: squad._id }),
+  ]);
 }

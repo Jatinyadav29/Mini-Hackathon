@@ -11,15 +11,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { User } from "@/types/user";
 import LogoutDialog from "./LogoutDialog";
+import { initials } from "@/lib/initials";
 
 const coinFormat = new Intl.NumberFormat("en-US");
-
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return (
-    (parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")
-  ).toUpperCase();
-}
 
 /** The HUD bar's right side: coin readout and the avatar menu (squads, sign out). */
 export default function UserMenu({ user }: { user: User }) {

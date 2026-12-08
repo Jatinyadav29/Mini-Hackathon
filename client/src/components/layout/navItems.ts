@@ -1,4 +1,11 @@
-import { HammerIcon, HomeIcon, LayersIcon, PlayIcon, type LucideIcon } from "lucide-react";
+import {
+  HammerIcon,
+  HomeIcon,
+  LayersIcon,
+  PlayIcon,
+  UsersIcon,
+  type LucideIcon,
+} from "lucide-react";
 
 export interface NavItem {
   to: string;
@@ -17,12 +24,14 @@ export const NAV_ITEMS: NavItem[] = [
   { to: "/draft", label: "Build", icon: HammerIcon },
   { to: "/draft/play", label: "Draft", icon: PlayIcon, primary: true },
   { to: "/collection", label: "Squads", icon: LayersIcon },
+  { to: "/community", label: "Community", icon: UsersIcon },
 ];
 
 export const HUD_BAR_ITEMS: NavItem[] = [
   NAV_ITEMS[2], // Draft first: the main mode
   NAV_ITEMS[1],
   NAV_ITEMS[3],
+  NAV_ITEMS[4],
 ];
 
 /** Routes whose screen is the sign-in flow: the bar hides its own Sign in key there. */

@@ -25,7 +25,26 @@ export interface Squad {
   /** Slot id of the captain (their card renders as halftone). */
   captainSlot?: string;
   likesCount: number;
+  commentsCount: number;
+  /** Only on `GET /squads/:id`: whether the signed-in viewer likes it (false signed out). */
+  likedByMe?: boolean;
   remixedFrom?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** `POST`/`DELETE /squads/:id/like`. */
+export interface LikeState {
+  liked: boolean;
+  likesCount: number;
+}
+
+/** A comment on a squad. `user` is null if the author's account is gone. */
+export interface SquadComment {
+  id: string;
+  squad: string;
+  user: Pick<User, "id" | "name" | "avatar"> | null;
+  body: string;
   createdAt: string;
   updatedAt: string;
 }

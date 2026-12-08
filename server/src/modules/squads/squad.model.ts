@@ -47,13 +47,17 @@ const squadSchema = new Schema(
     chemistry: { type: Number, default: 0, min: 0, max: MAX_SQUAD_CHEMISTRY },
     mode: { type: String, enum: SQUAD_MODES, default: "free" },
     visibility: { type: String, enum: SQUAD_VISIBILITIES, default: "private" },
+    /** Kept in step by the likes and comments services (community module). */
     likesCount: { type: Number, default: 0, min: 0 },
+    commentsCount: { type: Number, default: 0, min: 0 },
     remixedFrom: { type: Schema.Types.ObjectId, ref: "Squad" },
   },
   { timestamps: true, toJSON: toJSONOptions() },
 );
 
-squadSchema.index({ visibility: 1, likesCount: -1 });
+// The community feed (`GET /squads/public`): most liked, then newest, both keyset-paged by _id.
+squadSchema.index({ visibility: 1, likesCount: -1, _id: -1 });
+squadSchema.index({ visibility: 1, _id: -1 });
 squadSchema.index({ owner: 1, createdAt: -1 });
 
 export type Squad = InferSchemaType<typeof squadSchema>;
