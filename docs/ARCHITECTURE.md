@@ -12,7 +12,7 @@ client/
       players/      # api/playersApi (+ meta lists), hooks/{usePlayers (infinite query per filter set), useFilterOptions, useDebouncedValue, useLoadMoreOnView}, components/{PlayerPicker (sheet), PickerFilterBar, PickerResults, PickerCandidate, CardSkeleton, ToggleGroup, FilterSelect}, pickerFilters.ts (filter state → `/players` query)
       squads/       # pages/{Collection,SquadViewer (public route)}, components/{SquadTile,SquadSortRail,ViewerHeader,ViewSlotCard,SharePanel}, collection.ts (rank, sort, featured players), api/squadsApi (+ squadKeys), hooks/{useMySquads,useSquad,useCreateSquad,useUpdateSquad,useDeleteSquad}; remix later
       marketing/    # pages/{Home,About}
-      community/    # feed, likes, comments, leaderboard (Phase 3)
+      community/    # pages/Community (feed), components/{LikeButton,CommentsPanel,CommentItem}, community.ts (sorts, toggleLike, canDeleteComment, timeAgo), api/communityApi (+ communityKeys), hooks/{usePublicSquads,useLikeSquad,useComments,useCommentMutations}; leaderboard next
       match/        # squad-vs-squad sim (Phase 3+)
     components/
       layout/       # AppShell (navbar + <Outlet/> + optional footer), Navbar, Footer
@@ -52,14 +52,14 @@ Player    { _id, slug (unique), name, nation, nationCode, league, club, position
             cardVariant? /* seed card rules: marble Icon, frost Future Star */, tags: string[] /* + 'in-form' added per response, weekly */ }
 Squad     { _id, owner, name, formation, slots: { slotId, player }[], ovr, chemistry, mode: 'free'|'draft'|'budget',
             visibility: 'private'|'public', cardTheme: 'auto'|CardVariant (not halftone), captainSlot? /* filled slot, renders halftone */,
-            likesCount, remixedFrom?, createdAt, updatedAt }
+            likesCount, commentsCount, remixedFrom?, createdAt, updatedAt }
 Draft     { _id, owner, formation, picks: { slotId, candidates: ObjectId[], chosen? }[], status, seed, expiresAt }
-Like      { user, squad }               // unique compound index
-Comment   { user, squad, body, createdAt }
+Like      { user, squad, createdAt }    // unique { squad, user }
+Comment   { user, squad, body (≤ 280, trimmed), createdAt, updatedAt }   // index { squad, _id desc }
 RefreshToken { user, tokenHash (unique), family, expiresAt (TTL), revokedAt? }
 ```
-Models: `server/src/modules/{users,players,squads,auth}/*.model.ts` (Like, Comment, Draft come with their features).
-Indexes: `Player{rating,_id}`, `Player{positions,rating,_id}`, `Player{nation,rating,_id}`, `Player{league,rating,_id}` (all rating/_id descending, to match the `/players` sort); `Player.searchName` (derived, hidden) backs `q`; `Squad{visibility,likesCount}`, `Squad{owner,createdAt}`.
+Models: `server/src/modules/{users,players,squads,auth,drafts,community}/*.model.ts`.
+Indexes: `Player{rating,_id}`, `Player{positions,rating,_id}`, `Player{nation,rating,_id}`, `Player{league,rating,_id}` (all rating/_id descending, to match the `/players` sort); `Player.searchName` (derived, hidden) backs `q`; `Squad{visibility,likesCount,_id}` and `Squad{visibility,_id}` (the feed, both descending), `Squad{owner,createdAt}`.
 
 ## API (v1, prefix `/api/v1`)
 ```
@@ -83,10 +83,17 @@ PATCH  /squads/:id          (owner) any of name/formation/slots/visibility
 DELETE /squads/:id          (owner) → 204
 GET    /squads/:id          public: anyone, signed out too; private: owner only (others 404)
        Squads come back with slots[].player populated and owner as { id, name, avatar }.
+       This one also has likedByMe (false signed out and for the owner).
        Slot ids per formation: FORMATION_SLOTS in squads/squad.constants.ts (gk, lb, lcb, …, st).
+GET    /squads/public?sort=new|likes&cursor=&limit=   public squads with ≥ 1 player, populated like above
+       → { data: Squad[], meta: { nextCursor, limit, sort } }  newest first, or likes desc then newest; limit ≤ 24 (default 12)
+POST   /squads/:id/like     DELETE /squads/:id/like      (auth) → { data: { liked, likesCount } }, idempotent;
+       liking your own squad is 403 OWN_SQUAD; 60/min per IP (shared)
+GET    /squads/:id/comments?cursor=&limit=   newest first → { data: Comment[], meta: { nextCursor, limit } }; limit ≤ 50 (default 20)
+POST   /squads/:id/comments (auth) { body } → 201, user as { id, name, avatar }; 20 / 10 min per IP
+DELETE /squads/:id/comments/:commentId  (author or squad owner, else 403) → 204
+       Likes and comments follow the squad's visibility (someone else's private squad is 404); deleting a squad deletes them.
 POST   /squads/:id/remix
-POST   /squads/:id/like     DELETE /squads/:id/like
-GET    /squads/:id/comments POST /squads/:id/comments
 GET    /leaderboard?period=week|all&sort=likes|ovr|chemistry
 
 POST   /drafts              (start; server picks candidates)

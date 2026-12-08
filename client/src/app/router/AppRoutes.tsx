@@ -8,6 +8,7 @@ import AuthLayout from "@/features/auth/components/AuthLayout";
 import Login from "@/features/auth/pages/Login";
 import Register from "@/features/auth/pages/Register";
 import Draft from "@/features/draft/pages/Draft";
+import Community from "@/features/community/pages/Community";
 import Collection from "@/features/squads/pages/Collection";
 import SquadViewer from "@/features/squads/pages/SquadViewer";
 import ProtectedRoute from "./ProtectedRoute";
@@ -62,6 +63,8 @@ const AppRoutes = () => {
         />
         {/* Public: share links must open signed out. The API decides who may see a squad. */}
         <Route path="/squad/:squadId" element={<SquadViewer />} />
+        {/* Public too: browsing the feed needs no account; liking and commenting do. */}
+        <Route path="/community" element={<Community />} />
         {/* Linked from the footer, which signed-out visitors see too. */}
         <Route path="/about" element={<About />} />
         <Route element={<ProtectedRoute />}>

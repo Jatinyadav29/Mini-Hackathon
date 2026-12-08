@@ -11,9 +11,9 @@ import { StatReadout } from "@/components/ui/StatReadout";
 import { getApiError } from "@/lib/api";
 import { duration, ease, stagger } from "@/lib/motion";
 import { squadChemistry, squadPlayers } from "@/lib/squad";
-import { sortSquads, type SquadSort } from "../collection";
+import { SortRail } from "@/components/ui/SortRail";
+import { SQUAD_SORTS, sortSquads, type SquadSort } from "../collection";
 import SquadCardSkeleton from "../components/SquadCardSkeleton";
-import SquadSortRail from "../components/SquadSortRail";
 import SquadTile from "../components/SquadTile";
 import { useDeleteSquad } from "../hooks/useDeleteSquad";
 import { useMySquads } from "../hooks/useMySquads";
@@ -85,7 +85,9 @@ export default function Collection() {
           </div>
         </header>
 
-        {saved.length > 1 && <SquadSortRail value={sort} onChange={setSort} className="mt-6" />}
+        {saved.length > 1 && (
+          <SortRail options={SQUAD_SORTS} value={sort} onChange={setSort} className="mt-6" />
+        )}
 
         {deleteError && (
           <div className="mt-4">

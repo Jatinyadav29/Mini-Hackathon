@@ -13,6 +13,8 @@ import { slotOf, squadChemistry, squadPlayers } from "@/lib/squad";
 import { resolveVariant } from "@/components/cards/cardVariants";
 import Pitch from "@/components/pitch/Pitch";
 import { useSession } from "@/features/auth/hooks/useSession";
+import CommentsPanel from "@/features/community/components/CommentsPanel";
+import LikeButton from "@/features/community/components/LikeButton";
 import SquadHud from "@/features/draft/components/SquadHud";
 import { lineRatings } from "@/features/draft/squadStats";
 import PlayerDetailSheet from "@/features/players/components/PlayerDetailSheet";
@@ -75,6 +77,8 @@ export default function SquadViewer() {
   }
 
   const isOwner = user?.id === squad.owner.id;
+  // Likes and comments are for public squads; a private one is the owner's alone.
+  const isPublic = squad.visibility === "public";
   const theme = squad.cardTheme ?? "auto";
   const captainId = squad.captainSlot ? (players[squad.captainSlot]?.id ?? null) : null;
   const styleError = updateSquad.error ? getApiError(updateSquad.error).message : null;
@@ -82,7 +86,14 @@ export default function SquadViewer() {
   return (
     <div className="bg-stage font-ui">
       <div className="mx-auto max-w-page px-(--space-gutter) pt-6 pb-12 sm:pt-8">
-        <ViewerHeader squad={squad} isOwner={isOwner} backTo={backTo} />
+        <ViewerHeader
+          squad={squad}
+          isOwner={isOwner}
+          backTo={backTo}
+          actions={
+            isPublic && <LikeButton squad={squad} isOwner={isOwner} signedIn={user !== null} />
+          }
+        />
 
         {/* Below lg: HUD, pitch, side panels. lg+: pitch left; HUD over the panels on the right. */}
         <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] xl:gap-x-6">
@@ -160,6 +171,7 @@ export default function SquadViewer() {
                 </GameButton>
               </HudPanel>
             )}
+            {isPublic && <CommentsPanel squad={squad} viewerId={user?.id} />}
           </div>
         </div>
       </div>

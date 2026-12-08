@@ -18,7 +18,10 @@ export const create: RequestHandler<Record<string, string>, SquadBody, CreateSqu
   res.status(201).json({ data: await squadsService.createSquad(authUserId(req), req.body) });
 };
 
-export const getById = async (req: Request<{ id: string }>, res: Response<SquadBody>) => {
+export const getById = async (
+  req: Request<{ id: string }>,
+  res: Response<ApiSuccess<Awaited<ReturnType<typeof squadsService.getSquad>>>>,
+) => {
   res.json({ data: await squadsService.getSquad(req.params.id, req.auth?.userId) });
 };
 

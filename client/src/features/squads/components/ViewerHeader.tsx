@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { ArrowLeftIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,12 +15,14 @@ interface ViewerHeaderProps {
   isOwner: boolean;
   /** Where Back goes: the collection when signed in, home for share-link visitors. */
   backTo: string;
+  /** Right-hand actions (the like key on public squads). */
+  actions?: ReactNode;
 }
 
 /** The viewer's title row: Back, the squad's mode as the kicker, its name, then who made it. */
-export default function ViewerHeader({ squad, isOwner, backTo }: ViewerHeaderProps) {
+export default function ViewerHeader({ squad, isOwner, backTo, actions }: ViewerHeaderProps) {
   return (
-    <header className="flex items-start gap-4">
+    <header className="flex flex-wrap items-start gap-4">
       <Button
         variant="outline"
         size="icon"
@@ -41,6 +44,9 @@ export default function ViewerHeader({ squad, isOwner, backTo }: ViewerHeaderPro
           {!isOwner && <> · by {squad.owner.name}</>}
         </p>
       </div>
+      {actions && (
+        <div className="flex w-full shrink-0 pl-14 sm:mt-1 sm:w-auto sm:pl-0">{actions}</div>
+      )}
     </header>
   );
 }

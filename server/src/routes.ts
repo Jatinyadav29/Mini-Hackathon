@@ -1,6 +1,7 @@
 import { Router } from "express";
 import type { Limiter } from "./middleware/rateLimit.js";
 import { createAuthRouter } from "./modules/auth/auth.routes.js";
+import { createCommunityRouter } from "./modules/community/community.routes.js";
 import { draftsRouter } from "./modules/drafts/drafts.routes.js";
 import { healthRouter } from "./modules/health/health.routes.js";
 import { metaRouter } from "./modules/meta/meta.routes.js";
@@ -15,6 +16,8 @@ export function createApiRouter({ limit }: { limit: Limiter }) {
   router.use("/auth", createAuthRouter(limit));
   router.use("/players", playersRouter);
   router.use("/meta", metaRouter);
+  // Feed, likes and comments: before the squads router so `/squads/public` isn't read as an id.
+  router.use("/squads", createCommunityRouter(limit));
   router.use("/squads", squadsRouter);
   router.use("/drafts", draftsRouter);
 

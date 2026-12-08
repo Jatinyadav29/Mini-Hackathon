@@ -2,28 +2,36 @@ import { useId } from "react";
 import { motion } from "motion/react";
 import { spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { SQUAD_SORTS, type SquadSort } from "../collection";
 
-interface SquadSortRailProps {
-  value: SquadSort;
-  onChange: (sort: SquadSort) => void;
+interface SortRailProps<T extends string> {
+  options: readonly { id: T; label: string }[];
+  value: T;
+  onChange: (sort: T) => void;
+  /** The rail's visible label. */
+  label?: string;
   className?: string;
 }
 
-/** The collection's sort order as a HUD rail; the raised cell snaps to the chosen one. */
-export default function SquadSortRail({ value, onChange, className }: SquadSortRailProps) {
+/** A sort order as a HUD rail (collection, community feed); the raised cell snaps to the chosen one. */
+export function SortRail<T extends string>({
+  options,
+  value,
+  onChange,
+  label = "Sort",
+  className,
+}: SortRailProps<T>) {
   const labelId = useId();
   const cellId = `sort-cell-${labelId}`;
 
   return (
     <div className={cn("flex min-w-0 items-center gap-3", className)}>
       <p id={labelId} className="hud-label text-dim">
-        Sort
+        {label}
       </p>
       <div role="group" aria-labelledby={labelId} className="relative isolate">
         <span aria-hidden className="absolute inset-0 -z-20 bg-sunken [--cut:10px] chamfer" />
         <div className="flex gap-0.5 p-1">
-          {SQUAD_SORTS.map(({ id, label }) => {
+          {options.map(({ id, label }) => {
             const selected = id === value;
             return (
               <button
