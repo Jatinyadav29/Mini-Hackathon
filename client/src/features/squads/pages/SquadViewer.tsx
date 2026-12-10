@@ -21,6 +21,7 @@ import PlayerDetailSheet from "@/features/players/components/PlayerDetailSheet";
 import type { Player } from "@/types";
 import CaptainMenu from "../components/CaptainMenu";
 import CardThemeMenu from "../components/CardThemeMenu";
+import RemixButton from "../components/RemixButton";
 import SharePanel from "../components/SharePanel";
 import SquadViewerSkeleton from "../components/SquadViewerSkeleton";
 import ViewerHeader from "../components/ViewerHeader";
@@ -91,7 +92,10 @@ export default function SquadViewer() {
           isOwner={isOwner}
           backTo={backTo}
           actions={
-            isPublic && <LikeButton squad={squad} isOwner={isOwner} signedIn={user !== null} />
+            <>
+              {isPublic && <LikeButton squad={squad} isOwner={isOwner} signedIn={user !== null} />}
+              <RemixButton squad={squad} />
+            </>
           }
         />
 
@@ -161,7 +165,8 @@ export default function SquadViewer() {
             ) : (
               <HudPanel title="Your turn" titleAs="h2" tone="volt">
                 <p className="text-small text-dim">
-                  {squad.owner.name} built this XI. Open ten packs and draft one of your own.
+                  {squad.owner.name} built this XI. Remix it to make it yours, or open ten packs and
+                  draft one of your own.
                 </p>
                 <GameButton size="md" asChild className="mt-4 w-full">
                   <Link to="/draft/play">

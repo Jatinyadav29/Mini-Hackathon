@@ -28,9 +28,24 @@ export interface Squad {
   commentsCount: number;
   /** Only on `GET /squads/:id`: whether the signed-in viewer likes it (false signed out). */
   likedByMe?: boolean;
+  /** Id of the squad this one was remixed from (kept after that one is deleted). */
   remixedFrom?: string;
+  /** How many times other users remixed this squad (missing on squads saved before remixes). */
+  remixesCount?: number;
+  /**
+   * Only on `GET /squads/:id`: the squad it was remixed from, if the viewer may still see it
+   * (null once deleted, or if it's someone else's private squad).
+   */
+  remixSource?: RemixSource | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface RemixSource {
+  id: string;
+  name: string;
+  /** Null if the owner's account is gone. */
+  owner: Pick<User, "id" | "name"> | null;
 }
 
 /** `POST`/`DELETE /squads/:id/like`. */

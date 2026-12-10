@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import type { Player } from "@/types";
 import reducer, {
   clearDraft,
+  dropRemix,
   moveSlotPlayer,
   resetDraft,
   setCaptain,
   setCardTheme,
   setFormation,
+  startRemix,
   type DraftState,
 } from "./draftSlice";
 
@@ -17,6 +19,7 @@ const state = (picks: Record<string, string>): DraftState => ({
   formation: "4-3-3",
   cardTheme: "auto",
   captainId: null,
+  remixOf: null,
 });
 const ids = (s: DraftState) =>
   Object.fromEntries(Object.entries(s.activeDraft).map(([slot, p]) => [slot, p.id]));
@@ -57,5 +60,23 @@ describe("card theme and captain", () => {
     next = reducer(next, resetDraft());
     expect(next).toMatchObject({ cardTheme: "nation", captainId: null, activeDraft: {} });
     expect(reducer(next, clearDraft()).cardTheme).toBe("auto");
+  });
+});
+
+describe("remix", () => {
+  const remixOf = { id: "sq1", name: "Alice XI", ownerName: "Alice" };
+  const remix = { ...state({ st: "a", gk: "b" }), captainId: "a", remixOf };
+
+  it("replaces the whole build with the squad to remix", () => {
+    expect(reducer(state({ lw: "z" }), startRemix(remix))).toEqual(remix);
+  });
+
+  it("reset drops the remix link with the players; dropRemix keeps the players", () => {
+    const started = reducer(undefined, startRemix(remix));
+    expect(reducer(started, resetDraft()).remixOf).toBeNull();
+    const dropped = reducer(started, dropRemix());
+    expect(dropped.remixOf).toBeNull();
+    expect(ids(dropped)).toEqual({ st: "a", gk: "b" });
+    expect(reducer(started, clearDraft()).remixOf).toBeNull();
   });
 });

@@ -50,7 +50,10 @@ const squadSchema = new Schema(
     /** Kept in step by the likes and comments services (community module). */
     likesCount: { type: Number, default: 0, min: 0 },
     commentsCount: { type: Number, default: 0, min: 0 },
+    /** The squad this one was remixed from (`POST /squads/:id/remix`); kept if that one is deleted. */
     remixedFrom: { type: Schema.Types.ObjectId, ref: "Squad" },
+    /** How many times other users remixed this squad (own remixes don't count). */
+    remixesCount: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true, toJSON: toJSONOptions() },
 );

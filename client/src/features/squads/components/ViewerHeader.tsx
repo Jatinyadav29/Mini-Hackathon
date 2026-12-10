@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { ArrowLeftIcon } from "lucide-react";
+import { ArrowLeftIcon, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Squad } from "@/types";
 
@@ -15,11 +15,14 @@ interface ViewerHeaderProps {
   isOwner: boolean;
   /** Where Back goes: the collection when signed in, home for share-link visitors. */
   backTo: string;
-  /** Right-hand actions (the like key on public squads). */
+  /** Right-hand actions (like and remix keys). */
   actions?: ReactNode;
 }
 
-/** The viewer's title row: Back, the squad's mode as the kicker, its name, then who made it. */
+/**
+ * The viewer's title row: Back, the squad's mode as the kicker, its name, then who made it and,
+ * for a remix, a link to the squad it came from while that one is still visible.
+ */
 export default function ViewerHeader({ squad, isOwner, backTo, actions }: ViewerHeaderProps) {
   return (
     <header className="flex flex-wrap items-start gap-4">
@@ -43,9 +46,26 @@ export default function ViewerHeader({ squad, isOwner, backTo, actions }: Viewer
           {squad.formation} · {new Date(squad.createdAt).toLocaleDateString()}
           {!isOwner && <> · by {squad.owner.name}</>}
         </p>
+        {squad.remixSource && (
+          <p className="mt-1.5 flex items-center gap-1.5 text-small text-dim">
+            <Shuffle aria-hidden className="size-3.5 shrink-0 text-faint" />
+            <span className="min-w-0">
+              Remixed from{" "}
+              <Link
+                to={`/squad/${squad.remixSource.id}`}
+                className="font-medium text-fg underline decoration-line-strong underline-offset-4 hover:decoration-brand-bright"
+              >
+                {squad.remixSource.name}
+              </Link>
+              {squad.remixSource.owner && <> by {squad.remixSource.owner.name}</>}
+            </span>
+          </p>
+        )}
       </div>
       {actions && (
-        <div className="flex w-full shrink-0 pl-14 sm:mt-1 sm:w-auto sm:pl-0">{actions}</div>
+        <div className="flex w-full shrink-0 flex-wrap gap-2 pl-14 sm:mt-1 sm:w-auto sm:pl-0">
+          {actions}
+        </div>
       )}
     </header>
   );
