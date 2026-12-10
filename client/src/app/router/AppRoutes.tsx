@@ -14,6 +14,7 @@ import Collection from "@/features/squads/pages/Collection";
 import SquadViewer from "@/features/squads/pages/SquadViewer";
 import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
+import ShareLinkRedirect from "./ShareLinkRedirect";
 
 // Dev-only sheets. In a production build import.meta.env.DEV is the
 // literal `false`, so these branches and their lazy chunks are dropped entirely.
@@ -66,6 +67,9 @@ const AppRoutes = () => {
         />
         {/* Public: share links must open signed out. The API decides who may see a squad. */}
         <Route path="/squad/:squadId" element={<SquadViewer />} />
+        {/* Share links: the API's preview pages; these only run if a link reaches the SPA. */}
+        <Route path="/s/:id" element={<ShareLinkRedirect to="squad" />} />
+        <Route path="/m/:id" element={<ShareLinkRedirect to="match" />} />
         {/* Public too: browsing the feed needs no account; liking and commenting do. */}
         <Route path="/community" element={<Community />} />
         <Route path="/leaderboard" element={<Leaderboard />} />

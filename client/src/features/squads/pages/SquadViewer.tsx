@@ -22,6 +22,7 @@ import PlayerDetailSheet from "@/features/players/components/PlayerDetailSheet";
 import type { Player } from "@/types";
 import CaptainMenu from "../components/CaptainMenu";
 import CardThemeMenu from "../components/CardThemeMenu";
+import ExportImageButton from "../components/ExportImageButton";
 import RemixButton from "../components/RemixButton";
 import SharePanel from "../components/SharePanel";
 import SquadViewerSkeleton from "../components/SquadViewerSkeleton";
@@ -97,6 +98,7 @@ export default function SquadViewer() {
               {isPublic && <LikeButton squad={squad} isOwner={isOwner} signedIn={user !== null} />}
               <RemixButton squad={squad} />
               <ChallengeButton squad={squad} isOwner={isOwner} />
+              <ExportImageButton squad={squad} />
             </>
           }
         />

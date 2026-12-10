@@ -5,12 +5,12 @@
 client/
   src/
     main.tsx        # Vite entry: Redux Provider + BrowserRouter around <AppRoutes />
-    app/            # store.ts (+ RootState/AppDispatch), hooks.ts (typed hooks), router/ (AppRoutes, ProtectedRoute, PublicRoute layout routes, SessionSplash), queryClient.ts
+    app/            # store.ts (+ RootState/AppDispatch), hooks.ts (typed hooks), router/ (AppRoutes, ProtectedRoute, PublicRoute layout routes, SessionSplash, ShareLinkRedirect), queryClient.ts
     features/       # each: pages/, components/, <name>Slice.ts; relative imports inside, "@/..." across
       auth/         # pages/{Login,Register}, api/{authApi,session} (session query, init), hooks/{useSession,useLogin,useRegister,useLogout}
       draft/        # pages/Draft (mode free | budget), components/{DraftPitch (dnd context), PitchSlotCard, DraggableCard, DragCard, BudgetStart, BudgetPanel}, budget.ts (tiers, cost, slot allowance), pitchKeyboard.ts (arrow keys → nearest slot), pitchAnnouncements.ts, draftSlice (two builder slices from one factory: `draft` = Free build, `budget` = Budget build)
       players/      # api/playersApi (+ meta lists), hooks/{usePlayers (infinite query per filter set), useFilterOptions, useDebouncedValue, useLoadMoreOnView}, components/{PlayerPicker (sheet), PickerFilterBar, PickerResults, PickerCandidate, CardSkeleton, ToggleGroup, FilterSelect}, pickerFilters.ts (filter state → `/players` query)
-      squads/       # pages/{Collection,SquadViewer (public route)}, components/{SquadTile,SquadSortRail,ViewerHeader,ViewSlotCard,SharePanel,RemixButton}, collection.ts (rank, sort, featured players), remix.ts (squad → builder state), api/squadsApi (+ squadKeys), hooks/{useMySquads,useSquad,useCreateSquad,useUpdateSquad,useDeleteSquad,useRemixSquad}
+      squads/       # pages/{Collection,SquadViewer (public route)}, components/{SquadTile,SquadSortRail,ViewerHeader,ViewSlotCard,SharePanel,RemixButton,ExportImageButton,SquadExportFrame}, exportImage.ts (file name, font embedding, download), collection.ts (rank, sort, featured players), remix.ts (squad → builder state), api/squadsApi (+ squadKeys), hooks/{useMySquads,useSquad,useCreateSquad,useUpdateSquad,useDeleteSquad,useRemixSquad}
       marketing/    # pages/{Home,About}
       community/    # pages/Community (feed), components/{LikeButton,CommentsPanel,CommentItem}, community.ts (sorts, toggleLike, canDeleteComment, timeAgo), api/communityApi (+ communityKeys), hooks/{usePublicSquads,useLikeSquad,useComments,useCommentMutations,useLeaderboard}; pages/Leaderboard + components/{PodiumSpot,LeaderboardRow}, leaderboard.ts (periods, sorts, score labels, otherStats, placeRank)
       match/        # pages/{MatchSetup (/match), MatchReport (/match/:id)}, components/{SquadChoice(List), RecentMatches, Scoreboard, MatchTicker, TickerLineItem, KeyEvents, MatchStats, PlayerRatings, PlayerOfMatch, ShareMatchButton, ChallengeButton}, match.ts (commentary, ticker pacing, scorers, stat rows, ratings), api/matchApi (+ matchKeys), hooks/{useMatch,useMyMatches,usePlayMatch}
@@ -121,6 +121,14 @@ POST   /drafts/:id/finish   → creates Squad
 Response shape: `{ data, meta? }` on success, `{ error: { code, message, details? } }` on failure (codes and mapping in DECISIONS 013).
 
 `GET /health` → `{ data: { status: "ok", uptime, env } }`.
+
+Share links (module `share/`), at the API's root, not under `/api/v1`. The app's origin forwards them (Vite proxy in dev, a Vercel rewrite in production):
+```
+GET /s/:id          squad share page: OG + Twitter tags, meta refresh to CLIENT_ORIGIN/squad/:id (404 plain page if not public)
+GET /m/:id          match share page, same for /match/:id
+GET /og/s/:id.png   1200×630 PNG (satori → resvg), public squads only; Redis 24h keyed by id + updatedAt; 60/min per IP
+GET /og/m/:id.png   same for public matches
+```
 
 ## Key flows
 - **Auth**: access token in memory (client), sent as `Authorization: Bearer`. The refresh token is an opaque httpOnly cookie on `/api/v1/auth`. Register/login/refresh return `{ data: { user, accessToken } }`, so on page load the client calls `/auth/refresh` once to restore the session. The axios interceptor retries once after `/auth/refresh` on a 401 and must share one in-flight refresh across requests. Refresh tokens rotate, and reuse of a revoked token revokes the whole family (DECISIONS 015).

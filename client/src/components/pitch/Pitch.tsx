@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Chemistry } from "@/lib/chemistry";
 import { formationSlots } from "@/lib/formation";
+import { cn } from "@/lib/utils";
 import type { PitchSlot } from "@/types";
 import ChemistryBadge from "./ChemistryBadge";
 import ChemistryLines from "./ChemistryLines";
@@ -12,6 +13,8 @@ interface PitchProps {
   renderSlot: (slot: PitchSlot) => ReactNode;
   /** Draws link lines under the cards and a chemistry badge on each filled slot. */
   chemistry?: Chemistry;
+  /** Extra classes on the root, e.g. a fixed height where the viewport breakpoints don't fit. */
+  className?: string;
 }
 
 const ENDS = ["top", "bottom"] as const;
@@ -22,9 +25,12 @@ const CORNERS = ["tl", "tr", "bl", "br"] as const;
  * inset by about half a slot, so slots at 0 or 100 still sit inside the pitch. Each slot is a
  * size container, so a `fluid` PlayerCard inside fills its width. Markings: styles/pitch.css.
  */
-export default function Pitch({ formation, renderSlot, chemistry }: PitchProps) {
+export default function Pitch({ formation, renderSlot, chemistry, className }: PitchProps) {
   return (
-    <div data-formation={formation} className="relative isolate h-150 sm:h-190 md:h-210">
+    <div
+      data-formation={formation}
+      className={cn("relative isolate h-150 sm:h-190 md:h-210", className)}
+    >
       {/* Depth: a static blurred layer. A drop-shadow filter here would repaint with every card animation. */}
       <span aria-hidden className="absolute inset-x-6 top-8 -bottom-4 -z-20 bg-black/55 blur-2xl" />
       {/* HUD frame: a 1px rim lit from the top-left, with the pitch inset inside the same cut. */}
