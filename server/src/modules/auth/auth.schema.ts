@@ -20,5 +20,17 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Password is required").max(1024),
 });
 
+/** An emailed token: 32 random bytes, base64url. Anything else can't be one. */
+const token = z.string().regex(/^[A-Za-z0-9_-]{43}$/, "Invalid token");
+
+export const tokenSchema = z.object({ token });
+
+export const forgotPasswordSchema = z.object({ email });
+
+export const resetPasswordSchema = z.object({ token, password });
+
 export type RegisterInput = z.output<typeof registerSchema>;
 export type LoginInput = z.output<typeof loginSchema>;
+export type TokenInput = z.output<typeof tokenSchema>;
+export type ForgotPasswordInput = z.output<typeof forgotPasswordSchema>;
+export type ResetPasswordInput = z.output<typeof resetPasswordSchema>;

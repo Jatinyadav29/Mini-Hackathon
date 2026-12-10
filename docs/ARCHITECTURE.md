@@ -62,6 +62,7 @@ Match     { _id, owner /* who played, = home's owner */, seed, visibility /* pub
 Like      { user, squad, createdAt }    // unique { squad, user }
 Comment   { user, squad, body (≤ 280, trimmed), createdAt, updatedAt }   // index { squad, _id desc }
 RefreshToken { user, tokenHash (unique), family, expiresAt (TTL), revokedAt? }
+EmailToken   { user, purpose: verify-email|reset-password, tokenHash (unique), expiresAt (TTL) }  single use (DECISIONS 056)
 ```
 Models: `server/src/modules/{users,players,squads,auth,drafts,community,matches}/*.model.ts`.
 Indexes: `Player{rating,_id}`, `Player{positions,rating,_id}`, `Player{nation,rating,_id}`, `Player{league,rating,_id}` (all rating/_id descending, to match the `/players` sort); `Player.searchName` (derived, hidden) backs `q`; `Squad{visibility,likesCount,_id}` and `Squad{visibility,_id}` (the feed, both descending), `Squad{owner,createdAt}`.
@@ -73,7 +74,11 @@ POST   /auth/register | /auth/login | /auth/refresh | /auth/logout
        register 5/hour, login 10 failed/15 min, refresh 30/15 min (DECISIONS 019).
 GET    /auth/me
 GET    /auth/google  /auth/google/callback
-POST   /auth/verify-email  /auth/forgot-password  /auth/reset-password
+POST   /auth/verify-email { token } → 204 | 400 EMAIL_TOKEN_INVALID          (20/15 min per IP)
+POST   /auth/resend-verification (auth) → 204 | 409 EMAIL_ALREADY_VERIFIED | 503 MAIL_UNAVAILABLE  (5/h)
+POST   /auth/forgot-password { email } → 202 always, mail sent after the response   (5/h)
+POST   /auth/reset-password { token, password } → { data: { user, accessToken } } + cookie; other sessions revoked  (10/15 min)
+       Register also emails a verify link. Links: CLIENT_ORIGIN/verify-email|reset-password?token= (DECISIONS 056).
 
 GET    /players?position=&nation=&league=&minRating=&maxRating=&maxPrice=&q=&cursor=&limit=
        → { data: Player[], meta: { nextCursor: string|null, limit } }  rating desc; position = CB or DEF; limit ≤ 100 (default 24)

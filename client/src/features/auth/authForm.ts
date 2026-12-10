@@ -49,8 +49,19 @@ export function fromState(state: unknown): { from: string } | undefined {
   return typeof from === "string" ? { from } : undefined;
 }
 
+/** Every screen in the auth layout: the two tabs, plus the email-link flows. */
+export type AuthScreen = AuthMode | "forgot" | "reset" | "verify";
+
+export const AUTH_SCREEN_PATHS: Record<AuthScreen, string> = {
+  login: "/login",
+  register: "/register",
+  forgot: "/forgot-password",
+  reset: "/reset-password",
+  verify: "/verify-email",
+};
+
 /** The panel's heading per screen. */
-export const AUTH_COPY: Record<AuthMode, { kicker: string; title: string; line: string }> = {
+export const AUTH_COPY: Record<AuthScreen, { kicker: string; title: string; line: string }> = {
   login: {
     kicker: "Welcome back",
     title: "Sign in",
@@ -61,9 +72,39 @@ export const AUTH_COPY: Record<AuthMode, { kicker: string; title: string; line: 
     title: "Create account",
     line: "Free, and your squads are saved to it.",
   },
+  forgot: {
+    kicker: "Locked out",
+    title: "Reset password",
+    line: "Enter your account's email and we'll send you a link to choose a new one.",
+  },
+  reset: {
+    kicker: "Almost back in",
+    title: "New password",
+    line: "Choose a new password. Every other device gets signed out.",
+  },
+  verify: {
+    kicker: "Account",
+    title: "Confirm email",
+    line: "One tap, and your account can always be recovered.",
+  },
 };
 
-/** `/register` is the sign-up screen; anything else under the auth layout is sign in. */
-export function authMode(pathname: string): AuthMode {
-  return pathname === "/register" ? "register" : "login";
+/** Which auth screen a path is. Unknown paths count as sign in. */
+export function authScreen(pathname: string): AuthScreen {
+  const entry = Object.entries(AUTH_SCREEN_PATHS).find(([, path]) => path === pathname);
+  return entry ? (entry[0] as AuthScreen) : "login";
+}
+
+/** Login and register carry the tab rail; the link flows stand alone. */
+export function isAuthMode(screen: AuthScreen): screen is AuthMode {
+  return screen === "login" || screen === "register";
+}
+
+/**
+ * The `token` from an emailed link (`?token=...`), if it looks like one: 43 base64url characters,
+ * what the server issues. Anything else is treated as no token.
+ */
+export function linkToken(search: string): string | null {
+  const token = new URLSearchParams(search).get("token");
+  return token && /^[A-Za-z0-9_-]{43}$/.test(token) ? token : null;
 }

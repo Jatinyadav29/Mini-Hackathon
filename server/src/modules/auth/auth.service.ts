@@ -8,7 +8,7 @@ import { signAccessToken } from "./accessToken.js";
 import type { LoginInput, RegisterInput } from "./auth.schema.js";
 import * as refreshTokens from "./refreshTokens.js";
 
-const BCRYPT_ROUNDS = env.NODE_ENV === "test" ? 4 : 12;
+export const BCRYPT_ROUNDS = env.NODE_ENV === "test" ? 4 : 12;
 // Compared against when the email doesn't exist, so both failures take the same time.
 const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", BCRYPT_ROUNDS);
 
@@ -25,7 +25,7 @@ async function requireUser(userId: string | Types.ObjectId): Promise<UserDocumen
   return user;
 }
 
-async function startSession(user: UserDocument, family?: string): Promise<Session> {
+export async function startSession(user: UserDocument, family?: string): Promise<Session> {
   const refreshToken = await refreshTokens.issue(user._id, family);
   return { user, accessToken: signAccessToken(user.id), refreshToken };
 }

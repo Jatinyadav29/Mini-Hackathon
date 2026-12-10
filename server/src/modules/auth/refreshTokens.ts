@@ -60,3 +60,8 @@ export async function revokeFamilyOf(raw: string) {
   const token = await RefreshTokenModel.findOne({ tokenHash: hash(raw) });
   if (token) await revokeFamily(token.family);
 }
+
+/** Ends every login of a user (after a password reset). */
+export async function revokeAllOf(userId: Types.ObjectId) {
+  await RefreshTokenModel.updateMany({ user: userId, revokedAt: null }, { revokedAt: new Date() });
+}

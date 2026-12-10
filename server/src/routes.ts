@@ -1,5 +1,6 @@
 import { Router } from "express";
 import type { Cache } from "./lib/cache.js";
+import type { Mailer } from "./lib/mailer.js";
 import type { Limiter } from "./middleware/rateLimit.js";
 import { createAuthRouter } from "./modules/auth/auth.routes.js";
 import { createCommunityRouter } from "./modules/community/community.routes.js";
@@ -12,11 +13,19 @@ import { playersRouter } from "./modules/players/players.routes.js";
 import { squadsRouter } from "./modules/squads/squads.routes.js";
 
 /** Everything under `/api/v1`. Each module exports its own router. */
-export function createApiRouter({ limit, cache }: { limit: Limiter; cache: Cache }) {
+export function createApiRouter({
+  limit,
+  cache,
+  mailer,
+}: {
+  limit: Limiter;
+  cache: Cache;
+  mailer: Mailer;
+}) {
   const router = Router();
 
   router.use("/health", healthRouter);
-  router.use("/auth", createAuthRouter(limit));
+  router.use("/auth", createAuthRouter(limit, mailer));
   router.use("/players", playersRouter);
   router.use("/meta", metaRouter);
   // Feed, likes and comments: before the squads router so `/squads/public` isn't read as an id.

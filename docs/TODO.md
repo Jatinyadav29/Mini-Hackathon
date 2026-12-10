@@ -62,13 +62,14 @@ Phase 2 shipped the systems (tokens, cards, pitch, chemistry, draft mode, picker
 - [x] Budget mode (player prices, coin cap)
 - [x] Squad-vs-squad match simulator + match report
 - [x] Export squad as image (html-to-image) + OG images for share links
-- [ ] Email verification + password reset (Nodemailer), Google OAuth
+- [x] Email verification + password reset (Nodemailer)
+- [ ] Google OAuth (Passport; split out of the email item, DECISIONS 056)
 
 ## Phase 4 — Advanced + production
 - [ ] Socket.IO live multiplayer snake draft (rooms, timers, reconnect)
 - [ ] AI squad builder ("counter-attacking XI under 900 coins") + AI squad analysis
 - [ ] Docker + docker-compose (api, mongo, redis)
 - [ ] GitHub Actions CI (lint, test, build)
-- [ ] Deploy server (Render/EC2), env + CORS for prod (+ Vercel rewrites for `/s/*`, `/m/*`, `/og/*` to the API, and ship `server/assets/`)
+- [ ] Deploy server (Render/EC2), env + CORS for prod (incl. `SMTP_URL` / `MAIL_FROM`) (+ Vercel rewrites for `/s/*`, `/m/*`, `/og/*` to the API, and ship `server/assets/`)
 - [ ] Sentry (client + server), Lighthouse ≥ 90, Playwright e2e for the core flow
 - [ ] Optional: R3F 3D pack opening, Rive celebration mascot

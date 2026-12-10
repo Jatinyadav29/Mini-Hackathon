@@ -40,4 +40,4 @@ export const HUD_BAR_ITEMS: NavItem[] = [
 ];
 
 /** Routes whose screen is the sign-in flow: the bar hides its own Sign in key there. */
-export const AUTH_PATHS = ["/login", "/register"];
+export const AUTH_PATHS = ["/login", "/register", "/forgot-password", "/reset-password"];
