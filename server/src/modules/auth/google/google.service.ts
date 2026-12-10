@@ -1,5 +1,5 @@
-import { AppError } from "../../../lib/AppError.js";
 import { isDuplicateKeyError } from "../../../lib/db/mongoErrors.js";
+import { USER_NAME_MAX } from "../../users/user.constants.js";
 import { UserModel, type UserDocument } from "../../users/user.model.js";
 import { startSession, type Session } from "../auth.service.js";
 import * as emailTokens from "../emailTokens.js";
@@ -15,17 +15,19 @@ export interface GoogleProfile {
   picture?: string;
 }
 
-/** Codes a Google sign-in can fail with. The callback turns them into `?oauth_error=` values. */
-export const GOOGLE_ERRORS = {
-  emailUnverified: "GOOGLE_EMAIL_UNVERIFIED",
-  linkedElsewhere: "GOOGLE_ACCOUNT_CONFLICT",
-} as const;
+/** Why a Google sign-in is refused. Each is also the `?oauth_error=` value the sign-in page shows. */
+export type GoogleRefusal = "email_unverified" | "account_conflict";
 
-const NAME_MAX = 50;
+/** A sign-in refused for a known reason, as opposed to something going wrong. */
+export class GoogleSignInRefused extends Error {
+  constructor(readonly reason: GoogleRefusal) {
+    super(`Google sign-in refused: ${reason}`);
+  }
+}
 
 function displayName(profile: GoogleProfile, email: string) {
-  const name = profile.name?.trim().slice(0, NAME_MAX).trim();
-  return name || email.split("@")[0]!.slice(0, NAME_MAX);
+  const name = profile.name?.trim().slice(0, USER_NAME_MAX).trim();
+  return name || email.split("@")[0]!.slice(0, USER_NAME_MAX);
 }
 
 function avatarOf(profile: GoogleProfile) {
@@ -37,11 +39,22 @@ function avatarOf(profile: GoogleProfile) {
  * never had, its password was set by whoever typed that address in, maybe not its owner
  * (account pre-hijacking), so that password and every session made with it are dropped.
  * The owner can add a password again with "Forgot password".
+ *
+ * Sessions are revoked first: if that fails nothing has changed, while the other order could
+ * leave a linked account with the squatter still signed in. The update only applies to the
+ * account as it was read (still unlinked, same `emailVerified`); null means it changed meanwhile.
  */
-async function link(user: UserDocument, profile: GoogleProfile): Promise<UserDocument> {
+async function link(user: UserDocument, profile: GoogleProfile): Promise<UserDocument | null> {
   const takeOver = !user.emailVerified;
-  const updated = await UserModel.findOneAndUpdate(
-    { _id: user._id, googleId: { $exists: false } },
+  if (takeOver) {
+    await Promise.all([
+      refreshTokens.revokeAllOf(user._id),
+      emailTokens.revokeAll(user._id, "reset-password"),
+      emailTokens.revokeAll(user._id, "verify-email"),
+    ]);
+  }
+  return UserModel.findOneAndUpdate(
+    { _id: user._id, googleId: { $exists: false }, emailVerified: user.emailVerified },
     {
       $set: {
         googleId: profile.id,
@@ -52,43 +65,20 @@ async function link(user: UserDocument, profile: GoogleProfile): Promise<UserDoc
     },
     { returnDocument: "after" },
   );
-  // Another Google account got linked in the meantime.
-  if (!updated) throw conflict();
-  if (takeOver) {
-    await Promise.all([
-      refreshTokens.revokeAllOf(user._id),
-      emailTokens.revokeAll(user._id, "reset-password"),
-      emailTokens.revokeAll(user._id, "verify-email"),
-    ]);
-  }
-  return updated;
 }
 
-function conflict() {
-  return new AppError(
-    409,
-    GOOGLE_ERRORS.linkedElsewhere,
-    "This email's account is already linked to a different Google account",
-  );
-}
-
-async function findOrCreate(profile: GoogleProfile, retried = false): Promise<UserDocument> {
+/** One pass: null when it lost a race with another write, and should look again. */
+async function findLinkOrCreate(profile: GoogleProfile): Promise<UserDocument | null> {
   const known = await UserModel.findOne({ googleId: profile.id });
   if (known) return known;
 
   // Only a verified Google address may claim or create an account for that email.
   const email = profile.email?.trim().toLowerCase();
-  if (!email || !profile.emailVerified) {
-    throw new AppError(
-      403,
-      GOOGLE_ERRORS.emailUnverified,
-      "Your Google account's email address isn't verified",
-    );
-  }
+  if (!email || !profile.emailVerified) throw new GoogleSignInRefused("email_unverified");
 
   const byEmail = await UserModel.findOne({ email });
   if (byEmail) {
-    if (byEmail.googleId) throw conflict();
+    if (byEmail.googleId) throw new GoogleSignInRefused("account_conflict");
     return link(byEmail, profile);
   }
 
@@ -101,8 +91,7 @@ async function findOrCreate(profile: GoogleProfile, retried = false): Promise<Us
       emailVerified: true,
     });
   } catch (error) {
-    // Two callbacks raced (double click, two tabs): the other one created it, so look again.
-    if (isDuplicateKeyError(error) && !retried) return findOrCreate(profile, true);
+    if (isDuplicateKeyError(error)) return null;
     throw error;
   }
 }
@@ -110,7 +99,11 @@ async function findOrCreate(profile: GoogleProfile, retried = false): Promise<Us
 /**
  * Signs in with Google (DECISIONS 057): the account already linked to this Google id, else the
  * account with this (Google-verified) email, now linked, else a new password-less account.
+ * A pass that loses a race (double click, two tabs, an email confirmed meanwhile) looks again
+ * once; a second loss means something keeps changing the account, so it gives up.
  */
 export async function signInWithGoogle(profile: GoogleProfile): Promise<Session> {
-  return startSession(await findOrCreate(profile));
+  const user = (await findLinkOrCreate(profile)) ?? (await findLinkOrCreate(profile));
+  if (!user) throw new Error("Google sign-in kept losing races on the same account");
+  return startSession(user);
 }

@@ -6,12 +6,13 @@ import { cn } from "@/lib/utils";
 import { AUTH_COPY, authScreen, isAuthMode } from "../authForm";
 import AuthArt from "./AuthArt";
 import AuthTabs from "./AuthTabs";
+import GoogleSignIn from "./GoogleSignIn";
 
 /**
  * The sign-in screen (`/login` and `/register`): art and what an account unlocks on the left
  * (lg+), and one feature panel with the Sign in | Create account rail, a heading and the form on
  * the right. The two routes share this layout (and one transition key), so a tab switch swaps
- * the form in place while the art and rail stay put. The email-link screens (forgot / reset
+ * the form in place while the art, rail and "Continue with Google" stay put. The email-link screens (forgot / reset
  * password, confirm email) use the same panel without the rail.
  */
 export default function AuthLayout() {
@@ -49,6 +50,7 @@ export default function AuthLayout() {
               >
                 <Outlet />
               </motion.div>
+              {isAuthMode(screen) && <GoogleSignIn />}
             </div>
           </HudPanel>
         </motion.div>

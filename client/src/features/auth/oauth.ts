@@ -5,8 +5,11 @@ export function googleSignInUrl(apiUrl: string, next: string) {
   return `${apiUrl}/auth/google?${new URLSearchParams({ next })}`;
 }
 
-/** What the API's callback puts in `/login?oauth_error=` when it can't sign the user in. */
-const OAUTH_ERRORS: Record<string, string> = {
+/** The `?oauth_error=` values the API's callback sends (server: `OAuthErrorParam`). */
+export type OAuthErrorParam =
+  "unavailable" | "cancelled" | "email_unverified" | "account_conflict" | "failed";
+
+const OAUTH_ERRORS: Record<OAuthErrorParam, string> = {
   unavailable: "Google sign-in isn't available right now. Use your email and password instead.",
   cancelled: "Google sign-in was cancelled.",
   email_unverified:
@@ -16,8 +19,12 @@ const OAUTH_ERRORS: Record<string, string> = {
   failed: "Couldn't sign in with Google. Please try again.",
 };
 
+function isOAuthErrorParam(code: string): code is OAuthErrorParam {
+  return Object.hasOwn(OAUTH_ERRORS, code);
+}
+
 /** The message for an `oauth_error` value, or null without one. Unknown values read as failed. */
 export function oauthErrorMessage(code: string | null): string | null {
   if (!code) return null;
-  return OAUTH_ERRORS[code] ?? OAUTH_ERRORS.failed!;
+  return OAUTH_ERRORS[isOAuthErrorParam(code) ? code : "failed"];
 }

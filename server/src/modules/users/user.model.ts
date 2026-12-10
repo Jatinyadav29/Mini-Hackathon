@@ -1,9 +1,10 @@
 import { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
 import { toJSONOptions } from "../../lib/db/toJSON.js";
+import { USER_NAME_MAX } from "./user.constants.js";
 
 const userSchema = new Schema(
   {
-    name: { type: String, required: true, trim: true, maxlength: 50 },
+    name: { type: String, required: true, trim: true, maxlength: USER_NAME_MAX },
     email: { type: String, required: true, unique: true, trim: true, lowercase: true },
     /** bcrypt hash. Absent for Google-only accounts. Never selected unless asked for. */
     passwordHash: { type: String, select: false },

@@ -1,29 +1,19 @@
 import { Strategy as GoogleStrategy, type Profile } from "passport-google-oauth20";
 import type { VerifyCallback } from "passport-oauth2";
-import { env } from "../../../config/env.js";
-import { AppError } from "../../../lib/AppError.js";
-import { signInWithGoogle, type GoogleProfile } from "./google.service.js";
+import type { Env } from "../../../config/env.js";
+import {
+  GoogleSignInRefused,
+  signInWithGoogle,
+  type GoogleProfile,
+  type GoogleRefusal,
+} from "./google.service.js";
 import { cookieStateStore } from "./oauthState.js";
 
-export interface GoogleConfig {
-  clientID: string;
-  clientSecret: string;
-  callbackURL: string;
-}
+export type GoogleConfig = NonNullable<Env["GOOGLE_OAUTH"]>;
 
-/** The failure Passport reports when sign-in is refused for a known reason. */
-export interface GoogleFailure {
-  code: string;
-}
-
-/** The OAuth client from the env, or null when Google sign-in isn't configured. */
-export function googleConfigFromEnv(): GoogleConfig | null {
-  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return null;
-  return {
-    clientID: env.GOOGLE_CLIENT_ID,
-    clientSecret: env.GOOGLE_CLIENT_SECRET,
-    callbackURL: env.GOOGLE_CALLBACK_URL,
-  };
+/** The `info` Passport hands the callback when the verify step refuses a sign-in. */
+export interface GoogleRefusalInfo {
+  reason: GoogleRefusal;
 }
 
 function toGoogleProfile(profile: Profile): GoogleProfile {
@@ -61,8 +51,8 @@ export function createGoogleStrategy(config: GoogleConfig) {
       signInWithGoogle(toGoogleProfile(profile)).then(
         (session) => done(null, session as unknown as Express.User),
         (error: unknown) => {
-          if (error instanceof AppError) {
-            done(null, false, { code: error.code } satisfies GoogleFailure);
+          if (error instanceof GoogleSignInRefused) {
+            done(null, false, { reason: error.reason } satisfies GoogleRefusalInfo);
           } else {
             done(error);
           }

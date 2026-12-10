@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { PASSWORD_MAX_BYTES } from "./auth.constants.js";
+import { USER_NAME_MAX } from "../users/user.constants.js";
 
 const email = z.string().trim().toLowerCase().pipe(z.email("Enter a valid email"));
 
@@ -9,7 +10,7 @@ const password = z
   .refine((value) => Buffer.byteLength(value) <= PASSWORD_MAX_BYTES, "Password is too long");
 
 export const registerSchema = z.object({
-  name: z.string().trim().min(1, "Name is required").max(50),
+  name: z.string().trim().min(1, "Name is required").max(USER_NAME_MAX),
   email,
   password,
 });
