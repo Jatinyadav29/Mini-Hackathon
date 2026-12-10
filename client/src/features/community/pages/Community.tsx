@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { motion, type Variants } from "motion/react";
-import { LayersIcon, PackageOpenIcon, UsersIcon } from "lucide-react";
+import { LayersIcon, PackageOpenIcon, TrophyIcon, UsersIcon } from "lucide-react";
 import ApiErrorView from "@/components/feedback/ApiErrorView";
 import StatusView from "@/components/feedback/StatusView";
 import { Button } from "@/components/ui/button";
@@ -54,7 +54,13 @@ export default function Community() {
               Public XIs from every player. Like the ones you rate and say why.
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="secondary" asChild>
+              <Link to="/leaderboard">
+                <TrophyIcon data-icon="inline-start" aria-hidden />
+                Leaderboard
+              </Link>
+            </Button>
             {user && (
               <Button variant="secondary" asChild>
                 <Link to="/collection">

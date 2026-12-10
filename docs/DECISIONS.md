@@ -347,3 +347,13 @@ The first Phase 2.5 item. It **supersedes the visual parts of 025** (direction, 
 - **`requireAuth` / `optionalAuth` are generic functions now**, not `RequestHandler` constants, so they type-check next to `validate()` with a parsed query (Express inferred `ParsedQs` from them and rejected the typed query).
 - **`SquadSortRail` became `components/ui/SortRail`** (options passed in), shared by the collection and the feed; `SquadTile` without `onDelete` is a community tile (maker, likes, comments; no visibility chip or Delete). `initials()` moved to `lib/initials.ts`.
 
+
+### 051 — Leaderboard (2026-12-10)
+- **Squads, not users, are ranked**, on the existing contract `GET /leaderboard?period&sort`. Defaults: this week, most liked.
+- **"This week" means two things, chosen per sort**: for likes it is the likes a squad *received* in the last 7 days (an aggregation over `Like` grouped by squad, then joined to squads still public with players), so an old squad can still win a week; for OVR and chemistry, which don't change over time, it is squads *made* in the last 7 days. Rolling 7 days, not calendar weeks, so the board never empties on Monday.
+- **Likes boards list liked squads only** (score > 0); OVR and chemistry boards list every public squad with players.
+- **Competition ranks** (1, 2, 2, 4) on the score; the order inside a tie is still fixed (better OVR / chemistry, then newer) so rows never shuffle between loads.
+- **Cache: TTL only, no invalidation.** Each period / sort / limit is stored in Redis for 60s (`lib/cache.ts`). A squad made private or deleted can stay on the board for up to a minute; its link then 404s like any stale share link. Without Redis (dev, tests) or while it is down, the board is worked out on every request: the cache never fails a request. `meta.generatedAt` tells the client how old the board is ("Updated n ago"), and the client's `staleTime` matches the TTL.
+- **`/leaderboard` is its own page, reached from the Community header** (and links back to the feed), not a sixth tab: the bottom tab bar is full at five. Open signed out, like the feed.
+- **Podium + rows**: the top three entries stand on a podium (gold, silver, bronze emblems by rank, so ties share a colour; 2nd–1st–3rd on wide screens), the rest are rows showing the two stats the board isn't ranked on plus the score.
+- Indexes added: `Like { createdAt: -1, squad: 1 }`, `Squad { visibility, ovr, chemistry }` and `{ visibility, chemistry, ovr }`.

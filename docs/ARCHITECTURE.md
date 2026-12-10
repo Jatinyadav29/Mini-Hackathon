@@ -12,7 +12,7 @@ client/
       players/      # api/playersApi (+ meta lists), hooks/{usePlayers (infinite query per filter set), useFilterOptions, useDebouncedValue, useLoadMoreOnView}, components/{PlayerPicker (sheet), PickerFilterBar, PickerResults, PickerCandidate, CardSkeleton, ToggleGroup, FilterSelect}, pickerFilters.ts (filter state → `/players` query)
       squads/       # pages/{Collection,SquadViewer (public route)}, components/{SquadTile,SquadSortRail,ViewerHeader,ViewSlotCard,SharePanel}, collection.ts (rank, sort, featured players), api/squadsApi (+ squadKeys), hooks/{useMySquads,useSquad,useCreateSquad,useUpdateSquad,useDeleteSquad}; remix later
       marketing/    # pages/{Home,About}
-      community/    # pages/Community (feed), components/{LikeButton,CommentsPanel,CommentItem}, community.ts (sorts, toggleLike, canDeleteComment, timeAgo), api/communityApi (+ communityKeys), hooks/{usePublicSquads,useLikeSquad,useComments,useCommentMutations}; leaderboard next
+      community/    # pages/Community (feed), components/{LikeButton,CommentsPanel,CommentItem}, community.ts (sorts, toggleLike, canDeleteComment, timeAgo), api/communityApi (+ communityKeys), hooks/{usePublicSquads,useLikeSquad,useComments,useCommentMutations,useLeaderboard}; pages/Leaderboard + components/{PodiumSpot,LeaderboardRow}, leaderboard.ts (periods, sorts, score labels, otherStats, placeRank)
       match/        # squad-vs-squad sim (Phase 3+)
     components/
       layout/       # AppShell (navbar + <Outlet/> + optional footer), Navbar, Footer
@@ -28,10 +28,10 @@ server/
   src/
     config/         # env (zod-validated), db (connect/disconnect), redis (connect/disconnect), logger
     modules/
-      health/  auth/  users/  players/  squads/  drafts/  community/
+      health/  auth/  users/  players/  squads/  drafts/  community/  leaderboard/
         *.routes.ts  *.controller.ts  *.service.ts  *.model.ts  *.schema.ts  *.constants.ts
     middleware/     # requestLogger, validate, notFound, errorHandler, requireAuth/optionalAuth, rateLimit
-    lib/            # AppError, api.ts (response types, Zod issue formatting), db/ (toJSON options, Mongo error mapping)
+    lib/            # AppError, api.ts (response types, Zod issue formatting), cache.ts (`createCache(redis?).wrap(key, ttl, load)`, falls back to loading), db/ (toJSON options, Mongo error mapping)
     sockets/        # Phase 4
     scripts/        # seed players
     routes.ts       # mounts each module's router under /api/v1
@@ -94,7 +94,10 @@ POST   /squads/:id/comments (auth) { body } → 201, user as { id, name, avatar 
 DELETE /squads/:id/comments/:commentId  (author or squad owner, else 403) → 204
        Likes and comments follow the squad's visibility (someone else's private squad is 404); deleting a squad deletes them.
 POST   /squads/:id/remix
-GET    /leaderboard?period=week|all&sort=likes|ovr|chemistry
+GET    /leaderboard?period=week|all&sort=likes|ovr|chemistry&limit=   (open) defaults week + likes, limit ≤ 50 (default 20)
+       → { data: [{ rank, score, squad }], meta: { period, sort, limit, generatedAt } }; public squads with players only.
+       week + likes = likes received in the last 7 days (from Like); week + ovr/chemistry = squads made in the last 7 days.
+       Likes boards list liked squads only. Equal scores share a rank (1, 2, 2, 4). Cached in Redis 60s per period/sort/limit.
 
 POST   /drafts              (start; server picks candidates)
 POST   /drafts/:id/pick     { slotId, playerId }  (must be one of the candidates)
@@ -108,4 +111,4 @@ Response shape: `{ data, meta? }` on success, `{ error: { code, message, details
 - **Auth**: access token in memory (client), sent as `Authorization: Bearer`. The refresh token is an opaque httpOnly cookie on `/api/v1/auth`. Register/login/refresh return `{ data: { user, accessToken } }`, so on page load the client calls `/auth/refresh` once to restore the session. The axios interceptor retries once after `/auth/refresh` on a 401 and must share one in-flight refresh across requests. Refresh tokens rotate, and reuse of a revoked token revokes the whole family (DECISIONS 015).
 - **Draft mode**: server generates candidates using a seeded RNG weighted by rating, so the client can't reroll. Picks are validated server-side.
 - **Chemistry**: a pure function (`calcChemistry(formation, slots)`) in `server/src/modules/squads/chemistry.ts`, copied byte-for-byte to `client/src/lib/chemistry.ts` (a client test checks). Unit-tested on the server, used by both client (live preview, lines, badges) and server (stored on save). Rules: DECISIONS 033.
-- **Caching**: Redis caches `/players` query pages (keyed by normalised query) and the leaderboard (TTL 60s).
+- **Caching**: Redis caches the leaderboard (`leaderboard:v1:{period}:{sort}:{limit}`, TTL 60s, via `lib/cache.ts`). `/players` query pages could use the same helper later.

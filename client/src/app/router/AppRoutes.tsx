@@ -9,6 +9,7 @@ import Login from "@/features/auth/pages/Login";
 import Register from "@/features/auth/pages/Register";
 import Draft from "@/features/draft/pages/Draft";
 import Community from "@/features/community/pages/Community";
+import Leaderboard from "@/features/community/pages/Leaderboard";
 import Collection from "@/features/squads/pages/Collection";
 import SquadViewer from "@/features/squads/pages/SquadViewer";
 import ProtectedRoute from "./ProtectedRoute";
@@ -65,6 +66,7 @@ const AppRoutes = () => {
         <Route path="/squad/:squadId" element={<SquadViewer />} />
         {/* Public too: browsing the feed needs no account; liking and commenting do. */}
         <Route path="/community" element={<Community />} />
+        <Route path="/leaderboard" element={<Leaderboard />} />
         {/* Linked from the footer, which signed-out visitors see too. */}
         <Route path="/about" element={<About />} />
         <Route element={<ProtectedRoute />}>

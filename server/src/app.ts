@@ -4,6 +4,7 @@ import express from "express";
 import helmet from "helmet";
 import type { Redis } from "ioredis";
 import { env } from "./config/env.js";
+import { createCache } from "./lib/cache.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { notFound } from "./middleware/notFound.js";
 import { createLimiter } from "./middleware/rateLimit.js";
@@ -11,7 +12,10 @@ import { requestLogger } from "./middleware/requestLogger.js";
 import { createApiRouter } from "./routes.js";
 
 export interface AppOptions {
-  /** Backs the rate limiters. Without it they count in memory (fine for one process). */
+  /**
+   * Backs the rate limiters and the response cache (leaderboard). Without it the limiters count
+   * in memory (fine for one process) and nothing is cached.
+   */
   redis?: Redis;
   /** `false` disables rate limiting, for tests that call the auth routes many times. */
   rateLimit?: boolean;
@@ -31,7 +35,13 @@ export function createApp({ redis, rateLimit = true }: AppOptions = {}) {
   app.use(express.json({ limit: "100kb" }));
   app.use(cookieParser());
 
-  app.use("/api/v1", createApiRouter({ limit: createLimiter({ redis, enabled: rateLimit }) }));
+  app.use(
+    "/api/v1",
+    createApiRouter({
+      limit: createLimiter({ redis, enabled: rateLimit }),
+      cache: createCache(redis),
+    }),
+  );
 
   app.use(notFound);
   app.use(errorHandler);

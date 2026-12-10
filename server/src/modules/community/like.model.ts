@@ -12,6 +12,8 @@ const likeSchema = new Schema(
 
 // One like per user per squad; also serves "did I like this squad?" and the cascade on delete.
 likeSchema.index({ squad: 1, user: 1 }, { unique: true });
+// The weekly likes leaderboard counts likes given since a date.
+likeSchema.index({ createdAt: -1, squad: 1 });
 
 export type Like = InferSchemaType<typeof likeSchema>;
 export const LikeModel = model("Like", likeSchema);
