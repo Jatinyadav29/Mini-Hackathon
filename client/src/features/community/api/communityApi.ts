@@ -1,6 +1,12 @@
 import { api } from "@/lib/api";
 import type { ApiSuccess, LikeState, Squad, SquadComment } from "@/types";
 import type { FeedSort } from "../community";
+import type {
+  Leaderboard,
+  LeaderboardEntry,
+  LeaderboardPeriod,
+  LeaderboardSort,
+} from "../leaderboard";
 
 type Paged<T> = ApiSuccess<T[], { nextCursor: string | null; limit: number }>;
 
@@ -13,6 +19,8 @@ export const communityKeys = {
   feed: (sort: FeedSort) => ["community", "feed", sort] as const,
   feeds: ["community", "feed"] as const,
   comments: (squadId: string) => ["community", "comments", squadId] as const,
+  leaderboard: (period: LeaderboardPeriod, sort: LeaderboardSort) =>
+    ["community", "leaderboard", period, sort] as const,
 };
 
 const squadPath = (id: string) => `/squads/${encodeURIComponent(id)}`;
@@ -20,6 +28,17 @@ const squadPath = (id: string) => `/squads/${encodeURIComponent(id)}`;
 export async function fetchPublicSquads(sort: FeedSort, cursor?: string): Promise<Page<Squad>> {
   const { data } = await api.get<Paged<Squad>>("/squads/public", { params: { sort, cursor } });
   return { items: data.data, nextCursor: data.meta?.nextCursor ?? null };
+}
+
+export async function fetchLeaderboard(
+  period: LeaderboardPeriod,
+  sort: LeaderboardSort,
+): Promise<Leaderboard> {
+  const { data } = await api.get<ApiSuccess<LeaderboardEntry[], { generatedAt: string }>>(
+    "/leaderboard",
+    { params: { period, sort } },
+  );
+  return { entries: data.data, generatedAt: data.meta?.generatedAt ?? new Date().toISOString() };
 }
 
 export async function likeSquad(id: string) {

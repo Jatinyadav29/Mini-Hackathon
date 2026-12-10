@@ -59,6 +59,9 @@ const squadSchema = new Schema(
 squadSchema.index({ visibility: 1, likesCount: -1, _id: -1 });
 squadSchema.index({ visibility: 1, _id: -1 });
 squadSchema.index({ owner: 1, createdAt: -1 });
+// Leaderboard (`GET /leaderboard`): best OVR and best chemistry among public squads.
+squadSchema.index({ visibility: 1, ovr: -1, chemistry: -1 });
+squadSchema.index({ visibility: 1, chemistry: -1, ovr: -1 });
 
 export type Squad = InferSchemaType<typeof squadSchema>;
 export type SquadDocument = HydratedDocument<Squad>;

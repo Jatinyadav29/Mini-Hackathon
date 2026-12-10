@@ -1,15 +1,17 @@
 import { Router } from "express";
+import type { Cache } from "./lib/cache.js";
 import type { Limiter } from "./middleware/rateLimit.js";
 import { createAuthRouter } from "./modules/auth/auth.routes.js";
 import { createCommunityRouter } from "./modules/community/community.routes.js";
 import { draftsRouter } from "./modules/drafts/drafts.routes.js";
 import { healthRouter } from "./modules/health/health.routes.js";
+import { createLeaderboardRouter } from "./modules/leaderboard/leaderboard.routes.js";
 import { metaRouter } from "./modules/meta/meta.routes.js";
 import { playersRouter } from "./modules/players/players.routes.js";
 import { squadsRouter } from "./modules/squads/squads.routes.js";
 
 /** Everything under `/api/v1`. Each module exports its own router. */
-export function createApiRouter({ limit }: { limit: Limiter }) {
+export function createApiRouter({ limit, cache }: { limit: Limiter; cache: Cache }) {
   const router = Router();
 
   router.use("/health", healthRouter);
@@ -20,6 +22,7 @@ export function createApiRouter({ limit }: { limit: Limiter }) {
   router.use("/squads", createCommunityRouter(limit));
   router.use("/squads", squadsRouter);
   router.use("/drafts", draftsRouter);
+  router.use("/leaderboard", createLeaderboardRouter(cache));
 
   return router;
 }
