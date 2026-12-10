@@ -1,4 +1,5 @@
-import { Navigate, useParams } from "react-router";
+import { useParams } from "react-router";
+import RouteRedirect from "./RouteRedirect";
 
 /**
  * `/s/:id` and `/m/:id` normally reach the API's preview page (dev proxy, Vercel rewrite). If one
@@ -6,5 +7,5 @@ import { Navigate, useParams } from "react-router";
  */
 export default function ShareLinkRedirect({ to }: { to: "squad" | "match" }) {
   const { id = "" } = useParams<{ id: string }>();
-  return <Navigate to={`/${to}/${id}`} replace />;
+  return <RouteRedirect to={`/${to}/${id}`} replace />;
 }

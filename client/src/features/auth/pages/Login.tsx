@@ -8,7 +8,6 @@ import AuthField from "../components/AuthField";
 import FormAlert from "@/components/feedback/FormAlert";
 import { useLogin } from "../hooks/useLogin";
 import { useOAuthError } from "../hooks/useOAuthError";
-import GoogleSignIn from "../components/GoogleSignIn";
 
 interface LoginFormValues {
   email: string;
@@ -39,51 +38,48 @@ export default function Login() {
   const alert = authError ?? (login.isIdle ? oauthError : null);
 
   return (
-    <>
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        noValidate
-        aria-busy={login.isPending}
-        className="space-y-5"
-      >
-        <FormAlert message={alert} />
-        <AuthField
-          label="Email"
-          icon={MailIcon}
-          type="email"
-          autoComplete="email"
-          placeholder="manager@example.com"
-          error={errors.email?.message}
-          {...register("email", {
-            required: "Email is required",
-            pattern: { value: EMAIL_PATTERN, message: "Enter a valid email address" },
-          })}
-        />
-        <AuthField
-          label="Password"
-          icon={LockIcon}
-          type="password"
-          autoComplete="current-password"
-          placeholder="••••••••"
-          error={errors.password?.message}
-          {...register("password", { required: "Password is required" })}
-        />
-        <p className="-mt-2 text-right text-sm">
-          {/* Carries what was typed, so the reset form starts filled in. */}
-          <Link
-            to="/forgot-password"
-            state={{ email: email.trim() }}
-            className="font-medium text-brand-bright outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/60"
-          >
-            Forgot password?
-          </Link>
-        </p>
-        <GameButton type="submit" size="lg" className="mt-2 w-full" disabled={login.isPending}>
-          {login.isPending ? "Signing in…" : "Sign in"}
-          <ArrowRightIcon aria-hidden />
-        </GameButton>
-      </form>
-      <GoogleSignIn />
-    </>
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      aria-busy={login.isPending}
+      className="space-y-5"
+    >
+      <FormAlert message={alert} />
+      <AuthField
+        label="Email"
+        icon={MailIcon}
+        type="email"
+        autoComplete="email"
+        placeholder="manager@example.com"
+        error={errors.email?.message}
+        {...register("email", {
+          required: "Email is required",
+          pattern: { value: EMAIL_PATTERN, message: "Enter a valid email address" },
+        })}
+      />
+      <AuthField
+        label="Password"
+        icon={LockIcon}
+        type="password"
+        autoComplete="current-password"
+        placeholder="••••••••"
+        error={errors.password?.message}
+        {...register("password", { required: "Password is required" })}
+      />
+      <p className="-mt-2 text-right text-sm">
+        {/* Carries what was typed, so the reset form starts filled in. */}
+        <Link
+          to="/forgot-password"
+          state={{ email: email.trim() }}
+          className="font-medium text-brand-bright outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/60"
+        >
+          Forgot password?
+        </Link>
+      </p>
+      <GameButton type="submit" size="lg" className="mt-2 w-full" disabled={login.isPending}>
+        {login.isPending ? "Signing in…" : "Sign in"}
+        <ArrowRightIcon aria-hidden />
+      </GameButton>
+    </form>
   );
 }

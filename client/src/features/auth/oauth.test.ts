@@ -16,5 +16,6 @@ describe("Google sign-in", () => {
     expect(oauthErrorMessage("email_unverified")).toMatch(/isn't verified/);
     expect(oauthErrorMessage("account_conflict")).toMatch(/different Google account/);
     expect(oauthErrorMessage("whatever")).toBe(oauthErrorMessage("failed"));
+    expect(oauthErrorMessage("toString")).toBe(oauthErrorMessage("failed"));
   });
 });

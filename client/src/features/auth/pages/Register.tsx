@@ -3,7 +3,6 @@ import { ArrowRightIcon, CheckCircle2Icon, LockIcon, MailIcon, UserIcon } from "
 import { GameButton } from "@/components/ui/GameButton";
 import { getApiError, getFieldErrors } from "@/lib/api";
 import { EMAIL_PATTERN, NAME_MAX, PASSWORD_MIN } from "../authForm";
-import GoogleSignIn from "../components/GoogleSignIn";
 import AuthField from "../components/AuthField";
 import FormAlert from "@/components/feedback/FormAlert";
 import PasswordMeter from "../components/PasswordMeter";
@@ -60,77 +59,69 @@ export default function Register() {
       : null;
 
   return (
-    <>
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        noValidate
-        aria-busy={registerUser.isPending}
-        className="space-y-5"
-      >
-        <FormAlert message={formError} />
-        <AuthField
-          label="Manager name"
-          icon={UserIcon}
-          autoComplete="name"
-          placeholder="Your name"
-          error={errors.name?.message}
-          {...register("name", {
-            required: "Name is required",
-            minLength: { value: 3, message: "Enter your full name" },
-            maxLength: { value: NAME_MAX, message: `Use at most ${NAME_MAX} characters` },
-          })}
-        />
-        <AuthField
-          label="Email"
-          icon={MailIcon}
-          type="email"
-          autoComplete="email"
-          placeholder="manager@example.com"
-          error={errors.email?.message}
-          {...register("email", {
-            required: "Email is required",
-            pattern: { value: EMAIL_PATTERN, message: "Enter a valid email address" },
-          })}
-        />
-        <AuthField
-          label="Password"
-          icon={LockIcon}
-          type="password"
-          autoComplete="new-password"
-          placeholder={`At least ${PASSWORD_MIN} characters`}
-          error={errors.password?.message}
-          hint={<PasswordMeter password={password} />}
-          {...register("password", {
-            required: "Password is required",
-            minLength: {
-              value: PASSWORD_MIN,
-              message: `Password must be at least ${PASSWORD_MIN} characters`,
-            },
-          })}
-        />
-        <AuthField
-          label="Confirm password"
-          icon={CheckCircle2Icon}
-          type="password"
-          autoComplete="new-password"
-          placeholder="••••••••"
-          error={errors.confirmPassword?.message}
-          {...register("confirmPassword", {
-            required: "Please confirm password",
-            validate: (value) => value === getValues("password") || "Passwords do not match",
-          })}
-        />
-        <GameButton
-          type="submit"
-          size="lg"
-          className="mt-2 w-full"
-          disabled={registerUser.isPending}
-        >
-          {registerUser.isPending ? "Creating account…" : "Create account"}
-          <ArrowRightIcon aria-hidden />
-        </GameButton>
-      </form>
-      <GoogleSignIn />
-    </>
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      aria-busy={registerUser.isPending}
+      className="space-y-5"
+    >
+      <FormAlert message={formError} />
+      <AuthField
+        label="Manager name"
+        icon={UserIcon}
+        autoComplete="name"
+        placeholder="Your name"
+        error={errors.name?.message}
+        {...register("name", {
+          required: "Name is required",
+          minLength: { value: 3, message: "Enter your full name" },
+          maxLength: { value: NAME_MAX, message: `Use at most ${NAME_MAX} characters` },
+        })}
+      />
+      <AuthField
+        label="Email"
+        icon={MailIcon}
+        type="email"
+        autoComplete="email"
+        placeholder="manager@example.com"
+        error={errors.email?.message}
+        {...register("email", {
+          required: "Email is required",
+          pattern: { value: EMAIL_PATTERN, message: "Enter a valid email address" },
+        })}
+      />
+      <AuthField
+        label="Password"
+        icon={LockIcon}
+        type="password"
+        autoComplete="new-password"
+        placeholder={`At least ${PASSWORD_MIN} characters`}
+        error={errors.password?.message}
+        hint={<PasswordMeter password={password} />}
+        {...register("password", {
+          required: "Password is required",
+          minLength: {
+            value: PASSWORD_MIN,
+            message: `Password must be at least ${PASSWORD_MIN} characters`,
+          },
+        })}
+      />
+      <AuthField
+        label="Confirm password"
+        icon={CheckCircle2Icon}
+        type="password"
+        autoComplete="new-password"
+        placeholder="••••••••"
+        error={errors.confirmPassword?.message}
+        {...register("confirmPassword", {
+          required: "Please confirm password",
+          validate: (value) => value === getValues("password") || "Passwords do not match",
+        })}
+      />
+      <GameButton type="submit" size="lg" className="mt-2 w-full" disabled={registerUser.isPending}>
+        {registerUser.isPending ? "Creating account…" : "Create account"}
+        <ArrowRightIcon aria-hidden />
+      </GameButton>
+    </form>
   );
 }

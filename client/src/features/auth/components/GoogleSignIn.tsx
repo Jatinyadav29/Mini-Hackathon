@@ -1,6 +1,7 @@
 import { useLocation } from "react-router";
 import { GameButton } from "@/components/ui/GameButton";
 import { API_URL } from "@/lib/api";
+import { fromState } from "../authForm";
 import { useAuthProviders } from "../hooks/useAuthProviders";
 import { googleSignInUrl } from "../oauth";
 
@@ -29,13 +30,13 @@ function GoogleMark() {
 }
 
 /**
- * "Continue with Google" under the sign-in and sign-up forms, with an "or" rule above it. Hidden
+ * "Continue with Google" under the sign-in and sign-up forms (`AuthLayout`), with an "or" rule above it. Hidden
  * until the API says Google sign-in is on. It's a link: the API redirects to Google, and the
  * callback lands back where a protected page sent the user (else /draft), signed in.
  */
 export default function GoogleSignIn() {
   const { data } = useAuthProviders();
-  const from = (useLocation().state as { from?: string } | null)?.from;
+  const from = fromState(useLocation().state)?.from;
   if (!data?.google) return null;
 
   return (

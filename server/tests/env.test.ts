@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { parseEnv as parseDotEnv } from "node:util";
 import { describe, expect, it } from "vitest";
-import { parseEnv } from "../src/config/env.js";
+import { ENV_VAR_NAMES, parseEnv } from "../src/config/env.js";
 
 /** The minimum a non-test environment needs. */
 const REQUIRED = {
@@ -54,9 +54,12 @@ describe("parseEnv", () => {
     expect(parseEnv({ ...REQUIRED, GOOGLE_CLIENT_ID: "id" }).success).toBe(false);
     expect(parseEnv({ ...REQUIRED, GOOGLE_CLIENT_SECRET: "secret" }).success).toBe(false);
     const google = { GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "secret" };
-    expect(parseEnv({ ...REQUIRED, ...google, PORT: "4100" }).data?.GOOGLE_CALLBACK_URL).toBe(
-      "http://localhost:4100/api/v1/auth/google/callback",
-    );
+    expect(parseEnv(REQUIRED).data?.GOOGLE_OAUTH).toBeNull();
+    expect(parseEnv({ ...REQUIRED, ...google, PORT: "4100" }).data?.GOOGLE_OAUTH).toEqual({
+      clientID: "id",
+      clientSecret: "secret",
+      callbackURL: "http://localhost:4100/api/v1/auth/google/callback",
+    });
     expect(parseEnv({ ...REQUIRED, ...google, GOOGLE_CALLBACK_URL: "nope" }).success).toBe(false);
   });
 
@@ -104,6 +107,6 @@ describe("parseEnv", () => {
     const result = parseEnv({ ...example, JWT_ACCESS_SECRET: REQUIRED.JWT_ACCESS_SECRET });
     expect(result.success).toBe(true);
     // Every variable the API reads is documented there.
-    expect(Object.keys(example)).toEqual(expect.arrayContaining(Object.keys(result.data ?? {})));
+    expect(Object.keys(example)).toEqual(expect.arrayContaining(ENV_VAR_NAMES));
   });
 });

@@ -11,7 +11,6 @@ import { notFound } from "./middleware/notFound.js";
 import { createLimiter } from "./middleware/rateLimit.js";
 import {
   createGoogleStrategy,
-  googleConfigFromEnv,
   type GoogleStrategyInstance,
 } from "./modules/auth/google/google.strategy.js";
 import { requestLogger } from "./middleware/requestLogger.js";
@@ -38,18 +37,13 @@ export interface AppOptions {
   googleStrategy?: GoogleStrategyInstance | null;
 }
 
-function defaultGoogleStrategy() {
-  const config = googleConfigFromEnv();
-  return config ? createGoogleStrategy(config) : null;
-}
-
 /** Builds the Express app without listening, so tests can drive it with Supertest. */
 export function createApp({
   redis,
   rateLimit = true,
   loadImage = fetchImage,
   mailer = createMailer(),
-  googleStrategy = defaultGoogleStrategy(),
+  googleStrategy = env.GOOGLE_OAUTH && createGoogleStrategy(env.GOOGLE_OAUTH),
 }: AppOptions = {}) {
   const app = express();
 

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Profile } from "passport-google-oauth20";
 import request from "supertest";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app.js";
 import { env } from "../src/config/env.js";
 import { createGoogleStrategy } from "../src/modules/auth/google/google.strategy.js";
@@ -62,6 +62,10 @@ beforeEach(() => {
   };
   tokenParams = null;
   tokenError = null;
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 function cookiesOf(res: request.Response): string[] {
@@ -243,6 +247,22 @@ describe("GET /auth/google/callback", () => {
     expect(user).toMatchObject({ email: "jo@example.com", emailVerified: true });
     expect((await login()).status).toBe(401);
     expect((await refreshWith(squatterSession)).status).toBe(401);
+  });
+
+  it("looks again when the account changed after it was read: a password confirmed meanwhile stays", async () => {
+    await registerWithPassword();
+    const stale = await UserModel.findOne({ email: "jo@example.com" });
+    await UserModel.updateOne({ email: "jo@example.com" }, { emailVerified: true });
+    // The first pass reads the account from before its email was confirmed.
+    const findOne = UserModel.findOne.bind(UserModel);
+    vi.spyOn(UserModel, "findOne")
+      .mockImplementationOnce(findOne)
+      .mockImplementationOnce((() => Promise.resolve(stale)) as never);
+
+    const res = await signInWithGoogle();
+    expect(res.headers.location).toBe(`${env.CLIENT_ORIGIN}/`);
+    expect((await UserModel.findOne())?.googleId).toBe("google-123");
+    expect((await login()).status).toBe(200);
   });
 
   it("refuses a Google account whose email isn't verified", async () => {
