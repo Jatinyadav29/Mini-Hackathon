@@ -46,6 +46,8 @@ export default function AuthField({
           type={isPassword && revealed ? "text" : type}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
+          // An address, not prose: don't underline or "correct" it.
+          spellCheck={type === "email" ? false : undefined}
           className={cn("h-12 pl-10 text-base md:text-base", isPassword && "pr-12")}
           {...inputProps}
         />

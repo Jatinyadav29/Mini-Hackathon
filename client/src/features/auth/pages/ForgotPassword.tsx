@@ -77,7 +77,8 @@ export default function ForgotPassword() {
         label="Email"
         icon={MailIcon}
         type="email"
-        autoComplete="email"
+        autoComplete="username"
+        required
         placeholder="manager@example.com"
         error={errors.email?.message}
         {...register("email", {

@@ -49,7 +49,8 @@ export default function Login() {
         label="Email"
         icon={MailIcon}
         type="email"
-        autoComplete="email"
+        autoComplete="username"
+        required
         placeholder="manager@example.com"
         error={errors.email?.message}
         {...register("email", {
@@ -62,6 +63,7 @@ export default function Login() {
         icon={LockIcon}
         type="password"
         autoComplete="current-password"
+        required
         placeholder="••••••••"
         error={errors.password?.message}
         {...register("password", { required: "Password is required" })}
