@@ -56,7 +56,7 @@ export default function MenuHub({ user, sessionPending }: MenuHubProps) {
         <motion.ul
           aria-label="Other modes"
           variants={boot}
-          className="grid gap-4 lg:grid-rows-3 lg:gap-5"
+          className="grid gap-4 lg:grid-rows-4 lg:gap-5"
         >
           {HUB_TILES.map((t) => (
             <HubTile

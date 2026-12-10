@@ -29,6 +29,11 @@ interface PlayerPickerProps {
    * restores focus to a `SheetTrigger`, and the slot's element may have been replaced by then.
    */
   returnFocus?: (slotId: string) => void;
+  /**
+   * Budget build: the most the slot's player may cost (what's left, plus a refund for whoever is
+   * in it). Only players within it are listed, and every card shows its price.
+   */
+  maxPrice?: number;
 }
 
 const SEARCH_DEBOUNCE_MS = 250;
@@ -44,6 +49,7 @@ export default function PlayerPicker({
   onSelect,
   onClose,
   returnFocus,
+  maxPrice,
 }: PlayerPickerProps) {
   // Keep showing the last slot while the sheet animates closed.
   const [shownSlot, setShownSlot] = useState(slot);
@@ -55,8 +61,14 @@ export default function PlayerPicker({
 
   const search = useDebouncedValue(filters.search, SEARCH_DEBOUNCE_MS);
   const query = useMemo(
-    () => (shownSlot ? toPlayerQuery({ ...filters, search }, shownSlot) : {}),
-    [filters, search, shownSlot],
+    () =>
+      shownSlot
+        ? {
+            ...toPlayerQuery({ ...filters, search }, shownSlot),
+            ...(maxPrice !== undefined && { maxPrice }),
+          }
+        : {},
+    [filters, search, shownSlot, maxPrice],
   );
   const players = usePlayers(query, { enabled: shownSlot !== null });
 
@@ -111,6 +123,16 @@ export default function PlayerPicker({
                     {current
                       ? `${current.name} is in this slot now. Chemistry shows the change if you swap.`
                       : "Chemistry under each card is what they would add to your squad."}
+                    {maxPrice !== undefined && (
+                      <>
+                        {" "}
+                        Showing players up to{" "}
+                        <span className="font-semibold text-rank-gold nums-tabular">
+                          {maxPrice.toLocaleString()} coins
+                        </span>
+                        {current ? `, counting ${current.name}'s refund.` : "."}
+                      </>
+                    )}
                   </SheetDescription>
                 </div>
               </div>
@@ -126,6 +148,7 @@ export default function PlayerPicker({
                   excludeIds={excludeIds}
                   scrollRef={scrollRef}
                   hasFilters={activeFilterCount(filters) > 0}
+                  showPrice={maxPrice !== undefined}
                   onClearFilters={() => setFilters(DEFAULT_FILTERS)}
                   onSelect={onSelect}
                   onInspect={setInspected}

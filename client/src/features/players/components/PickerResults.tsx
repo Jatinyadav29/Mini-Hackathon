@@ -20,6 +20,8 @@ interface PickerResultsProps {
   /** The scroll box the grid lives in, for infinite scroll. */
   scrollRef: RefObject<HTMLElement | null>;
   hasFilters: boolean;
+  /** Budget build: show each card's price (only affordable players are listed). */
+  showPrice?: boolean;
   onClearFilters: () => void;
   onSelect: (player: Player) => void;
   onInspect: (player: Player) => void;
@@ -40,6 +42,7 @@ export default function PickerResults({
   excludeIds,
   scrollRef,
   hasFilters,
+  showPrice = false,
   onClearFilters,
   onSelect,
   onInspect,
@@ -86,7 +89,9 @@ export default function PickerResults({
         description={
           hasFilters
             ? "Nobody matches these filters. Try widening the position or clearing a filter."
-            : "Every player for this position is already on your pitch."
+            : showPrice
+              ? "Nobody here fits the coins you have left. Swap out a pricey player, or widen the position."
+              : "Every player for this position is already on your pitch."
         }
         actions={
           hasFilters && (
@@ -115,6 +120,7 @@ export default function PickerResults({
             player={player}
             gain={chemistryGain(formation, picks, slot.id, player)}
             slotLabel={slot.label}
+            showPrice={showPrice}
             onSelect={onSelect}
             onInspect={onInspect}
           />

@@ -44,6 +44,7 @@ export async function listPlayers(query: ListPlayersQuery): Promise<PlayerPage> 
       },
     });
   }
+  if (query.maxPrice !== undefined) filters.push({ price: { $lte: query.maxPrice } });
   // `q` is already folded by the schema, so it only holds [a-z0-9 ]; escaping is belt and braces.
   if (query.q) filters.push({ searchName: new RegExp(`(?:^| )${escapeRegExp(query.q)}`) });
   if (query.cursor) {

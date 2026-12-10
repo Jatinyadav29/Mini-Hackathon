@@ -13,6 +13,13 @@ export type SquadVisibility = (typeof SQUAD_VISIBILITIES)[number];
 export const SQUAD_SIZE = 11;
 
 /**
+ * Budget mode coin caps: Tight, Standard, Rich. A budget squad stores its cap and the server
+ * rejects any save whose players cost more (`Squad.cost`, the sum of `Player.price`).
+ */
+export const BUDGET_CAPS = [650, 900, 1200] as const;
+export type BudgetCap = (typeof BUDGET_CAPS)[number];
+
+/**
  * `Squad.cardTheme`: `auto` renders each player's own card (rules, then rating); any other value
  * renders the whole squad in that design. Halftone is left out: it marks the captain.
  */

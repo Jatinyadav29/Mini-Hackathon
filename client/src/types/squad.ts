@@ -20,6 +20,10 @@ export interface Squad {
   ovr: number;
   chemistry: number;
   mode: "free" | "draft" | "budget";
+  /** The players' prices added up (0 on squads saved before budget mode). */
+  cost?: number;
+  /** Budget squads only: the coin cap `cost` stays within. */
+  budget?: number;
   visibility: SquadVisibility;
   cardTheme: SquadCardTheme;
   /** Slot id of the captain (their card renders as halftone). */

@@ -8,7 +8,7 @@ client/
     app/            # store.ts (+ RootState/AppDispatch), hooks.ts (typed hooks), router/ (AppRoutes, ProtectedRoute, PublicRoute layout routes, SessionSplash), queryClient.ts
     features/       # each: pages/, components/, <name>Slice.ts; relative imports inside, "@/..." across
       auth/         # pages/{Login,Register}, api/{authApi,session} (session query, init), hooks/{useSession,useLogin,useRegister,useLogout}
-      draft/        # pages/Draft, components/{DraftPitch (dnd context), PitchSlotCard, DraggableCard, DragCard}, pitchKeyboard.ts (arrow keys → nearest slot), pitchAnnouncements.ts, draftSlice (active picks only)
+      draft/        # pages/Draft (mode free | budget), components/{DraftPitch (dnd context), PitchSlotCard, DraggableCard, DragCard, BudgetStart, BudgetPanel}, budget.ts (tiers, cost, slot allowance), pitchKeyboard.ts (arrow keys → nearest slot), pitchAnnouncements.ts, draftSlice (two builder slices from one factory: `draft` = Free build, `budget` = Budget build)
       players/      # api/playersApi (+ meta lists), hooks/{usePlayers (infinite query per filter set), useFilterOptions, useDebouncedValue, useLoadMoreOnView}, components/{PlayerPicker (sheet), PickerFilterBar, PickerResults, PickerCandidate, CardSkeleton, ToggleGroup, FilterSelect}, pickerFilters.ts (filter state → `/players` query)
       squads/       # pages/{Collection,SquadViewer (public route)}, components/{SquadTile,SquadSortRail,ViewerHeader,ViewSlotCard,SharePanel,RemixButton}, collection.ts (rank, sort, featured players), remix.ts (squad → builder state), api/squadsApi (+ squadKeys), hooks/{useMySquads,useSquad,useCreateSquad,useUpdateSquad,useDeleteSquad,useRemixSquad}
       marketing/    # pages/{Home,About}
@@ -50,7 +50,7 @@ User      { _id, name, email (unique, lowercase), passwordHash? (select: false),
 Player    { _id, slug (unique), name, nation, nationCode, league, club, positions: Position[] /* GK..ST, primary first */,
             rating, stats: { pac, sho, pas, dri, def, phy }, price, imageUrl,
             cardVariant? /* seed card rules: marble Icon, frost Future Star */, tags: string[] /* + 'in-form' added per response, weekly */ }
-Squad     { _id, owner, name, formation, slots: { slotId, player }[], ovr, chemistry, mode: 'free'|'draft'|'budget',
+Squad     { _id, owner, name, formation, slots: { slotId, player }[], ovr, chemistry, cost /* Σ price */, budget? /* 650|900|1200, budget mode */, mode: 'free'|'draft'|'budget',
             visibility: 'private'|'public', cardTheme: 'auto'|CardVariant (not halftone), captainSlot? /* filled slot, renders halftone */,
             likesCount, commentsCount, remixedFrom?, remixesCount /* others' remixes */, createdAt, updatedAt }
 Draft     { _id, owner, formation, picks: { slotId, candidates: ObjectId[], chosen? }[], status, seed, expiresAt }
@@ -70,7 +70,7 @@ GET    /auth/me
 GET    /auth/google  /auth/google/callback
 POST   /auth/verify-email  /auth/forgot-password  /auth/reset-password
 
-GET    /players?position=&nation=&league=&minRating=&maxRating=&q=&cursor=&limit=
+GET    /players?position=&nation=&league=&minRating=&maxRating=&maxPrice=&q=&cursor=&limit=
        → { data: Player[], meta: { nextCursor: string|null, limit } }  rating desc; position = CB or DEF; limit ≤ 100 (default 24)
 GET    /players/:id
 GET    /meta/nations   → { data: { name, code, count }[] }  A–Z, Cache-Control 10 min
@@ -78,7 +78,9 @@ GET    /meta/leagues   → { data: { name, count }[] }        A–Z, Cache-Contr
 GET    /meta/formations   (planned; formations are constants on both sides for now)
 
 GET    /squads/me           (auth) own squads, newest first, all of them (max 100 per user)
-POST   /squads              (auth) { name, formation, slots?: { slotId, player }[], visibility? } → 201
+POST   /squads              (auth) { name, formation, slots?: { slotId, player }[], visibility?, budget?: 650|900|1200 } → 201
+       With `budget` the squad is mode `budget`: its players' prices (`cost`, stored on every squad) must not exceed it,
+       else 400 OVER_BUDGET with details { cost, budget }. PATCH re-checks the cap; the cap itself can't change.
 PATCH  /squads/:id          (owner) any of name/formation/slots/visibility
 DELETE /squads/:id          (owner) → 204
 GET    /squads/:id          public: anyone, signed out too; private: owner only (others 404)
@@ -94,7 +96,7 @@ GET    /squads/:id/comments?cursor=&limit=   newest first → { data: Comment[],
 POST   /squads/:id/comments (auth) { body } → 201, user as { id, name, avatar }; 20 / 10 min per IP
 DELETE /squads/:id/comments/:commentId  (author or squad owner, else 403) → 204
        Likes and comments follow the squad's visibility (someone else's private squad is 404); deleting a squad deletes them.
-POST   /squads/:id/remix  (auth) same body as POST /squads → 201: the caller's (edited) copy, private, mode free,
+POST   /squads/:id/remix  (auth) same body as POST /squads minus `budget` → 201: the caller's (edited) copy, private, mode free,
        remixedFrom = :id. The source must be visible (others' private → 404); remixing someone else's bumps its remixesCount.
 GET    /leaderboard?period=week|all&sort=likes|ovr|chemistry&limit=   (open) defaults week + likes, limit ≤ 50 (default 20)
        → { data: [{ rank, score, squad }], meta: { period, sort, limit, generatedAt } }; public squads with players only.

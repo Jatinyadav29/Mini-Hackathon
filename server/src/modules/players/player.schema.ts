@@ -37,6 +37,8 @@ export const listPlayersQuerySchema = z
     league: optional(z.string().trim().max(60)),
     minRating: optional(rating),
     maxRating: optional(rating),
+    /** Budget mode: only players costing at most this many coins. */
+    maxPrice: optional(z.coerce.number().int().min(0).max(100_000)),
     /** Matches the start of any word in the name, ignoring case and accents. */
     q: optional(
       z
