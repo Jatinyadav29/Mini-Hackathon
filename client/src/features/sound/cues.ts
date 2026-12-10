@@ -27,7 +27,7 @@ export type NoiseVoice = {
 
 export type Voice = ToneVoice | NoiseVoice;
 
-export type CueName = "tick" | "press" | "confirm" | "back" | "rankUp";
+export type CueName = "tick" | "press" | "confirm" | "back" | "rankUp" | "whistle" | "goal";
 
 /** How a card turns over in a pack (same split as the reveal's bursts). */
 export type RevealKind = "plain" | "burst" | "walkout";
@@ -57,6 +57,19 @@ export const CUES: Record<CueName, readonly Voice[]> = {
     tone("triangle", 784, 0.16, 0.08, 0.45),
     tone("triangle", 1047, 0.24, 0.22, 0.5),
     tone("sine", 2093, 0.24, 0.22, 0.12),
+  ],
+  /** Kick-off, half time, full time: a referee's trill, two short blasts. */
+  whistle: [
+    tone("square", 2900, 0, 0.12, 0.12, 3100),
+    { kind: "noise", freq: 3000, at: 0, dur: 0.12, gain: 0.15 },
+    tone("square", 2900, 0.17, 0.2, 0.12, 3100),
+    { kind: "noise", freq: 3000, at: 0.17, dur: 0.2, gain: 0.15 },
+  ],
+  /** A goal in the ticker: a crowd swell (wide noise) under a rising fifth. */
+  goal: [
+    { kind: "noise", freq: 500, to: 1400, at: 0, dur: 0.55, gain: 0.4 },
+    tone("triangle", 523, 0.02, 0.12, 0.4),
+    tone("triangle", 784, 0.14, 0.3, 0.45),
   ],
 };
 

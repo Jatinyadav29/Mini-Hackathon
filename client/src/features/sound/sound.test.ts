@@ -18,6 +18,8 @@ describe("cues", () => {
     for (const kind of ["plain", "burst", "walkout"] as const)
       expect(cueLength(revealCue(kind))).toBeLessThanOrEqual(0.3 + EPS);
     expect(cueLength(CUES.rankUp)).toBeLessThanOrEqual(0.5 + EPS);
+    expect(cueLength(CUES.whistle)).toBeLessThanOrEqual(0.4 + EPS);
+    expect(cueLength(CUES.goal)).toBeLessThanOrEqual(0.6 + EPS);
   });
 
   it("only has values Web Audio accepts", () => {

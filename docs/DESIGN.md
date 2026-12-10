@@ -207,6 +207,7 @@ A Web Audio synth in `features/sound/`: no files and no dependency. Sound is **m
 - **back** (a falling note) on close
 - **reveal** (a whoosh plus a chime that varies with rarity) on card flips
 - **rank-up** fanfare (about 0.5s)
+- **whistle** (two short trills) at kick-off, half time and full time in the match ticker, **goal** (a crowd swell under a rising fifth) on ticker goals
 
 How to wire one: a `GameButton` click plays **press** on its own. Add `data-tick` to a tile for **tick**, `data-sound="back"` (or any cue name) to a clickable for that cue, `data-sound="none"` to silence one. Outcome cues (confirm, reveal, rank up) call `playCue()` where the outcome happens; Skip on a pack reveal stays silent.
 

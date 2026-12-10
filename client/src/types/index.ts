@@ -11,3 +11,14 @@ export type {
 } from "./squad";
 export type { Session, User } from "./user";
 export type { Draft, DraftPick, DraftStatus } from "./draft";
+export type {
+  ChanceType,
+  Match,
+  MatchEvent,
+  MatchEventType,
+  MatchLineupEntry,
+  MatchSide,
+  MatchSideStats,
+  MatchSummary,
+  MatchTeam,
+} from "./match";

@@ -13,7 +13,7 @@ client/
       squads/       # pages/{Collection,SquadViewer (public route)}, components/{SquadTile,SquadSortRail,ViewerHeader,ViewSlotCard,SharePanel,RemixButton}, collection.ts (rank, sort, featured players), remix.ts (squad → builder state), api/squadsApi (+ squadKeys), hooks/{useMySquads,useSquad,useCreateSquad,useUpdateSquad,useDeleteSquad,useRemixSquad}
       marketing/    # pages/{Home,About}
       community/    # pages/Community (feed), components/{LikeButton,CommentsPanel,CommentItem}, community.ts (sorts, toggleLike, canDeleteComment, timeAgo), api/communityApi (+ communityKeys), hooks/{usePublicSquads,useLikeSquad,useComments,useCommentMutations,useLeaderboard}; pages/Leaderboard + components/{PodiumSpot,LeaderboardRow}, leaderboard.ts (periods, sorts, score labels, otherStats, placeRank)
-      match/        # squad-vs-squad sim (Phase 3+)
+      match/        # pages/{MatchSetup (/match), MatchReport (/match/:id)}, components/{SquadChoice(List), RecentMatches, Scoreboard, MatchTicker, TickerLineItem, KeyEvents, MatchStats, PlayerRatings, PlayerOfMatch, ShareMatchButton, ChallengeButton}, match.ts (commentary, ticker pacing, scorers, stat rows, ratings), api/matchApi (+ matchKeys), hooks/{useMatch,useMyMatches,usePlayMatch}
     components/
       layout/       # AppShell (navbar + <Outlet/> + optional footer), Navbar, Footer
       pitch/        # Pitch (night pitch markings, styles/pitch.css; slots placed by formation x/y, each a size container; renderSlot prop; optional chemistry → ChemistryLines + ChemistryBadge), EmptySlot
@@ -28,7 +28,7 @@ server/
   src/
     config/         # env (zod-validated), db (connect/disconnect), redis (connect/disconnect), logger
     modules/
-      health/  auth/  users/  players/  squads/  drafts/  community/  leaderboard/
+      health/  auth/  users/  players/  squads/  drafts/  community/  leaderboard/  matches/
         *.routes.ts  *.controller.ts  *.service.ts  *.model.ts  *.schema.ts  *.constants.ts
     middleware/     # requestLogger, validate, notFound, errorHandler, requireAuth/optionalAuth, rateLimit
     lib/            # AppError, api.ts (response types, Zod issue formatting), cache.ts (`createCache(redis?).wrap(key, ttl, load)`, falls back to loading), db/ (toJSON options, Mongo error mapping)
@@ -54,11 +54,16 @@ Squad     { _id, owner, name, formation, slots: { slotId, player }[], ovr, chemi
             visibility: 'private'|'public', cardTheme: 'auto'|CardVariant (not halftone), captainSlot? /* filled slot, renders halftone */,
             likesCount, commentsCount, remixedFrom?, remixesCount /* others' remixes */, createdAt, updatedAt }
 Draft     { _id, owner, formation, picks: { slotId, candidates: ObjectId[], chosen? }[], status, seed, expiresAt }
+Match     { _id, owner /* who played, = home's owner */, seed, visibility /* public iff both squads public at kick-off */,
+            home, away: { squad, owner, name, formation, cardTheme, captainSlot?, ovr, chemistry,
+                          lineup: { slotId, position, player, rating /* 3..10 */ }[], stats: { goals, possession, shots, onTarget, xg, saves, yellows } },
+            events: { minute, side, type: 'goal'|'save'|'miss'|'yellow', player, assist?, keeper?, chance?, xg? }[],
+            playerOfMatch: { side, player }, createdAt }   // index { owner, _id desc }
 Like      { user, squad, createdAt }    // unique { squad, user }
 Comment   { user, squad, body (≤ 280, trimmed), createdAt, updatedAt }   // index { squad, _id desc }
 RefreshToken { user, tokenHash (unique), family, expiresAt (TTL), revokedAt? }
 ```
-Models: `server/src/modules/{users,players,squads,auth,drafts,community}/*.model.ts`.
+Models: `server/src/modules/{users,players,squads,auth,drafts,community,matches}/*.model.ts`.
 Indexes: `Player{rating,_id}`, `Player{positions,rating,_id}`, `Player{nation,rating,_id}`, `Player{league,rating,_id}` (all rating/_id descending, to match the `/players` sort); `Player.searchName` (derived, hidden) backs `q`; `Squad{visibility,likesCount,_id}` and `Squad{visibility,_id}` (the feed, both descending), `Squad{owner,createdAt}`.
 
 ## API (v1, prefix `/api/v1`)
@@ -102,6 +107,12 @@ GET    /leaderboard?period=week|all&sort=likes|ovr|chemistry&limit=   (open) def
        → { data: [{ rank, score, squad }], meta: { period, sort, limit, generatedAt } }; public squads with players only.
        week + likes = likes received in the last 7 days (from Like); week + ovr/chemistry = squads made in the last 7 days.
        Likes boards list liked squads only. Equal scores share a rank (1, 2, 2, 4). Cached in Redis 60s per period/sort/limit.
+
+POST   /matches             (auth, 30 / 10 min) { home: own squad id, away: visible squad id | "random" } → 201 full match
+       Both need 11 players (400 SQUAD_INCOMPLETE { side }); home must be yours (403 / 404), away ≠ home (400).
+       random = someone else's public full squad within ±4 OVR, else any (404 NO_OPPONENT). Seeded `simulateMatch`, stored as a snapshot.
+GET    /matches/me          (auth) the caller's last 20, newest first, without lineups or events
+GET    /matches/:id         (open) public matches for anyone; private ones only for whoever played them (else 404)
 
 POST   /drafts              (start; server picks candidates)
 POST   /drafts/:id/pick     { slotId, playerId }  (must be one of the candidates)
