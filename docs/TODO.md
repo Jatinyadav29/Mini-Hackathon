@@ -58,7 +58,7 @@ Phase 2 shipped the systems (tokens, cards, pitch, chemistry, draft mode, picker
 ## Phase 3 — Community + modes
 - [x] Public/private squads, likes, comments (+ community feed `/community`)
 - [x] Leaderboard (aggregation pipeline + Redis cache)
-- [ ] Remix squad
+- [x] Remix squad
 - [ ] Budget mode (player prices, coin cap)
 - [ ] Squad-vs-squad match simulator + match report
 - [ ] Export squad as image (html-to-image) + OG images for share links

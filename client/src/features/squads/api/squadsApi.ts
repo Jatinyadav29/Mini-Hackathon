@@ -32,6 +32,15 @@ export async function createSquad(input: SquadInput) {
   return data.data;
 }
 
+/** Saves the caller's (edited) copy of squad `sourceId`, linked to it. */
+export async function remixSquad(sourceId: string, input: SquadInput) {
+  const { data } = await api.post<ApiSuccess<Squad>>(
+    `/squads/${encodeURIComponent(sourceId)}/remix`,
+    input,
+  );
+  return data.data;
+}
+
 export async function updateSquad(id: string, changes: Partial<SquadInput>) {
   const { data } = await api.patch<ApiSuccess<Squad>>(`/squads/${encodeURIComponent(id)}`, changes);
   return data.data;

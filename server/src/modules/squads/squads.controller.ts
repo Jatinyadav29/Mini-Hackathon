@@ -18,6 +18,15 @@ export const create: RequestHandler<Record<string, string>, SquadBody, CreateSqu
   res.status(201).json({ data: await squadsService.createSquad(authUserId(req), req.body) });
 };
 
+export const remix: RequestHandler<{ id: string }, SquadBody, CreateSquadBody> = async (
+  req,
+  res,
+) => {
+  res
+    .status(201)
+    .json({ data: await squadsService.remixSquad(req.params.id, authUserId(req), req.body) });
+};
+
 export const getById = async (
   req: Request<{ id: string }>,
   res: Response<ApiSuccess<Awaited<ReturnType<typeof squadsService.getSquad>>>>,

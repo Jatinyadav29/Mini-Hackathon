@@ -37,7 +37,7 @@ const fields = {
   captainSlot: z.string().trim().min(1).max(20).nullable(),
 };
 
-/** `ovr`, `chemistry`, `mode`, `likesCount`, `commentsCount`, `owner` are server-owned: unknown keys are rejected. */
+/** `ovr`, `chemistry`, `mode`, the counts, `remixedFrom` and `owner` are server-owned: unknown keys are rejected. */
 export const createSquadSchema = z.strictObject({
   ...fields,
   slots: fields.slots.default([]),

@@ -357,3 +357,11 @@ The first Phase 2.5 item. It **supersedes the visual parts of 025** (direction, 
 - **`/leaderboard` is its own page, reached from the Community header** (and links back to the feed), not a sixth tab: the bottom tab bar is full at five. Open signed out, like the feed.
 - **Podium + rows**: the top three entries stand on a podium (gold, silver, bronze emblems by rank, so ties share a colour; 2nd–1st–3rd on wide screens), the rest are rows showing the two stats the board isn't ranked on plus the score.
 - Indexes added: `Like { createdAt: -1, squad: 1 }`, `Squad { visibility, ovr, chemistry }` and `{ visibility, chemistry, ovr }`.
+
+### 052 — Remix squad (2026-12-10)
+- **Remix = edit in the builder, then save.** The builder only ever creates squads (no edit-in-builder flow), so Remix loads the squad into builder state and Save calls `POST /squads/:id/remix` with the edited copy, the same body as `POST /squads`. A server-side "copy as is" would have left the user with an uneditable clone.
+- **The server checks the source on save**, not when the remix starts: it must still be visible (public, or the caller's own), so a squad made private mid-remix 404s. The builder then drops the link and the next Save creates a plain squad, keeping the user's players.
+- **You may remix your own squad** (that's how you'd branch a saved XI), but it doesn't count in `remixesCount`, which counts other users' remixes only. Nothing decrements it (deleting a remix leaves the count), like a "times remixed" stat.
+- **Remixes start private and `free`**, whatever the original's visibility and mode (a draft squad remixed in the builder isn't a draft any more). Name defaults to "X (remix)" when it fits in 40 characters.
+- **Attribution only shows what the viewer may see**: `remixSource` (on `GET /squads/:id`) is null once the original is deleted or if it's someone else's private squad, while `remixedFrom` (the bare id) stays on the document.
+- **Starting a remix replaces the builder state**; if it holds unsaved players from another build, a dialog asks first. Reset clears the remix link with the players.

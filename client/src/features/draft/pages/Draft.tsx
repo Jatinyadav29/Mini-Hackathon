@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { playCue } from "@/features/sound/engine";
 import { useAppDispatch, useAppSelector } from "@/app/hooks";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { Shuffle } from "lucide-react";
 import {
   setSlotPlayer,
   setSquadName,
@@ -10,6 +11,7 @@ import {
   setCaptain,
   resetDraft,
   clearDraft,
+  dropRemix,
 } from "../draftSlice";
 import type { PitchSlot, Player } from "@/types";
 import { getApiError } from "@/lib/api";
@@ -21,6 +23,7 @@ import { HudPanel } from "@/components/ui/HudPanel";
 import CardThemeMenu from "@/features/squads/components/CardThemeMenu";
 import CaptainMenu from "@/features/squads/components/CaptainMenu";
 import { useCreateSquad } from "@/features/squads/hooks/useCreateSquad";
+import { useRemixSquad } from "@/features/squads/hooks/useRemixSquad";
 import FormationPicker from "@/components/pitch/FormationPicker";
 import PlayerPicker from "@/features/players/components/PlayerPicker";
 import { lineRatings, SQUAD_SIZE } from "../squadStats";
@@ -43,9 +46,15 @@ export default function Draft() {
   const formation = useAppSelector((state) => state.draft.formation);
   const cardTheme = useAppSelector((state) => state.draft.cardTheme);
   const captainId = useAppSelector((state) => state.draft.captainId);
+  const remixOf = useAppSelector((state) => state.draft.remixOf);
 
   const [activeSlot, setActiveSlot] = useState<PitchSlot | null>(null);
   const createSquad = useCreateSquad();
+  const remixSquad = useRemixSquad();
+  // A remix saves through `POST /squads/:id/remix`, which links it to the original.
+  const save = remixOf ? remixSquad : createSquad;
+  // Set when the original went private or was deleted mid-remix (the link is dropped then).
+  const [sourceGone, setSourceGone] = useState(false);
 
   const draftedCount = Object.keys(activeDraft).length;
 
@@ -66,37 +75,67 @@ export default function Draft() {
 
   // The Save key is disabled until all 11 slots are filled.
   const handleSaveSquad = () => {
-    createSquad.mutate(
+    const input = {
+      name: squadName.trim() || "Custom XI",
+      formation,
+      slots: toSlots(activeDraft),
+      cardTheme,
+      captainSlot: slotOf(activeDraft, captainId),
+    };
+    const onSuccess = () => {
+      playCue("confirm");
+      dispatch(clearDraft());
+      navigate("/collection");
+    };
+    setSourceGone(false);
+    if (!remixOf) return createSquad.mutate(input, { onSuccess });
+    remixSquad.mutate(
+      { sourceId: remixOf.id, input },
       {
-        name: squadName.trim() || "Custom XI",
-        formation,
-        slots: toSlots(activeDraft),
-        cardTheme,
-        captainSlot: slotOf(activeDraft, captainId),
-      },
-      {
-        onSuccess: () => {
-          playCue("confirm");
-          dispatch(clearDraft());
-          navigate("/collection");
+        onSuccess,
+        onError: (error) => {
+          if (getApiError(error).status !== 404) return;
+          dispatch(dropRemix());
+          setSourceGone(true);
         },
       },
     );
   };
-  const saveError = createSquad.error ? getApiError(createSquad.error).message : null;
+  const saveError = sourceGone
+    ? "The squad you were remixing is no longer available. Save again to keep this as a new squad."
+    : save.error
+      ? getApiError(save.error).message
+      : null;
 
   return (
     <div className="bg-stage font-ui">
       <div className="mx-auto max-w-page px-(--space-gutter) pt-6 pb-12 sm:pt-8">
         <BuilderHeader
+          kicker={remixOf ? "Remix" : undefined}
           name={squadName}
           onNameChange={(name) => dispatch(setSquadName(name))}
           canSave={draftedCount === SQUAD_SIZE}
-          saving={createSquad.isPending}
+          saving={save.isPending}
           onSave={handleSaveSquad}
           canReset={draftedCount > 0}
           onReset={() => dispatch(resetDraft())}
         />
+
+        {remixOf && (
+          <p className="mt-3 flex items-center gap-1.5 text-small text-dim">
+            <Shuffle aria-hidden className="size-3.5 shrink-0 text-faint" />
+            <span className="min-w-0">
+              Remixing{" "}
+              <Link
+                to={`/squad/${remixOf.id}`}
+                className="font-medium text-fg underline decoration-line-strong underline-offset-4 hover:decoration-brand-bright"
+              >
+                {remixOf.name}
+              </Link>{" "}
+              by {remixOf.ownerName}. Reset to start from scratch instead.
+            </span>
+          </p>
+        )}
 
         {saveError && (
           <div className="mt-4">

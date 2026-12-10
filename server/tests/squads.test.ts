@@ -505,6 +505,136 @@ describe("squad edge cases", () => {
   });
 });
 
+describe("POST /squads/:id/remix", () => {
+  const remix = (id: string, auth = bob.auth, overrides: Record<string, unknown> = {}) =>
+    request(app)
+      .post(`${api}/${id}/remix`)
+      .set("Authorization", auth)
+      .send(squadBody({ name: "Bob's remix", ...overrides }));
+
+  it("saves an edited copy for the caller, linked to the original, and counts it there", async () => {
+    const original = await createSquad(alice.auth, { visibility: "public" });
+    const res = await remix(original.id, bob.auth, {
+      slots: [{ slotId: "st", player: striker }],
+      captainSlot: "st",
+    });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data).toMatchObject({
+      name: "Bob's remix",
+      owner: { id: bob.id },
+      mode: "free",
+      visibility: "private",
+      remixedFrom: original.id,
+      remixesCount: 0,
+      captainSlot: "st",
+      ovr: 91,
+    });
+    expect(res.body.data.slots).toHaveLength(1);
+    expect((await SquadModel.findById(original.id))?.remixesCount).toBe(1);
+  });
+
+  it("remixes a draft squad into a free build", async () => {
+    const original = await createSquad(alice.auth, { visibility: "public" });
+    await SquadModel.updateOne({ _id: original.id }, { mode: "draft" });
+    const res = await remix(original.id);
+    expect(res.status).toBe(201);
+    expect(res.body.data.mode).toBe("free");
+  });
+
+  it("lets the owner remix their own squad without counting it", async () => {
+    const original = await createSquad();
+    const res = await remix(original.id, alice.auth);
+    expect(res.status).toBe(201);
+    expect(res.body.data.remixedFrom).toBe(original.id);
+    expect((await SquadModel.findById(original.id))?.remixesCount).toBe(0);
+  });
+
+  it("404s on someone else's private squad and creates nothing", async () => {
+    const original = await createSquad();
+    const res = await remix(original.id);
+    expect(res.status).toBe(404);
+    expect(await SquadModel.countDocuments({ owner: bob.id })).toBe(0);
+  });
+
+  it("validates the body like POST /squads and needs a signed-in user", async () => {
+    const original = await createSquad(alice.auth, { visibility: "public" });
+    const bad = await remix(original.id, bob.auth, { remixedFrom: original.id });
+    expect(bad.status).toBe(400);
+    const signedOut = await request(app).post(`${api}/${original.id}/remix`).send(squadBody());
+    expect(signedOut.status).toBe(401);
+    expect(await SquadModel.countDocuments({ owner: bob.id })).toBe(0);
+    expect((await SquadModel.findById(original.id))?.remixesCount).toBe(0);
+  });
+
+  it("counts against the squad cap", async () => {
+    const original = await createSquad(alice.auth, { visibility: "public" });
+    await SquadModel.insertMany(
+      Array.from({ length: MAX_SQUADS_PER_USER }, (_, i) => ({
+        owner: bob.id,
+        name: `XI ${i}`,
+        formation: "4-3-3",
+      })),
+    );
+    const res = await remix(original.id);
+    expect(res.status).toBe(409);
+    expect((await SquadModel.findById(original.id))?.remixesCount).toBe(0);
+  });
+
+  it("400s on a malformed id and 404s on an unknown one", async () => {
+    expect((await remix("nope")).status).toBe(400);
+    expect((await remix(new Types.ObjectId().toHexString())).status).toBe(404);
+  });
+});
+
+describe("GET /squads/:id remixSource", () => {
+  async function remixOf(sourceId: string) {
+    const res = await request(app)
+      .post(`${api}/${sourceId}/remix`)
+      .set("Authorization", bob.auth)
+      .send(squadBody({ visibility: "public" }));
+    expect(res.status).toBe(201);
+    return res.body.data.id as string;
+  }
+  const view = (id: string, auth?: string) => {
+    const req = request(app).get(`${api}/${id}`);
+    return auth ? req.set("Authorization", auth) : req;
+  };
+
+  it("names the original and its owner while it's public", async () => {
+    const original = await createSquad(alice.auth, { visibility: "public", name: "Alice XI" });
+    const id = await remixOf(original.id);
+    const res = await view(id);
+    expect(res.body.data.remixSource).toEqual({
+      id: original.id,
+      name: "Alice XI",
+      owner: { id: alice.id, name: "Alice" },
+    });
+  });
+
+  it("hides a private original from others but not from its owner", async () => {
+    const original = await createSquad(alice.auth, { visibility: "public" });
+    const id = await remixOf(original.id);
+    await SquadModel.updateOne({ _id: original.id }, { visibility: "private" });
+
+    expect((await view(id)).body.data.remixSource).toBeNull();
+    expect((await view(id, bob.auth)).body.data.remixSource).toBeNull();
+    expect((await view(id, alice.auth)).body.data.remixSource).toMatchObject({ id: original.id });
+  });
+
+  it("is null once the original is deleted, and for squads that aren't remixes", async () => {
+    const original = await createSquad(alice.auth, { visibility: "public" });
+    const id = await remixOf(original.id);
+    await request(app).delete(`${api}/${original.id}`).set("Authorization", alice.auth);
+    const res = await view(id);
+    expect(res.status).toBe(200);
+    expect(res.body.data.remixedFrom).toBe(original.id);
+    expect(res.body.data.remixSource).toBeNull();
+    const plain = await createSquad(alice.auth, { visibility: "public" });
+    expect((await view(plain.id)).body.data.remixSource).toBeNull();
+  });
+});
+
 describe("auth + squads together", () => {
   it("register → save a squad → share it → sign out keeps the share link working", async () => {
     const register = await request(app)

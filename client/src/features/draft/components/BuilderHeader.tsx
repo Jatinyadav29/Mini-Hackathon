@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { GameButton } from "@/components/ui/GameButton";
 
 interface BuilderHeaderProps {
+  /** Small label over the name: "Free build", or "Remix" while remixing. */
+  kicker?: string;
   name: string;
   onNameChange: (name: string) => void;
   /** All 11 slots are filled. */
@@ -14,10 +16,11 @@ interface BuilderHeaderProps {
 }
 
 /**
- * The builder's title row: a "Free build" kicker over the squad name, edited in place as a big
+ * The builder's title row: a "Free build" (or "Remix") kicker over the squad name, edited in place as a big
  * condensed title, and the screen's actions: Reset (secondary) and Save (the one volt key).
  */
 export default function BuilderHeader({
+  kicker = "Free build",
   name,
   onNameChange,
   canSave,
@@ -29,7 +32,7 @@ export default function BuilderHeader({
   return (
     <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0 flex-1">
-        <h1 className="hud-label text-brand-bright">Free build</h1>
+        <h1 className="hud-label text-brand-bright">{kicker}</h1>
         <label className="group/name relative mt-2 flex max-w-full items-center gap-3">
           <span className="sr-only">Squad name</span>
           <input

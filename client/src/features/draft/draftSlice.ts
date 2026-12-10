@@ -1,5 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { DEFAULT_FORMATION, remapPicks, type Formation } from "@/lib/formation";
+import type { RemixDraft, RemixOrigin } from "@/features/squads/remix";
 import type { Player, SquadCardTheme, SquadPlayers } from "@/types";
 
 const DEFAULT_SQUAD_NAME = "My Dream XI";
@@ -16,6 +17,8 @@ export interface DraftState {
    * bookkeeping. Ignored (and dropped on save) once that player leaves the pitch.
    */
   captainId: string | null;
+  /** Set while remixing a saved squad: Save then goes to `POST /squads/:id/remix`. */
+  remixOf: RemixOrigin | null;
 }
 
 const initialState: DraftState = {
@@ -24,6 +27,7 @@ const initialState: DraftState = {
   formation: DEFAULT_FORMATION,
   cardTheme: "auto",
   captainId: null,
+  remixOf: null,
 };
 
 export const draftSlice = createSlice({
@@ -62,10 +66,18 @@ export const draftSlice = createSlice({
     setCaptain: (state, action: PayloadAction<string | null>) => {
       state.captainId = action.payload;
     },
+    /** Clears the pitch. Starting from empty isn't a remix any more, so the link goes too. */
     resetDraft: (state) => {
       state.activeDraft = {};
       state.captainId = null;
+      state.remixOf = null;
     },
+    /** Keeps the players but saves as a plain new squad (the original is gone). */
+    dropRemix: (state) => {
+      state.remixOf = null;
+    },
+    /** Replaces the build with a saved squad to remix (see `remixDraft`). */
+    startRemix: (_state, action: PayloadAction<RemixDraft>): DraftState => action.payload,
     /** After saving, and on logout. */
     clearDraft: () => initialState,
   },
@@ -80,6 +92,8 @@ export const {
   setCardTheme,
   setCaptain,
   resetDraft,
+  startRemix,
+  dropRemix,
   clearDraft,
 } = draftSlice.actions;
 

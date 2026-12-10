@@ -2,6 +2,7 @@ import { AppError } from "../../lib/AppError.js";
 import { CommentModel } from "../community/comment.model.js";
 import { LikeModel } from "../community/like.model.js";
 import { PlayerModel } from "../players/player.model.js";
+import { UserModel } from "../users/user.model.js";
 import { calcChemistry } from "./chemistry.js";
 import {
   FORMATION_SLOTS,
@@ -92,8 +93,16 @@ export async function listMine(userId: string) {
   return SquadModel.find({ owner: userId }).sort({ createdAt: -1 }).populate(SQUAD_POPULATE);
 }
 
-/** `mode` is server-owned: the API creates `free` squads, `/drafts/:id/finish` creates `draft` ones. */
-export async function createSquad(userId: string, body: CreateSquadBody, mode: SquadMode = "free") {
+/**
+ * `mode` is server-owned: the API creates `free` squads, `/drafts/:id/finish` creates `draft` ones.
+ * `remixedFrom` is only set by `remixSquad`.
+ */
+export async function createSquad(
+  userId: string,
+  body: CreateSquadBody,
+  mode: SquadMode = "free",
+  remixedFrom?: SquadDocument["_id"],
+) {
   const count = await SquadModel.countDocuments({ owner: userId });
   if (count >= MAX_SQUADS_PER_USER) {
     throw new AppError(
@@ -111,18 +120,57 @@ export async function createSquad(userId: string, body: CreateSquadBody, mode: S
     ...(captainSlot && { captainSlot }),
     owner: userId,
     mode,
+    ...(remixedFrom && { remixedFrom }),
   });
   return populated(squad);
 }
 
-/** The squad plus `likedByMe` (always false signed out, and for the owner, who can't like it). */
+/**
+ * Saves the caller's edited copy of a squad they can see (anyone's public one, or their own) as
+ * a new free-mode squad linked to it. The body is the copy as the builder sends it, so the client
+ * can change the lineup before saving. Remixing someone else's squad counts on theirs.
+ */
+export async function remixSquad(sourceId: string, userId: string, body: CreateSquadBody) {
+  const { squad: source, isOwner } = await findVisible(sourceId, userId);
+  const remix = await createSquad(userId, body, "free", source._id);
+  if (!isOwner) await SquadModel.updateOne({ _id: source._id }, { $inc: { remixesCount: 1 } });
+  return remix;
+}
+
+/**
+ * What the viewer may see of the squad this one was remixed from: null once it's deleted, or if
+ * it's someone else's private squad (its name isn't shown).
+ */
+async function remixSource(squad: SquadDocument, viewerId: string | undefined) {
+  if (!squad.remixedFrom) return null;
+  const source = await SquadModel.findById(squad.remixedFrom, { name: 1, owner: 1, visibility: 1 });
+  if (!source) return null;
+  const visible = source.visibility === "public" || source.owner.toHexString() === viewerId;
+  if (!visible) return null;
+  const owner = await UserModel.findById(source.owner, { name: 1 });
+  return {
+    id: source.id as string,
+    name: source.name,
+    owner: owner && { id: owner.id as string, name: owner.name },
+  };
+}
+
+/**
+ * The squad plus `likedByMe` (always false signed out, and for the owner, who can't like it) and
+ * `remixSource`, the squad it was remixed from as far as the viewer may see it.
+ */
 export async function getSquad(id: string, viewerId: string | undefined) {
   const { squad, isOwner } = await findVisible(id, viewerId);
-  const likedByMe =
+  const [liked, source] = await Promise.all([
     viewerId !== undefined && !isOwner
-      ? (await LikeModel.exists({ squad: squad._id, user: viewerId })) !== null
-      : false;
-  return Object.assign((await populated(squad)).toJSON(), { likedByMe });
+      ? LikeModel.exists({ squad: squad._id, user: viewerId })
+      : null,
+    remixSource(squad, viewerId),
+  ]);
+  return Object.assign((await populated(squad)).toJSON(), {
+    likedByMe: liked !== null,
+    remixSource: source,
+  });
 }
 
 /**

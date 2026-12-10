@@ -52,6 +52,6 @@ export function timeAgo(iso: string, now = Date.now()): string {
 }
 
 /** "1 like", "12 likes". */
-export function countLabel(count: number, noun: string): string {
-  return `${count} ${noun}${count === 1 ? "" : "s"}`;
+export function countLabel(count: number, noun: string, plural = `${noun}s`): string {
+  return `${count} ${count === 1 ? noun : plural}`;
 }
