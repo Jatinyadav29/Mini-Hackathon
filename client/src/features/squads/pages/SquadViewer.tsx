@@ -15,6 +15,7 @@ import Pitch from "@/components/pitch/Pitch";
 import { useSession } from "@/features/auth/hooks/useSession";
 import CommentsPanel from "@/features/community/components/CommentsPanel";
 import LikeButton from "@/features/community/components/LikeButton";
+import ChallengeButton from "@/features/match/components/ChallengeButton";
 import SquadHud from "@/features/draft/components/SquadHud";
 import { lineRatings } from "@/features/draft/squadStats";
 import PlayerDetailSheet from "@/features/players/components/PlayerDetailSheet";
@@ -95,6 +96,7 @@ export default function SquadViewer() {
             <>
               {isPublic && <LikeButton squad={squad} isOwner={isOwner} signedIn={user !== null} />}
               <RemixButton squad={squad} />
+              <ChallengeButton squad={squad} isOwner={isOwner} />
             </>
           }
         />

@@ -27,6 +27,8 @@ const CardPlayground = import.meta.env.DEV
 // Draft mode and the landing pull in GSAP; load it with the page.
 const DraftPlay = lazy(() => import("@/features/drafts/pages/DraftPlay"));
 const Home = lazy(() => import("@/features/marketing/pages/Home"));
+const MatchSetup = lazy(() => import("@/features/match/pages/MatchSetup"));
+const MatchReport = lazy(() => import("@/features/match/pages/MatchReport"));
 
 /** The route table. Which shell a route sits under decides whether it gets the footer. */
 const AppRoutes = () => {
@@ -67,6 +69,15 @@ const AppRoutes = () => {
         {/* Public too: browsing the feed needs no account; liking and commenting do. */}
         <Route path="/community" element={<Community />} />
         <Route path="/leaderboard" element={<Leaderboard />} />
+        {/* Public: match reports are share links too. The API decides who may see one. */}
+        <Route
+          path="/match/:matchId"
+          element={
+            <Suspense fallback={<PageFallback />}>
+              <MatchReport />
+            </Suspense>
+          }
+        />
         {/* Linked from the footer, which signed-out visitors see too. */}
         <Route path="/about" element={<About />} />
         <Route element={<ProtectedRoute />}>
@@ -82,6 +93,14 @@ const AppRoutes = () => {
             }
           />
           <Route path="/collection" element={<Collection />} />
+          <Route
+            path="/match"
+            element={
+              <Suspense fallback={<PageFallback />}>
+                <MatchSetup />
+              </Suspense>
+            }
+          />
         </Route>
       </Route>
 

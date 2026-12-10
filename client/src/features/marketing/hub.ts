@@ -1,4 +1,11 @@
-import { CoinsIcon, HammerIcon, LayersIcon, UsersIcon, type LucideIcon } from "lucide-react";
+import {
+  CoinsIcon,
+  HammerIcon,
+  LayersIcon,
+  SwordsIcon,
+  UsersIcon,
+  type LucideIcon,
+} from "lucide-react";
 import type { HudTone } from "@/components/ui/HudPanel";
 
 export interface HubAction {
@@ -33,7 +40,7 @@ export function squadsLine(count: number | undefined): string {
 }
 
 export interface HubTileDef {
-  id: "build" | "budget" | "squads" | "community";
+  id: "build" | "budget" | "match" | "squads" | "community";
   title: string;
   /** Static line; My squads replaces it with `squadsLine()`. */
   line: string;
@@ -60,6 +67,14 @@ export const HUB_TILES: HubTileDef[] = [
     icon: CoinsIcon,
     tone: "elite",
     to: "/draft/budget",
+  },
+  {
+    id: "match",
+    title: "Match",
+    line: "Your XI against any public squad, minute by minute.",
+    icon: SwordsIcon,
+    tone: "danger",
+    to: "/match",
   },
   {
     id: "squads",

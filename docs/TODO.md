@@ -60,7 +60,7 @@ Phase 2 shipped the systems (tokens, cards, pitch, chemistry, draft mode, picker
 - [x] Leaderboard (aggregation pipeline + Redis cache)
 - [x] Remix squad
 - [x] Budget mode (player prices, coin cap)
-- [ ] Squad-vs-squad match simulator + match report
+- [x] Squad-vs-squad match simulator + match report
 - [ ] Export squad as image (html-to-image) + OG images for share links
 - [ ] Email verification + password reset (Nodemailer), Google OAuth
 

@@ -6,6 +6,7 @@ import { createCommunityRouter } from "./modules/community/community.routes.js";
 import { draftsRouter } from "./modules/drafts/drafts.routes.js";
 import { healthRouter } from "./modules/health/health.routes.js";
 import { createLeaderboardRouter } from "./modules/leaderboard/leaderboard.routes.js";
+import { createMatchesRouter } from "./modules/matches/matches.routes.js";
 import { metaRouter } from "./modules/meta/meta.routes.js";
 import { playersRouter } from "./modules/players/players.routes.js";
 import { squadsRouter } from "./modules/squads/squads.routes.js";
@@ -23,6 +24,7 @@ export function createApiRouter({ limit, cache }: { limit: Limiter; cache: Cache
   router.use("/squads", squadsRouter);
   router.use("/drafts", draftsRouter);
   router.use("/leaderboard", createLeaderboardRouter(cache));
+  router.use("/matches", createMatchesRouter(limit));
 
   return router;
 }

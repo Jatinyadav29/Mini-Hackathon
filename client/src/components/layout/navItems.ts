@@ -3,6 +3,7 @@ import {
   HomeIcon,
   LayersIcon,
   PlayIcon,
+  SwordsIcon,
   UsersIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -27,9 +28,13 @@ export const NAV_ITEMS: NavItem[] = [
   { to: "/community", label: "Community", icon: UsersIcon },
 ];
 
+/** Match is in the HUD bar only: the mobile tab bar is full (it's on the Home menu). */
+const MATCH_ITEM: NavItem = { to: "/match", label: "Match", icon: SwordsIcon };
+
 export const HUD_BAR_ITEMS: NavItem[] = [
   NAV_ITEMS[2], // Draft first: the main mode
   NAV_ITEMS[1],
+  MATCH_ITEM,
   NAV_ITEMS[3],
   NAV_ITEMS[4],
 ];
