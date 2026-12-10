@@ -5,6 +5,7 @@ import helmet from "helmet";
 import type { Redis } from "ioredis";
 import { env } from "./config/env.js";
 import { createCache } from "./lib/cache.js";
+import { createMailer, type Mailer } from "./lib/mailer.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { notFound } from "./middleware/notFound.js";
 import { createLimiter } from "./middleware/rateLimit.js";
@@ -23,10 +24,17 @@ export interface AppOptions {
   rateLimit?: boolean;
   /** Fetches player cutouts for share images. Tests pass a stub instead of going to the network. */
   loadImage?: ImageLoader;
+  /** Sends verification and reset emails. Defaults to SMTP (or the log in dev); tests collect them. */
+  mailer?: Mailer;
 }
 
 /** Builds the Express app without listening, so tests can drive it with Supertest. */
-export function createApp({ redis, rateLimit = true, loadImage = fetchImage }: AppOptions = {}) {
+export function createApp({
+  redis,
+  rateLimit = true,
+  loadImage = fetchImage,
+  mailer = createMailer(),
+}: AppOptions = {}) {
   const app = express();
 
   // Behind a proxy (Render, a load balancer) `req.ip` must come from X-Forwarded-For, or every
@@ -42,7 +50,7 @@ export function createApp({ redis, rateLimit = true, loadImage = fetchImage }: A
   const limit = createLimiter({ redis, enabled: rateLimit });
   const cache = createCache(redis);
 
-  app.use("/api/v1", createApiRouter({ limit, cache }));
+  app.use("/api/v1", createApiRouter({ limit, cache, mailer }));
   // Share links and their preview images (`/s/:id`, `/og/s/:id.png`, ...), outside the JSON API.
   app.use(createShareRouter({ limit, cache, loadImage }));
 

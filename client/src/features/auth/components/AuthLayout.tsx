@@ -2,7 +2,8 @@ import { Outlet, useLocation } from "react-router";
 import { motion } from "motion/react";
 import { HudPanel } from "@/components/ui/HudPanel";
 import { duration, ease } from "@/lib/motion";
-import { AUTH_COPY, authMode } from "../authForm";
+import { cn } from "@/lib/utils";
+import { AUTH_COPY, authScreen, isAuthMode } from "../authForm";
 import AuthArt from "./AuthArt";
 import AuthTabs from "./AuthTabs";
 
@@ -10,12 +11,13 @@ import AuthTabs from "./AuthTabs";
  * The sign-in screen (`/login` and `/register`): art and what an account unlocks on the left
  * (lg+), and one feature panel with the Sign in | Create account rail, a heading and the form on
  * the right. The two routes share this layout (and one transition key), so a tab switch swaps
- * the form in place while the art and rail stay put.
+ * the form in place while the art and rail stay put. The email-link screens (forgot / reset
+ * password, confirm email) use the same panel without the rail.
  */
 export default function AuthLayout() {
   const { pathname } = useLocation();
-  const mode = authMode(pathname);
-  const copy = AUTH_COPY[mode];
+  const screen = authScreen(pathname);
+  const copy = AUTH_COPY[screen];
 
   return (
     <div className="bg-stage">
@@ -30,14 +32,16 @@ export default function AuthLayout() {
         >
           <HudPanel feature tone="volt" pad="none" aria-labelledby="auth-title">
             <div className="p-6 sm:p-8">
-              <AuthTabs mode={mode} />
-              <p className="mt-8 hud-label text-volt">{copy.kicker}</p>
+              {isAuthMode(screen) && <AuthTabs mode={screen} />}
+              <p className={cn("hud-label text-volt", isAuthMode(screen) && "mt-8")}>
+                {copy.kicker}
+              </p>
               <h1 id="auth-title" className="mt-2 display-game text-5xl leading-[0.9] text-fg">
                 {copy.title}
               </h1>
               <p className="mt-3 text-dim">{copy.line}</p>
               <motion.div
-                key={mode}
+                key={screen}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: duration.base, ease: ease.glide }}

@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { AUTH_TABS, EMAIL_PATTERN, authMode, fromState, passwordStrength } from "./authForm";
+import {
+  AUTH_COPY,
+  AUTH_SCREEN_PATHS,
+  AUTH_TABS,
+  EMAIL_PATTERN,
+  authScreen,
+  fromState,
+  isAuthMode,
+  linkToken,
+  passwordStrength,
+} from "./authForm";
 
 describe("passwordStrength", () => {
   it("is empty for no password", () => {
@@ -56,9 +66,37 @@ describe("AUTH_TABS", () => {
   });
 });
 
-describe("authMode", () => {
-  it("maps the two auth routes", () => {
-    expect(authMode("/register")).toBe("register");
-    expect(authMode("/login")).toBe("login");
+describe("authScreen", () => {
+  it("maps every auth route, and anything else to sign in", () => {
+    expect(authScreen("/register")).toBe("register");
+    expect(authScreen("/login")).toBe("login");
+    expect(authScreen("/forgot-password")).toBe("forgot");
+    expect(authScreen("/reset-password")).toBe("reset");
+    expect(authScreen("/verify-email")).toBe("verify");
+    expect(authScreen("/elsewhere")).toBe("login");
+  });
+
+  it("has copy for every screen and tabs only on the two forms", () => {
+    for (const screen of Object.keys(AUTH_SCREEN_PATHS)) {
+      expect(AUTH_COPY[screen as keyof typeof AUTH_COPY].title).toBeTruthy();
+    }
+    expect(
+      ["login", "register", "forgot", "reset", "verify"].filter((s) => isAuthMode(s as never)),
+    ).toEqual(["login", "register"]);
+  });
+});
+
+describe("linkToken", () => {
+  const token = "a".repeat(40) + "-_9";
+
+  it("reads a well-formed token from the query", () => {
+    expect(linkToken(`?token=${token}`)).toBe(token);
+    expect(linkToken(`?x=1&token=${token}`)).toBe(token);
+  });
+
+  it("ignores a missing, short or odd token", () => {
+    expect(linkToken("")).toBeNull();
+    expect(linkToken("?token=abc")).toBeNull();
+    expect(linkToken(`?token=${token.slice(1)}%3C`)).toBeNull();
   });
 });

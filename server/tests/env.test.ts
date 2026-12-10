@@ -31,11 +31,23 @@ describe("parseEnv", () => {
     expect(paths).toEqual(expect.arrayContaining(["PORT", "JWT_ACCESS_SECRET"]));
   });
 
-  it("requires CLIENT_ORIGIN and REDIS_URL in production", () => {
+  it("requires CLIENT_ORIGIN, REDIS_URL and SMTP_URL in production", () => {
     const result = parseEnv({ ...REQUIRED, NODE_ENV: "production" });
 
     expect(result.success).toBe(false);
-    expect(result.error?.issues.map((i) => i.path)).toEqual([["CLIENT_ORIGIN"], ["REDIS_URL"]]);
+    expect(result.error?.issues.map((i) => i.path)).toEqual([
+      ["CLIENT_ORIGIN"],
+      ["REDIS_URL"],
+      ["SMTP_URL"],
+    ]);
+  });
+
+  it("checks SMTP_URL's scheme and defaults MAIL_FROM", () => {
+    expect(parseEnv({ ...REQUIRED, SMTP_URL: "mail.example.com:587" }).success).toBe(false);
+    expect(parseEnv({ ...REQUIRED, SMTP_URL: "smtps://u:p@mail.example.com:465" }).success).toBe(
+      true,
+    );
+    expect(parseEnv(REQUIRED).data?.MAIL_FROM).toMatch(/Squad Draft Studio/);
   });
 
   it("checks REDIS_URL's scheme and parses TRUST_PROXY", () => {

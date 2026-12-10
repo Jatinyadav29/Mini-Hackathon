@@ -7,6 +7,9 @@ import About from "@/features/marketing/pages/About";
 import AuthLayout from "@/features/auth/components/AuthLayout";
 import Login from "@/features/auth/pages/Login";
 import Register from "@/features/auth/pages/Register";
+import ForgotPassword from "@/features/auth/pages/ForgotPassword";
+import ResetPassword from "@/features/auth/pages/ResetPassword";
+import VerifyEmail from "@/features/auth/pages/VerifyEmail";
 import Draft from "@/features/draft/pages/Draft";
 import Community from "@/features/community/pages/Community";
 import Leaderboard from "@/features/community/pages/Leaderboard";
@@ -114,6 +117,12 @@ const AppRoutes = () => {
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
           </Route>
+        </Route>
+        {/* Email links: open signed in or out (another device, another account). */}
+        <Route element={<AuthLayout />}>
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/verify-email" element={<VerifyEmail />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Route>

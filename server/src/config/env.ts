@@ -25,6 +25,16 @@ const EnvSchema = z
       .optional(),
     /** Proxies in front of the API (Render: 1). 0 means `req.ip` is the socket address. */
     TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+    /**
+     * Outgoing mail (verification and password reset), e.g. smtps://user:pass@smtp.example.com:465.
+     * Required in production. Without it in dev the emails are written to the log instead.
+     */
+    SMTP_URL: z
+      .string()
+      .regex(/^smtps?:\/\//, "must start with smtp:// or smtps://")
+      .optional(),
+    /** The From header of every email. */
+    MAIL_FROM: z.string().min(3).default("Squad Draft Studio <no-reply@squad-draft.local>"),
   })
   .refine((env) => env.NODE_ENV !== "production" || env.CLIENT_ORIGIN, {
     path: ["CLIENT_ORIGIN"],
@@ -32,6 +42,10 @@ const EnvSchema = z
   })
   .refine((env) => env.NODE_ENV !== "production" || env.REDIS_URL, {
     path: ["REDIS_URL"],
+    message: "is required in production",
+  })
+  .refine((env) => env.NODE_ENV !== "production" || env.SMTP_URL, {
+    path: ["SMTP_URL"],
     message: "is required in production",
   })
   .transform((env) => ({

@@ -27,6 +27,10 @@ if (env.REDIS_URL) {
   logger.warn("REDIS_URL not set: rate limits are counted in memory, per process");
 }
 
+if (!env.SMTP_URL) {
+  logger.warn("SMTP_URL not set: verification and reset emails are written to this log");
+}
+
 const server = createApp({ redis }).listen(env.PORT, () => {
   logger.info(`API listening on http://localhost:${env.PORT}/api/v1 (${env.NODE_ENV})`);
 });

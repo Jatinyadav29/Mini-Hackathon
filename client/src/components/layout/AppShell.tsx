@@ -1,3 +1,4 @@
+import VerifyEmailBanner from "@/features/auth/components/VerifyEmailBanner";
 import { useSession } from "@/features/auth/hooks/useSession";
 import { cn } from "@/lib/utils";
 import AnimatedOutlet from "./AnimatedOutlet";
@@ -25,6 +26,7 @@ export default function AppShell({ withFooter }: AppShellProps) {
       )}
     >
       <HudBar />
+      <VerifyEmailBanner />
       <main className="flex-1">
         <AnimatedOutlet />
       </main>
