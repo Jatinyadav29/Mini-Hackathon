@@ -73,7 +73,11 @@ POST   /auth/register | /auth/login | /auth/refresh | /auth/logout
        Rate limited per IP (429 RATE_LIMITED, details.retryAfter in seconds, Retry-After header):
        register 5/hour, login 10 failed/15 min, refresh 30/15 min (DECISIONS 019).
 GET    /auth/me
-GET    /auth/google  /auth/google/callback
+GET    /auth/providers → { data: { google: boolean } }   (Google on only with an OAuth client in the env)
+GET    /auth/google?next=/path → 302 to Google (state + PKCE in an httpOnly `oauth_state` cookie)   (20/15 min)
+GET    /auth/google/callback → 303 to CLIENT_ORIGIN + next, refresh cookie set (the app restores the
+       session on load), or 303 to /login?oauth_error=unavailable|cancelled|email_unverified|account_conflict|failed
+       (20/15 min). Finds by googleId, else links by Google-verified email, else creates (DECISIONS 057).
 POST   /auth/verify-email { token } → 204 | 400 EMAIL_TOKEN_INVALID          (20/15 min per IP)
 POST   /auth/resend-verification (auth) → 204 | 409 EMAIL_ALREADY_VERIFIED | 503 MAIL_UNAVAILABLE  (5/h)
 POST   /auth/forgot-password { email } → 202 always, mail sent after the response   (5/h)

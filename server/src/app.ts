@@ -9,6 +9,11 @@ import { createMailer, type Mailer } from "./lib/mailer.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { notFound } from "./middleware/notFound.js";
 import { createLimiter } from "./middleware/rateLimit.js";
+import {
+  createGoogleStrategy,
+  googleConfigFromEnv,
+  type GoogleStrategyInstance,
+} from "./modules/auth/google/google.strategy.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 import { fetchImage, type ImageLoader } from "./modules/share/og/images.js";
 import { createShareRouter } from "./modules/share/share.routes.js";
@@ -26,6 +31,16 @@ export interface AppOptions {
   loadImage?: ImageLoader;
   /** Sends verification and reset emails. Defaults to SMTP (or the log in dev); tests collect them. */
   mailer?: Mailer;
+  /**
+   * Google sign-in. Defaults to the OAuth client in the env, or off (`null`) without one. Tests
+   * pass a strategy whose calls to Google are stubbed.
+   */
+  googleStrategy?: GoogleStrategyInstance | null;
+}
+
+function defaultGoogleStrategy() {
+  const config = googleConfigFromEnv();
+  return config ? createGoogleStrategy(config) : null;
 }
 
 /** Builds the Express app without listening, so tests can drive it with Supertest. */
@@ -34,6 +49,7 @@ export function createApp({
   rateLimit = true,
   loadImage = fetchImage,
   mailer = createMailer(),
+  googleStrategy = defaultGoogleStrategy(),
 }: AppOptions = {}) {
   const app = express();
 
@@ -50,7 +66,7 @@ export function createApp({
   const limit = createLimiter({ redis, enabled: rateLimit });
   const cache = createCache(redis);
 
-  app.use("/api/v1", createApiRouter({ limit, cache, mailer }));
+  app.use("/api/v1", createApiRouter({ limit, cache, mailer, googleStrategy }));
   // Share links and their preview images (`/s/:id`, `/og/s/:id.png`, ...), outside the JSON API.
   app.use(createShareRouter({ limit, cache, loadImage }));
 

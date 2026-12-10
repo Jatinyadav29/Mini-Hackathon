@@ -13,11 +13,18 @@ import {
   resetPasswordSchema,
   tokenSchema,
 } from "./auth.schema.js";
+import { createGoogleHandlers } from "./google/google.controller.js";
+import type { GoogleStrategyInstance } from "./google/google.strategy.js";
 
 /** Limiters run before validation, so malformed requests count too. */
-export function createAuthRouter(limit: Limiter, mailer: Mailer) {
+export function createAuthRouter(
+  limit: Limiter,
+  mailer: Mailer,
+  googleStrategy: GoogleStrategyInstance | null,
+) {
   const router = Router();
   const account = auth.createAccountHandlers(createAccountService(mailer));
+  const google = createGoogleHandlers(googleStrategy);
 
   router.post(
     "/register",
@@ -59,6 +66,15 @@ export function createAuthRouter(limit: Limiter, mailer: Mailer) {
     limit("auth-reset-password", AUTH_RATE_LIMITS.resetPassword),
     validate({ body: resetPasswordSchema }),
     account.resetPassword,
+  );
+
+  // Google sign-in (DECISIONS 057). Browser navigations, not XHR: they answer with redirects.
+  router.get("/providers", google.providers);
+  router.get("/google", limit("auth-google", AUTH_RATE_LIMITS.google), google.start);
+  router.get(
+    "/google/callback",
+    limit("auth-google-callback", AUTH_RATE_LIMITS.google),
+    google.callback,
   );
 
   return router;
