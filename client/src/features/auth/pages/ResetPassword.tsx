@@ -86,6 +86,7 @@ export default function ResetPassword() {
         icon={LockIcon}
         type="password"
         autoComplete="new-password"
+        required
         placeholder={`At least ${PASSWORD_MIN} characters`}
         error={errors.password?.message}
         hint={<PasswordMeter password={password} />}
@@ -102,6 +103,7 @@ export default function ResetPassword() {
         icon={CheckCircle2Icon}
         type="password"
         autoComplete="new-password"
+        required
         placeholder="••••••••"
         error={errors.confirmPassword?.message}
         {...register("confirmPassword", {

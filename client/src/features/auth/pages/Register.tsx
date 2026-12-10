@@ -70,6 +70,7 @@ export default function Register() {
         label="Manager name"
         icon={UserIcon}
         autoComplete="name"
+        required
         placeholder="Your name"
         error={errors.name?.message}
         {...register("name", {
@@ -82,7 +83,8 @@ export default function Register() {
         label="Email"
         icon={MailIcon}
         type="email"
-        autoComplete="email"
+        autoComplete="username"
+        required
         placeholder="manager@example.com"
         error={errors.email?.message}
         {...register("email", {
@@ -95,6 +97,7 @@ export default function Register() {
         icon={LockIcon}
         type="password"
         autoComplete="new-password"
+        required
         placeholder={`At least ${PASSWORD_MIN} characters`}
         error={errors.password?.message}
         hint={<PasswordMeter password={password} />}
@@ -111,6 +114,7 @@ export default function Register() {
         icon={CheckCircle2Icon}
         type="password"
         autoComplete="new-password"
+        required
         placeholder="••••••••"
         error={errors.confirmPassword?.message}
         {...register("confirmPassword", {
