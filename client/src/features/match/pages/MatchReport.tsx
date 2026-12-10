@@ -134,7 +134,7 @@ export default function MatchReport() {
                   Replay
                 </Button>
               )}
-              {match.visibility === "public" && <ShareMatchButton />}
+              {match.visibility === "public" && <ShareMatchButton matchId={match.id} />}
               {isOwner && (
                 <GameButton size="md" onClick={playAgain} disabled={rematch.isPending}>
                   <RotateCcwIcon aria-hidden />

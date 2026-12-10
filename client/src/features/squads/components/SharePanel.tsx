@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { HudPanel } from "@/components/ui/HudPanel";
 import { Input } from "@/components/ui/input";
 import { getApiError } from "@/lib/api";
+import { squadShareUrl } from "@/lib/shareLinks";
 import { spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import type { Squad, SquadVisibility } from "@/types";
@@ -27,7 +28,7 @@ export default function SharePanel({ squad, className }: { squad: Squad; classNa
   const [copyFailed, setCopyFailed] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const isPublic = squad.visibility === "public";
-  const url = `${window.location.origin}/squad/${squad.id}`;
+  const url = squadShareUrl(squad.id);
   const canShare = typeof navigator.share === "function";
 
   useEffect(() => () => window.clearTimeout(timer.current), []);

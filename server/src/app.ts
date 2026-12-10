@@ -9,6 +9,8 @@ import { errorHandler } from "./middleware/errorHandler.js";
 import { notFound } from "./middleware/notFound.js";
 import { createLimiter } from "./middleware/rateLimit.js";
 import { requestLogger } from "./middleware/requestLogger.js";
+import { fetchImage, type ImageLoader } from "./modules/share/og/images.js";
+import { createShareRouter } from "./modules/share/share.routes.js";
 import { createApiRouter } from "./routes.js";
 
 export interface AppOptions {
@@ -19,10 +21,12 @@ export interface AppOptions {
   redis?: Redis;
   /** `false` disables rate limiting, for tests that call the auth routes many times. */
   rateLimit?: boolean;
+  /** Fetches player cutouts for share images. Tests pass a stub instead of going to the network. */
+  loadImage?: ImageLoader;
 }
 
 /** Builds the Express app without listening, so tests can drive it with Supertest. */
-export function createApp({ redis, rateLimit = true }: AppOptions = {}) {
+export function createApp({ redis, rateLimit = true, loadImage = fetchImage }: AppOptions = {}) {
   const app = express();
 
   // Behind a proxy (Render, a load balancer) `req.ip` must come from X-Forwarded-For, or every
@@ -35,13 +39,12 @@ export function createApp({ redis, rateLimit = true }: AppOptions = {}) {
   app.use(express.json({ limit: "100kb" }));
   app.use(cookieParser());
 
-  app.use(
-    "/api/v1",
-    createApiRouter({
-      limit: createLimiter({ redis, enabled: rateLimit }),
-      cache: createCache(redis),
-    }),
-  );
+  const limit = createLimiter({ redis, enabled: rateLimit });
+  const cache = createCache(redis);
+
+  app.use("/api/v1", createApiRouter({ limit, cache }));
+  // Share links and their preview images (`/s/:id`, `/og/s/:id.png`, ...), outside the JSON API.
+  app.use(createShareRouter({ limit, cache, loadImage }));
 
   app.use(notFound);
   app.use(errorHandler);

@@ -36,6 +36,7 @@ Only these libraries are approved. Propose additions in `DECISIONS.md` first.
 | Auth | JWT access (15m, `jsonwebtoken`) + opaque refresh (7d, rotating, httpOnly cookie), bcrypt, Passport Google OAuth |
 | Email | Nodemailer |
 | Media | Cloudinary (player cutouts) |
+| Share images | satori + @resvg/resvg-js (OG PNGs, fonts vendored in `server/assets/fonts`, OFL) |
 | Realtime | Socket.IO (Phase 4) |
 | AI | LLM API for AI squad builder (Phase 4) |
 | Security | helmet, cors, express-rate-limit (Redis store), cookie-parser |

@@ -61,7 +61,7 @@ Phase 2 shipped the systems (tokens, cards, pitch, chemistry, draft mode, picker
 - [x] Remix squad
 - [x] Budget mode (player prices, coin cap)
 - [x] Squad-vs-squad match simulator + match report
-- [ ] Export squad as image (html-to-image) + OG images for share links
+- [x] Export squad as image (html-to-image) + OG images for share links
 - [ ] Email verification + password reset (Nodemailer), Google OAuth
 
 ## Phase 4 — Advanced + production
@@ -69,6 +69,6 @@ Phase 2 shipped the systems (tokens, cards, pitch, chemistry, draft mode, picker
 - [ ] AI squad builder ("counter-attacking XI under 900 coins") + AI squad analysis
 - [ ] Docker + docker-compose (api, mongo, redis)
 - [ ] GitHub Actions CI (lint, test, build)
-- [ ] Deploy server (Render/EC2), env + CORS for prod
+- [ ] Deploy server (Render/EC2), env + CORS for prod (+ Vercel rewrites for `/s/*`, `/m/*`, `/og/*` to the API, and ship `server/assets/`)
 - [ ] Sentry (client + server), Lighthouse ≥ 90, Playwright e2e for the core flow
 - [ ] Optional: R3F 3D pack opening, Rive celebration mascot
