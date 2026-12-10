@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation } from "react-router";
+import { useIsPresent } from "motion/react";
 import { useSession } from "@/features/auth/hooks/useSession";
 import SessionSplash from "./SessionSplash";
 
@@ -6,10 +7,14 @@ import SessionSplash from "./SessionSplash";
 const ProtectedRoute = () => {
   const { user, isPending } = useSession();
   const location = useLocation();
+  // False while this page plays its exit (AnimatedOutlet). It still renders then, but with the
+  // new location: redirecting from there would loop, with `from` set to /login itself.
+  const isPresent = useIsPresent();
 
   if (isPending) return <SessionSplash />;
   if (!user) {
-    // `from` brings them back here after signing in (read by PublicRoute).
+    if (!isPresent) return null;
+    // `from` brings them back here after signing in (read by PublicRoute and Google sign-in).
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   }
   return <Outlet />;

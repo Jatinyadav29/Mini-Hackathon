@@ -3,6 +3,7 @@ import type { Cache } from "./lib/cache.js";
 import type { Mailer } from "./lib/mailer.js";
 import type { Limiter } from "./middleware/rateLimit.js";
 import { createAuthRouter } from "./modules/auth/auth.routes.js";
+import type { GoogleStrategyInstance } from "./modules/auth/google/google.strategy.js";
 import { createCommunityRouter } from "./modules/community/community.routes.js";
 import { draftsRouter } from "./modules/drafts/drafts.routes.js";
 import { healthRouter } from "./modules/health/health.routes.js";
@@ -17,15 +18,17 @@ export function createApiRouter({
   limit,
   cache,
   mailer,
+  googleStrategy,
 }: {
   limit: Limiter;
   cache: Cache;
   mailer: Mailer;
+  googleStrategy: GoogleStrategyInstance | null;
 }) {
   const router = Router();
 
   router.use("/health", healthRouter);
-  router.use("/auth", createAuthRouter(limit, mailer));
+  router.use("/auth", createAuthRouter(limit, mailer, googleStrategy));
   router.use("/players", playersRouter);
   router.use("/meta", metaRouter);
   // Feed, likes and comments: before the squads router so `/squads/public` isn't read as an id.

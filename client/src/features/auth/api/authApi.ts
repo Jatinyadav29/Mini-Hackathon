@@ -54,3 +54,9 @@ export async function resetPassword(input: ResetPasswordInput) {
   const { data } = await api.post<ApiSuccess<Session>>("/auth/reset-password", input);
   return data.data;
 }
+
+/** Which sign-in methods the API has turned on (Google needs an OAuth client). */
+export async function fetchAuthProviders() {
+  const { data } = await api.get<ApiSuccess<{ google: boolean }>>("/auth/providers");
+  return data.data;
+}

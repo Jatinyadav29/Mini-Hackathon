@@ -33,4 +33,12 @@ export const AUTH_RATE_LIMITS = {
   /** Spending a token: roomy for typos, tight enough that guessing is hopeless anyway. */
   verifyEmail: { windowMs: 15 * MINUTE_MS, limit: 20 },
   resetPassword: { windowMs: 15 * MINUTE_MS, limit: 10 },
+  /** Starting a Google sign-in and coming back from it (each counts on its own). */
+  google: { windowMs: 15 * MINUTE_MS, limit: 20 },
 } as const;
+
+/** Holds the state and PKCE verifier between `/auth/google` and its callback. */
+export const OAUTH_STATE_COOKIE = "oauth_state";
+export const OAUTH_STATE_COOKIE_PATH = "/api/v1/auth/google";
+/** How long the trip to Google's consent screen may take. */
+export const OAUTH_STATE_TTL_MS = 10 * MINUTE_MS;

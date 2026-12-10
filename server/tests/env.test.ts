@@ -50,6 +50,34 @@ describe("parseEnv", () => {
     expect(parseEnv(REQUIRED).data?.MAIL_FROM).toMatch(/Squad Draft Studio/);
   });
 
+  it("takes the Google client id and secret together, and defaults the callback URL", () => {
+    expect(parseEnv({ ...REQUIRED, GOOGLE_CLIENT_ID: "id" }).success).toBe(false);
+    expect(parseEnv({ ...REQUIRED, GOOGLE_CLIENT_SECRET: "secret" }).success).toBe(false);
+    const google = { GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "secret" };
+    expect(parseEnv({ ...REQUIRED, ...google, PORT: "4100" }).data?.GOOGLE_CALLBACK_URL).toBe(
+      "http://localhost:4100/api/v1/auth/google/callback",
+    );
+    expect(parseEnv({ ...REQUIRED, ...google, GOOGLE_CALLBACK_URL: "nope" }).success).toBe(false);
+  });
+
+  it("requires GOOGLE_CALLBACK_URL in production only with Google sign-in on", () => {
+    const production = {
+      ...REQUIRED,
+      NODE_ENV: "production",
+      CLIENT_ORIGIN: "https://app.example.com",
+      REDIS_URL: "rediss://h:6380",
+      SMTP_URL: "smtps://u:p@mail.example.com:465",
+    };
+    expect(parseEnv(production).success).toBe(true);
+    const google = { GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "secret" };
+    const result = parseEnv({ ...production, ...google });
+    expect(result.error?.issues.map((i) => i.path)).toEqual([["GOOGLE_CALLBACK_URL"]]);
+    const callback = "https://app.example.com/api/v1/auth/google/callback";
+    expect(parseEnv({ ...production, ...google, GOOGLE_CALLBACK_URL: callback }).success).toBe(
+      true,
+    );
+  });
+
   it("checks REDIS_URL's scheme and parses TRUST_PROXY", () => {
     expect(parseEnv({ ...REQUIRED, REDIS_URL: "localhost:6379" }).success).toBe(false);
     expect(parseEnv({ ...REQUIRED, TRUST_PROXY: "-1" }).success).toBe(false);

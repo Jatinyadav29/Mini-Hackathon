@@ -35,6 +35,15 @@ const EnvSchema = z
       .optional(),
     /** The From header of every email. */
     MAIL_FROM: z.string().min(3).default("Squad Draft Studio <no-reply@squad-draft.local>"),
+    /** Google sign-in (OAuth client from Google Cloud). Both or neither: without them it's off. */
+    GOOGLE_CLIENT_ID: z.string().min(1).optional(),
+    GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+    /**
+     * Where Google sends the user back: this API's `/api/v1/auth/google/callback`, on the origin
+     * the app calls the API on (so the refresh cookie lands where the app reads it). Must be listed
+     * in the OAuth client's redirect URIs. Defaults to the local API.
+     */
+    GOOGLE_CALLBACK_URL: z.url().optional(),
   })
   .refine((env) => env.NODE_ENV !== "production" || env.CLIENT_ORIGIN, {
     path: ["CLIENT_ORIGIN"],
@@ -48,10 +57,20 @@ const EnvSchema = z
     path: ["SMTP_URL"],
     message: "is required in production",
   })
+  .refine((env) => !env.GOOGLE_CLIENT_ID === !env.GOOGLE_CLIENT_SECRET, {
+    path: ["GOOGLE_CLIENT_SECRET"],
+    message: "GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be set together",
+  })
+  .refine(
+    (env) => env.NODE_ENV !== "production" || !env.GOOGLE_CLIENT_ID || env.GOOGLE_CALLBACK_URL,
+    { path: ["GOOGLE_CALLBACK_URL"], message: "is required in production with Google sign-in" },
+  )
   .transform((env) => ({
     ...env,
     CLIENT_ORIGIN: env.CLIENT_ORIGIN ?? "http://localhost:5173",
     LOG_LEVEL: env.LOG_LEVEL ?? (env.NODE_ENV === "test" ? "silent" : "info"),
+    GOOGLE_CALLBACK_URL:
+      env.GOOGLE_CALLBACK_URL ?? `http://localhost:${env.PORT}/api/v1/auth/google/callback`,
   }));
 
 export type Env = z.output<typeof EnvSchema>;
