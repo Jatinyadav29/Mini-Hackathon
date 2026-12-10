@@ -44,6 +44,15 @@ export default function ViewerHeader({ squad, isOwner, backTo, actions }: Viewer
         </h1>
         <p className="mt-2 hud-label text-dim">
           {squad.formation} · {new Date(squad.createdAt).toLocaleDateString()}
+          {squad.mode === "budget" && squad.budget !== undefined && (
+            <>
+              {" "}
+              ·{" "}
+              <span className="text-rank-gold">
+                {(squad.cost ?? 0).toLocaleString()} / {squad.budget.toLocaleString()} coins
+              </span>
+            </>
+          )}
           {!isOwner && <> · by {squad.owner.name}</>}
         </p>
         {squad.remixSource && (

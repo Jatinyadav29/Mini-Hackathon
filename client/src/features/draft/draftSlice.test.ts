@@ -10,6 +10,8 @@ import reducer, {
   setFormation,
   startRemix,
   type DraftState,
+  budgetReducer,
+  builderActions,
 } from "./draftSlice";
 
 const player = (id: string) => ({ id, name: id }) as Player;
@@ -20,6 +22,7 @@ const state = (picks: Record<string, string>): DraftState => ({
   cardTheme: "auto",
   captainId: null,
   remixOf: null,
+  budget: null,
 });
 const ids = (s: DraftState) =>
   Object.fromEntries(Object.entries(s.activeDraft).map(([slot, p]) => [slot, p.id]));
@@ -78,5 +81,59 @@ describe("remix", () => {
     expect(dropped.remixOf).toBeNull();
     expect(ids(dropped)).toEqual({ st: "a", gk: "b" });
     expect(reducer(started, clearDraft()).remixOf).toBeNull();
+  });
+});
+
+describe("budget builder", () => {
+  const { startBudget, setBudget, setSlotPlayer, resetDraft, startRemix, clearDraft } =
+    builderActions.budget;
+  const priced = (id: string, price: number) => ({ id, name: id, price }) as Player;
+
+  it("starts empty under the chosen cap, and keeps it on reset", () => {
+    const started = budgetReducer(undefined, startBudget(900));
+    expect(started).toMatchObject({ budget: 900, squadName: "Budget XI", activeDraft: {} });
+    const filled = budgetReducer(
+      started,
+      setSlotPlayer({ slotId: "st", player: priced("a", 100) }),
+    );
+    expect(budgetReducer(filled, resetDraft())).toMatchObject({ budget: 900, activeDraft: {} });
+    expect(budgetReducer(filled, clearDraft()).budget).toBeNull();
+  });
+
+  it("ignores a pick over the cap, counting the refund for a replaced player", () => {
+    let s = budgetReducer(undefined, startBudget(650));
+    s = budgetReducer(s, setSlotPlayer({ slotId: "st", player: priced("a", 500) }));
+    s = budgetReducer(s, setSlotPlayer({ slotId: "gk", player: priced("b", 200) }));
+    expect(Object.keys(s.activeDraft)).toEqual(["st"]);
+    s = budgetReducer(s, setSlotPlayer({ slotId: "st", player: priced("c", 650) }));
+    expect(s.activeDraft.st?.id).toBe("c");
+  });
+
+  it("only moves to a tier the picks still fit", () => {
+    let s = budgetReducer(undefined, startBudget(1200));
+    s = budgetReducer(s, setSlotPlayer({ slotId: "st", player: priced("a", 700) }));
+    expect(budgetReducer(s, setBudget(650)).budget).toBe(1200);
+    expect(budgetReducer(s, setBudget(900)).budget).toBe(900);
+  });
+
+  it("is separate from the free build, and a remix there is never budgeted", () => {
+    const started = budgetReducer(undefined, startBudget(900));
+    // Budget actions don't reach the free build, and the free build has no cap.
+    expect(reducer(undefined, startBudget(900)).budget).toBeNull();
+    const free = reducer(
+      undefined,
+      builderActions.free.setSlotPlayer({ slotId: "st", player: priced("a", 5000) }),
+    );
+    expect(free.activeDraft.st?.id).toBe("a");
+    expect(started.budget).toBe(900);
+    const remix = {
+      activeDraft: {},
+      squadName: "X (remix)",
+      formation: "4-3-3" as const,
+      cardTheme: "auto" as const,
+      captainId: null,
+      remixOf: { id: "s1", name: "X", ownerName: "Bob" },
+    };
+    expect(budgetReducer(started, startRemix(remix)).budget).toBeNull();
   });
 });

@@ -3,7 +3,8 @@ import { cn } from "@/lib/utils";
 interface ToggleGroupProps<T extends string | number> {
   label: string;
   value: T;
-  options: readonly { value: T; label: string }[];
+  /** A disabled option can't be pressed (`title` says why, if given). */
+  options: readonly { value: T; label: string; disabled?: boolean; title?: string }[];
   onChange: (value: T) => void;
 }
 
@@ -27,10 +28,13 @@ export default function ToggleGroup<T extends string | number>({
             key={option.value}
             type="button"
             aria-pressed={pressed}
+            disabled={option.disabled}
+            title={option.title}
             onClick={() => onChange(option.value)}
             className={cn(
               "relative isolate flex-1 cursor-pointer px-2.5 py-1.5 font-display text-[0.9375rem] leading-5 font-bold tracking-wide whitespace-nowrap uppercase outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset",
               pressed ? "text-fg" : "text-dim hover:text-fg",
+              "disabled:cursor-not-allowed disabled:text-faint disabled:hover:text-faint",
             )}
           >
             {pressed && (

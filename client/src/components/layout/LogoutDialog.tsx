@@ -13,7 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useLogout } from "@/features/auth/hooks/useLogout";
-import { clearDraft } from "@/features/draft/draftSlice";
+import { builderActions } from "@/features/draft/draftSlice";
 
 interface LogoutDialogProps {
   open: boolean;
@@ -22,14 +22,15 @@ interface LogoutDialogProps {
   returnFocusRef: RefObject<HTMLElement | null>;
 }
 
-/** Confirms sign out: saved squads stay, the unsaved builder pitch is cleared. */
+/** Confirms sign out: saved squads stay, both unsaved builder pitches are cleared. */
 export default function LogoutDialog({ open, onOpenChange, returnFocusRef }: LogoutDialogProps) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const logout = useLogout();
 
   const confirm = () => {
-    dispatch(clearDraft());
+    dispatch(builderActions.free.clearDraft());
+    dispatch(builderActions.budget.clearDraft());
     logout.mutate(undefined, { onSettled: () => navigate("/login") });
     onOpenChange(false);
   };

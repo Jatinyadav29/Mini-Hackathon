@@ -21,7 +21,12 @@ async function makeUser(name: string) {
   return { id: user.id as string, auth: `Bearer ${signAccessToken(user.id as string)}` };
 }
 
-async function makePlayer(name: string, rating: number, positions: Position[] = ["ST"]) {
+async function makePlayer(
+  name: string,
+  rating: number,
+  positions: Position[] = ["ST"],
+  price = 10,
+) {
   const player = await PlayerModel.create({
     slug: name.toLowerCase().replace(/ /g, "-"),
     name,
@@ -32,7 +37,7 @@ async function makePlayer(name: string, rating: number, positions: Position[] = 
     positions,
     rating,
     stats,
-    price: 10,
+    price,
     imageUrl: "https://example.com/p.png",
   });
   return player.id as string;
@@ -502,6 +507,107 @@ describe("squad edge cases", () => {
     const res = await request(app).delete(`${api}/${hidden.id}`).set("Authorization", bob.auth);
     expect(res.status).toBe(404);
     expect(await SquadModel.countDocuments()).toBe(1);
+  });
+});
+
+describe("budget mode", () => {
+  let star: string;
+  let backup: string;
+  beforeEach(async () => {
+    star = await makePlayer("Star Striker", 92, ["ST"], 600);
+    backup = await makePlayer("Backup Striker", 78, ["ST"], 50);
+  });
+
+  it("stores every squad's cost, the sum of its players' prices", async () => {
+    const squad = await createSquad();
+    expect(squad).toMatchObject({ mode: "free", cost: 20 });
+    expect(squad.budget).toBeUndefined();
+  });
+
+  it("creates a budget squad within its cap", async () => {
+    const squad = await createSquad(alice.auth, {
+      budget: 650,
+      slots: [
+        { slotId: "st", player: star },
+        { slotId: "gk", player: keeper },
+      ],
+    });
+    expect(squad).toMatchObject({ mode: "budget", budget: 650, cost: 610 });
+  });
+
+  it("rejects a budget squad over its cap with both numbers", async () => {
+    const res = await request(app)
+      .post(api)
+      .set("Authorization", alice.auth)
+      .send(
+        squadBody({
+          budget: 650,
+          slots: [
+            { slotId: "st", player: star },
+            { slotId: "lw", player: backup },
+            { slotId: "gk", player: keeper },
+          ],
+        }),
+      );
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatchObject({
+      code: "OVER_BUDGET",
+      details: { cost: 660, budget: 650 },
+    });
+  });
+
+  it("only accepts the known caps", async () => {
+    const res = await request(app)
+      .post(api)
+      .set("Authorization", alice.auth)
+      .send(squadBody({ budget: 5000 }));
+    expect(res.status).toBe(400);
+    expect(res.body.error.details[0].path).toBe("body.budget");
+  });
+
+  it("keeps a budget squad within its cap on PATCH, and the cap can't change", async () => {
+    const squad = await createSquad(alice.auth, { budget: 650 });
+    const over = await request(app)
+      .patch(`${api}/${squad.id}`)
+      .set("Authorization", alice.auth)
+      .send({
+        slots: [
+          { slotId: "st", player: star },
+          { slotId: "lw", player: backup },
+          { slotId: "gk", player: keeper },
+        ],
+      });
+    expect(over.status).toBe(400);
+    expect(over.body.error.code).toBe("OVER_BUDGET");
+
+    const fits = await request(app)
+      .patch(`${api}/${squad.id}`)
+      .set("Authorization", alice.auth)
+      .send({ slots: [{ slotId: "st", player: star }] });
+    expect(fits.status).toBe(200);
+    expect(fits.body.data).toMatchObject({ mode: "budget", budget: 650, cost: 600 });
+
+    const raise = await request(app)
+      .patch(`${api}/${squad.id}`)
+      .set("Authorization", alice.auth)
+      .send({ budget: 1200 });
+    expect(raise.status).toBe(400);
+  });
+
+  it("remixes into a free squad and takes no budget", async () => {
+    const original = await createSquad(alice.auth, { budget: 900, visibility: "public" });
+    const plain = await request(app)
+      .post(`${api}/${original.id}/remix`)
+      .set("Authorization", bob.auth)
+      .send(squadBody());
+    expect(plain.status).toBe(201);
+    expect(plain.body.data).toMatchObject({ mode: "free", cost: 20 });
+
+    const withBudget = await request(app)
+      .post(`${api}/${original.id}/remix`)
+      .set("Authorization", bob.auth)
+      .send(squadBody({ budget: 900 }));
+    expect(withBudget.status).toBe(400);
   });
 });
 

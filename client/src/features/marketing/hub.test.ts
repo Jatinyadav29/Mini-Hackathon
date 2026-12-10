@@ -40,7 +40,12 @@ describe("squadsLine", () => {
 
 describe("HUB_TILES", () => {
   it("lists Free build, My squads, then Community, all unlocked", () => {
-    expect(HUB_TILES.map((t) => t.id)).toEqual(["build", "squads", "community"]);
-    expect(HUB_TILES.map((t) => t.to)).toEqual(["/draft", "/collection", "/community"]);
+    expect(HUB_TILES.map((t) => t.id)).toEqual(["build", "budget", "squads", "community"]);
+    expect(HUB_TILES.map((t) => t.to)).toEqual([
+      "/draft",
+      "/draft/budget",
+      "/collection",
+      "/community",
+    ]);
   });
 });

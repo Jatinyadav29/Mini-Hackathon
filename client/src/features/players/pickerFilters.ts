@@ -22,6 +22,8 @@ export interface PlayerQuery {
   nation?: string;
   league?: string;
   minRating?: number;
+  /** Budget build: the most a candidate may cost. Not a picker filter; the builder sets it. */
+  maxPrice?: number;
 }
 
 export const RATING_FLOORS = [0, 80, 85, 90] as const;

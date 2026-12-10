@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  BUDGET_CAPS,
   FORMATIONS,
   SQUAD_CARD_THEMES,
   SQUAD_SIZE,
@@ -37,14 +38,23 @@ const fields = {
   captainSlot: z.string().trim().min(1).max(20).nullable(),
 };
 
-/** `ovr`, `chemistry`, `mode`, the counts, `remixedFrom` and `owner` are server-owned: unknown keys are rejected. */
+/**
+ * `ovr`, `chemistry`, `cost`, `mode`, the counts, `remixedFrom` and `owner` are server-owned:
+ * unknown keys are rejected. Sending `budget` (one of `BUDGET_CAPS`) makes a budget-mode squad.
+ */
 export const createSquadSchema = z.strictObject({
   ...fields,
   slots: fields.slots.default([]),
   visibility: fields.visibility.default("private"),
   cardTheme: fields.cardTheme.default("auto"),
   captainSlot: fields.captainSlot.optional(),
+  budget: z
+    .literal(BUDGET_CAPS, { error: `Budget must be one of ${BUDGET_CAPS.join(", ")}` })
+    .optional(),
 });
+
+/** A remix is always a free-mode squad (DECISIONS 052), so it takes no budget. */
+export const remixSquadSchema = createSquadSchema.omit({ budget: true });
 
 export const updateSquadSchema = z
   .strictObject(fields)
@@ -52,5 +62,6 @@ export const updateSquadSchema = z
   .refine((body) => Object.keys(body).length > 0, { message: "Nothing to update" });
 
 export type CreateSquadBody = z.output<typeof createSquadSchema>;
+export type RemixSquadBody = z.output<typeof remixSquadSchema>;
 export type UpdateSquadBody = z.output<typeof updateSquadSchema>;
 export type SlotInput = z.output<typeof slotsSchema>[number];

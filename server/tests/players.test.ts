@@ -116,6 +116,17 @@ describe("GET /players", () => {
     ]);
   });
 
+  it("filters by price for budget mode", async () => {
+    await PlayerModel.insertMany([
+      player("Cheap One", { price: 40, rating: 78 }),
+      player("Mid One", { price: 108, rating: 85 }),
+      player("Star One", { price: 191, rating: 91 }),
+    ]);
+    expect(names(await list({ maxPrice: 108 }))).toEqual(["Mid One", "Cheap One"]);
+    expect(names(await list({ maxPrice: 39 }))).toEqual([]);
+    expect((await list({ maxPrice: -1 })).status).toBe(400);
+  });
+
   it("searches word starts, ignoring case, accents and apostrophes", async () => {
     await seed();
     expect(names(await list({ q: "mbappe" }))).toEqual(["Kylian Mbappé"]);

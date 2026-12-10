@@ -71,6 +71,8 @@ const AppRoutes = () => {
         <Route path="/about" element={<About />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/draft" element={<Draft />} />
+          {/* Same screen, its own builder state (`state.budget`); key keeps the two apart. */}
+          <Route path="/draft/budget" element={<Draft key="budget" mode="budget" />} />
           <Route
             path="/draft/play"
             element={

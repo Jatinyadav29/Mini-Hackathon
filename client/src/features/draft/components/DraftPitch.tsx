@@ -15,13 +15,11 @@ import {
   type DropAnimation,
 } from "@dnd-kit/core";
 import { MotionConfig, useReducedMotionConfig } from "motion/react";
-import { useAppDispatch } from "@/app/hooks";
 import Pitch from "@/components/pitch/Pitch";
 import { formationSlots, type Formation } from "@/lib/formation";
 import { spring } from "@/lib/motion";
 import type { Chemistry } from "@/lib/chemistry";
 import type { CardVariant, PitchSlot, Player, SquadPlayers } from "@/types";
-import { moveSlotPlayer, removeSlotPlayer } from "../draftSlice";
 import { pitchAnnouncements, pitchInstructions } from "../pitchAnnouncements";
 import { pitchKeyboardCoordinates } from "../pitchKeyboard";
 import DragCard from "./DragCard";
@@ -38,6 +36,10 @@ interface DraftPitchProps {
   variantFor?: (player: Player) => CardVariant;
   /** The captain's player id, marked on their card. */
   captainId?: string | null;
+  /** A card was dropped on another slot: move it there, swapping with whoever is in it. */
+  onMove: (from: string, to: string) => void;
+  /** A card's remove key was pressed. */
+  onRemove: (slotId: string) => void;
 }
 
 /**
@@ -63,8 +65,9 @@ export default function DraftPitch({
   onPickSlot,
   variantFor,
   captainId = null,
+  onMove,
+  onRemove,
 }: DraftPitchProps) {
-  const dispatch = useAppDispatch();
   const reducedMotion = useReducedMotionConfig();
   const [dragging, setDragging] = useState<Player | null>(null);
   // The card just dropped skips its layout flight: the overlay already carried it there.
@@ -91,7 +94,7 @@ export default function DraftPitch({
     const from = active.data.current?.slotId as string | undefined;
     if (!over || !from || over.id === from) return;
     setDropped(String(active.id));
-    dispatch(moveSlotPlayer({ from, to: String(over.id) }));
+    onMove(from, String(over.id));
   };
 
   return (
@@ -118,7 +121,7 @@ export default function DraftPitch({
                 onPitch={onPitch}
                 flight={player?.id !== dropped}
                 onSelect={() => onPickSlot(slot)}
-                onRemove={() => dispatch(removeSlotPlayer(slot.id))}
+                onRemove={() => onRemove(slot.id)}
               />
             );
           }}

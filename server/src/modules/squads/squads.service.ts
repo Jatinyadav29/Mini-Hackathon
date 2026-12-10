@@ -11,7 +11,12 @@ import {
   type SquadMode,
 } from "./squad.constants.js";
 import { SquadModel, type SquadDocument } from "./squad.model.js";
-import type { CreateSquadBody, SlotInput, UpdateSquadBody } from "./squad.schema.js";
+import type {
+  CreateSquadBody,
+  RemixSquadBody,
+  SlotInput,
+  UpdateSquadBody,
+} from "./squad.schema.js";
 
 /** Players in full, and only what other users may see of the owner (never the email). */
 export const SQUAD_POPULATE = [{ path: "slots.player" }, { path: "owner", select: "name avatar" }];
@@ -25,7 +30,8 @@ function slotError(index: number, message: string) {
 /**
  * Checks the slots against the formation and the Player collection, and returns the squad's
  * OVR (the rounded average rating of the picked players, 0 when empty, the same rule as the
- * client's `averageRating`) and its chemistry (`calcChemistry`, the same function the client runs).
+ * client's `averageRating`), its chemistry (`calcChemistry`, the same function the client runs)
+ * and its cost (the sum of the players' prices, what budget mode caps).
  */
 async function checkSlots(formation: Formation, slots: readonly SlotInput[]) {
   const validIds = new Set(FORMATION_SLOTS[formation].map((slot) => slot.id));
@@ -36,7 +42,7 @@ async function checkSlots(formation: Formation, slots: readonly SlotInput[]) {
   const ids = slots.map((slot) => slot.player);
   const players = await PlayerModel.find(
     { _id: { $in: ids } },
-    { rating: 1, nation: 1, league: 1, club: 1, positions: 1 },
+    { rating: 1, price: 1, nation: 1, league: 1, club: 1, positions: 1 },
   ).lean();
   const byId = new Map(players.map((p) => [p._id.toHexString(), p]));
   const missing = ids.findIndex((id) => !byId.has(id.toLowerCase()));
@@ -46,13 +52,31 @@ async function checkSlots(formation: Formation, slots: readonly SlotInput[]) {
     ]);
   }
 
-  const total = ids.reduce((sum, id) => sum + (byId.get(id.toLowerCase())?.rating ?? 0), 0);
+  const picked = ids.flatMap((id) => byId.get(id.toLowerCase()) ?? []);
+  const total = picked.reduce((sum, player) => sum + player.rating, 0);
+  const cost = picked.reduce((sum, player) => sum + player.price, 0);
   const playerBySlot = new Map(slots.map((s) => [s.slotId, byId.get(s.player.toLowerCase())]));
   const chemistry = calcChemistry(
     formation,
     FORMATION_SLOTS[formation].map((slot) => ({ ...slot, player: playerBySlot.get(slot.id) })),
   );
-  return { ovr: ids.length > 0 ? Math.round(total / ids.length) : 0, chemistry: chemistry.total };
+  return {
+    ovr: ids.length > 0 ? Math.round(total / ids.length) : 0,
+    chemistry: chemistry.total,
+    cost,
+  };
+}
+
+/** A budget squad's players may cost at most its cap: 400 OVER_BUDGET with both numbers. */
+function checkBudget(cost: number, budget: number | null | undefined) {
+  if (budget != null && cost > budget) {
+    throw new AppError(
+      400,
+      "OVER_BUDGET",
+      `These players cost ${cost} coins, over the ${budget} coin budget.`,
+      { cost, budget },
+    );
+  }
 }
 
 /** The captain must be one of the squad's filled slots. */
@@ -94,13 +118,13 @@ export async function listMine(userId: string) {
 }
 
 /**
- * `mode` is server-owned: the API creates `free` squads, `/drafts/:id/finish` creates `draft` ones.
- * `remixedFrom` is only set by `remixSquad`.
+ * `mode` is server-owned: the API creates `free` squads, or `budget` ones when the body has a
+ * `budget` cap; `/drafts/:id/finish` creates `draft` ones. `remixedFrom` is only set by `remixSquad`.
  */
 export async function createSquad(
   userId: string,
   body: CreateSquadBody,
-  mode: SquadMode = "free",
+  fallbackMode: Exclude<SquadMode, "budget"> = "free",
   remixedFrom?: SquadDocument["_id"],
 ) {
   const count = await SquadModel.countDocuments({ owner: userId });
@@ -113,13 +137,16 @@ export async function createSquad(
   }
   checkCaptain(body.captainSlot, body.slots);
   const computed = await checkSlots(body.formation, body.slots);
-  const { captainSlot, ...fields } = body;
+  checkBudget(computed.cost, body.budget);
+  const { captainSlot, budget, ...fields } = body;
+  const mode: SquadMode = budget ? "budget" : fallbackMode;
   const squad = await SquadModel.create({
     ...fields,
     ...computed,
     ...(captainSlot && { captainSlot }),
     owner: userId,
     mode,
+    ...(budget && { budget }),
     ...(remixedFrom && { remixedFrom }),
   });
   return populated(squad);
@@ -130,7 +157,7 @@ export async function createSquad(
  * a new free-mode squad linked to it. The body is the copy as the builder sends it, so the client
  * can change the lineup before saving. Remixing someone else's squad counts on theirs.
  */
-export async function remixSquad(sourceId: string, userId: string, body: CreateSquadBody) {
+export async function remixSquad(sourceId: string, userId: string, body: RemixSquadBody) {
   const { squad: source, isOwner } = await findVisible(sourceId, userId);
   const remix = await createSquad(userId, body, "free", source._id);
   if (!isOwner) await SquadModel.updateOne({ _id: source._id }, { $inc: { remixesCount: 1 } });
@@ -177,6 +204,7 @@ export async function getSquad(id: string, viewerId: string | undefined) {
  * Partial update. Changing the formation without sending slots re-checks the existing slots
  * against the new formation, so the client must send fitting slots along with it. A captain
  * whose slot is emptied by new slots is dropped; a `captainSlot` sent with the body must fit.
+ * A budget squad's new slots must stay within its cap (the cap itself can't change).
  */
 export async function updateSquad(id: string, userId: string, body: UpdateSquadBody) {
   const squad = await findOwned(id, userId);
@@ -184,7 +212,9 @@ export async function updateSquad(id: string, userId: string, body: UpdateSquadB
   const slots =
     body.slots ?? squad.slots.map((s) => ({ slotId: s.slotId, player: s.player.toHexString() }));
   if (body.formation || body.slots) {
-    squad.set(await checkSlots(body.formation ?? squad.formation, slots));
+    const computed = await checkSlots(body.formation ?? squad.formation, slots);
+    checkBudget(computed.cost, squad.budget);
+    squad.set(computed);
   }
   checkCaptain(captainSlot, slots);
   squad.set(fields);

@@ -2,6 +2,7 @@ import { model, Schema, type HydratedDocument, type InferSchemaType } from "mong
 import { toJSONOptions } from "../../lib/db/toJSON.js";
 import { MAX_SQUAD_CHEMISTRY } from "./chemistry.js";
 import {
+  BUDGET_CAPS,
   FORMATIONS,
   SQUAD_CARD_THEMES,
   SQUAD_MODES,
@@ -46,6 +47,10 @@ const squadSchema = new Schema(
     ovr: { type: Number, default: 0, min: 0, max: 99 },
     chemistry: { type: Number, default: 0, min: 0, max: MAX_SQUAD_CHEMISTRY },
     mode: { type: String, enum: SQUAD_MODES, default: "free" },
+    /** Sum of the players' prices, computed server-side on save (0 on squads saved before budget mode). */
+    cost: { type: Number, default: 0, min: 0 },
+    /** Budget mode only: the coin cap `cost` must stay within. Fixed when the squad is created. */
+    budget: { type: Number, enum: BUDGET_CAPS },
     visibility: { type: String, enum: SQUAD_VISIBILITIES, default: "private" },
     /** Kept in step by the likes and comments services (community module). */
     likesCount: { type: Number, default: 0, min: 0 },

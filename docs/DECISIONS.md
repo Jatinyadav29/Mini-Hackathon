@@ -365,3 +365,12 @@ The first Phase 2.5 item. It **supersedes the visual parts of 025** (direction, 
 - **Remixes start private and `free`**, whatever the original's visibility and mode (a draft squad remixed in the builder isn't a draft any more). Name defaults to "X (remix)" when it fits in 40 characters.
 - **Attribution only shows what the viewer may see**: `remixSource` (on `GET /squads/:id`) is null once the original is deleted or if it's someone else's private squad, while `remixedFrom` (the bare id) stays on the document.
 - **Starting a remix replaces the builder state**; if it holds unsaved players from another build, a dialog asks first. Reset clears the remix link with the players.
+
+### 053 — Budget mode (2026-12-10)
+- **Its own route, `/draft/budget`**, reusing the builder screen (user's choice over a toggle in Free build), with a Home tile. The builder state comes from one slice factory instantiated twice (`state.draft`, `state.budget`), so a budget build and a free build never overwrite each other. `DraftPitch` now takes `onMove` / `onRemove` instead of dispatching Free build actions.
+- **Three caps per squad, not a wallet**: Tight 650, Standard 900, Rich 1,200 (user's choice). The cap is stored on the squad (`budget`) and fixed at creation; `User.coins` is untouched until there is a way to earn coins. Against the seeded pool (prices 46–192), the cheapest 4-3-3 costs 506, so Tight is tight but always possible.
+- **Prices unchanged**: `round(10 × 1.1^(rating − 60))` from the seed (user's choice; 017's "placeholder" stands until a reprice is needed).
+- **The server owns cost**: `Squad.cost` (Σ `Player.price`) is computed in `checkSlots` on every save of every squad; budget squads over their cap get 400 `OVER_BUDGET` with `{ cost, budget }`, on create and on PATCH. Squads saved before this have `cost` 0 until their next save; the client shows cost only on budget squads.
+- **The picker only lists what you can afford** via a new `maxPrice` filter on `/players`: the slot's allowance is what's left plus a refund for the player in it. Since price rises with rating, the first card is the best player you can buy. The slice also ignores an over-cap pick, and the tier rail only offers tiers the picks still fit.
+- **Remixes stay free** (052): `POST /squads/:id/remix` rejects `budget`, and remixing a budget squad loads it into Free build.
+- **Not done**: budget squads still compete on the same OVR / chemistry leaderboards (SECURITY_REVIEW M1 territory), and there's no per-tier board.

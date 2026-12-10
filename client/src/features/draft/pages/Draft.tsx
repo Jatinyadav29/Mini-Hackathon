@@ -3,22 +3,15 @@ import { playCue } from "@/features/sound/engine";
 import { useAppDispatch, useAppSelector } from "@/app/hooks";
 import { Link, useNavigate } from "react-router";
 import { Shuffle } from "lucide-react";
-import {
-  setSlotPlayer,
-  setSquadName,
-  setFormation,
-  setCardTheme,
-  setCaptain,
-  resetDraft,
-  clearDraft,
-  dropRemix,
-} from "../draftSlice";
+import { builderActions, type BuilderMode } from "../draftSlice";
+import { budgetTier, isBudgetCap, slotAllowance, squadCost } from "../budget";
 import type { PitchSlot, Player } from "@/types";
 import { getApiError } from "@/lib/api";
 import { averageRating, slotOf, squadChemistry, toSlots } from "@/lib/squad";
 import { formationSlots } from "@/lib/formation";
 import { resolveVariant } from "@/components/cards/cardVariants";
 import FormAlert from "@/components/feedback/FormAlert";
+import { cn } from "@/lib/utils";
 import { HudPanel } from "@/components/ui/HudPanel";
 import CardThemeMenu from "@/features/squads/components/CardThemeMenu";
 import CaptainMenu from "@/features/squads/components/CaptainMenu";
@@ -27,26 +20,45 @@ import { useRemixSquad } from "@/features/squads/hooks/useRemixSquad";
 import FormationPicker from "@/components/pitch/FormationPicker";
 import PlayerPicker from "@/features/players/components/PlayerPicker";
 import { lineRatings, SQUAD_SIZE } from "../squadStats";
+import BudgetPanel from "../components/BudgetPanel";
+import BudgetStart from "../components/BudgetStart";
 import BuilderHeader from "../components/BuilderHeader";
 import DraftPitch from "../components/DraftPitch";
 import SquadHud from "../components/SquadHud";
 
 const MENU_TRIGGER = "w-full justify-start [&>svg:last-child]:ml-auto";
 
+interface DraftProps {
+  /** Which builder: Free build (`/draft`) or Budget build (`/draft/budget`). */
+  mode?: BuilderMode;
+}
+
 /**
- * Free build: the squad builder screen. Header (name, Reset, Save), the pitch, the squad stats
- * HUD and a setup panel (formation, card theme, captain). lg+: HUD and setup beside the pitch;
- * below lg the HUD sits above the pitch and setup below it, so the pitch starts sooner.
+ * The squad builder screen. Header (name, Reset, Save), the pitch, the squad stats HUD and a
+ * setup panel (formation, card theme, captain). lg+: HUD and setup beside the pitch; below lg
+ * the HUD sits above the pitch and setup below it, so the pitch starts sooner.
+ * Budget build: a tier start screen first, then the same screen with a Budget panel under the
+ * HUD, a picker that lists only what the coins left can buy, and Save as a budget squad.
  */
-export default function Draft() {
+export default function Draft({ mode = "free" }: DraftProps) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const activeDraft = useAppSelector((state) => state.draft.activeDraft);
-  const squadName = useAppSelector((state) => state.draft.squadName);
-  const formation = useAppSelector((state) => state.draft.formation);
-  const cardTheme = useAppSelector((state) => state.draft.cardTheme);
-  const captainId = useAppSelector((state) => state.draft.captainId);
-  const remixOf = useAppSelector((state) => state.draft.remixOf);
+  const builder = useAppSelector((state) => (mode === "budget" ? state.budget : state.draft));
+  const { activeDraft, squadName, formation, cardTheme, captainId, remixOf, budget } = builder;
+  const {
+    setSlotPlayer,
+    moveSlotPlayer,
+    removeSlotPlayer,
+    setSquadName,
+    setFormation,
+    setCardTheme,
+    setCaptain,
+    resetDraft,
+    clearDraft,
+    dropRemix,
+    startBudget,
+    setBudget,
+  } = builderActions[mode];
 
   const [activeSlot, setActiveSlot] = useState<PitchSlot | null>(null);
   const createSquad = useCreateSquad();
@@ -57,6 +69,8 @@ export default function Draft() {
   const [sourceGone, setSourceGone] = useState(false);
 
   const draftedCount = Object.keys(activeDraft).length;
+  const cost = squadCost(activeDraft);
+  const overBudget = budget !== null && cost > budget;
 
   const ovr = averageRating(Object.values(activeDraft));
   const chemistry = useMemo(() => squadChemistry(formation, activeDraft), [formation, activeDraft]);
@@ -81,6 +95,7 @@ export default function Draft() {
       slots: toSlots(activeDraft),
       cardTheme,
       captainSlot: slotOf(activeDraft, captainId),
+      ...(budget !== null && isBudgetCap(budget) && { budget }),
     };
     const onSuccess = () => {
       playCue("confirm");
@@ -107,14 +122,35 @@ export default function Draft() {
       ? getApiError(save.error).message
       : null;
 
+  if (mode === "budget" && budget === null) {
+    return (
+      <div className="bg-stage font-ui">
+        <div className="mx-auto max-w-page px-(--space-gutter) pt-6 pb-12 sm:pt-8">
+          <BudgetStart
+            onStart={(cap) => {
+              playCue("confirm");
+              dispatch(startBudget(cap));
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  const kicker = remixOf
+    ? "Remix"
+    : budget !== null
+      ? `Budget build · ${budgetTier(budget)?.name ?? budget.toLocaleString()}`
+      : undefined;
+
   return (
     <div className="bg-stage font-ui">
       <div className="mx-auto max-w-page px-(--space-gutter) pt-6 pb-12 sm:pt-8">
         <BuilderHeader
-          kicker={remixOf ? "Remix" : undefined}
+          kicker={kicker}
           name={squadName}
           onNameChange={(name) => dispatch(setSquadName(name))}
-          canSave={draftedCount === SQUAD_SIZE}
+          canSave={draftedCount === SQUAD_SIZE && !overBudget}
           saving={save.isPending}
           onSave={handleSaveSquad}
           canReset={draftedCount > 0}
@@ -144,7 +180,12 @@ export default function Draft() {
         )}
 
         {/* Below lg: HUD, pitch, setup. lg+: pitch left; HUD over setup on the right. */}
-        <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] xl:gap-x-6">
+        <div
+          className={cn(
+            "mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:gap-x-6",
+            budget !== null ? "lg:grid-rows-[auto_auto_1fr]" : "lg:grid-rows-[auto_1fr]",
+          )}
+        >
           <SquadHud
             formation={formation}
             ovr={ovr}
@@ -156,7 +197,10 @@ export default function Draft() {
 
           <section
             aria-label="Pitch"
-            className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1"
+            className={cn(
+              "min-w-0 lg:col-start-1 lg:row-start-1",
+              budget !== null ? "lg:row-span-3" : "lg:row-span-2",
+            )}
           >
             <DraftPitch
               formation={formation}
@@ -165,14 +209,29 @@ export default function Draft() {
               onPickSlot={setActiveSlot}
               variantFor={variantFor}
               captainId={captainId}
+              onMove={(from, to) => dispatch(moveSlotPlayer({ from, to }))}
+              onRemove={(slotId) => dispatch(removeSlotPlayer(slotId))}
             />
           </section>
+
+          {budget !== null && (
+            <BudgetPanel
+              cap={budget}
+              cost={cost}
+              open={SQUAD_SIZE - draftedCount}
+              onCapChange={(cap) => dispatch(setBudget(cap))}
+              className="lg:col-start-2 lg:row-start-2"
+            />
+          )}
 
           <HudPanel
             title="Setup"
             titleAs="h2"
             tone="none"
-            className="lg:col-start-2 lg:row-start-2 lg:self-start"
+            className={cn(
+              "lg:col-start-2 lg:self-start",
+              budget !== null ? "lg:row-start-3" : "lg:row-start-2",
+            )}
           >
             <FormationPicker value={formation} onChange={(f) => dispatch(setFormation(f))} />
             <div className="mt-4 grid gap-2 xs:grid-cols-2 lg:grid-cols-1">
@@ -198,6 +257,11 @@ export default function Draft() {
         picks={activeDraft}
         onSelect={handleSelectPlayer}
         onClose={() => setActiveSlot(null)}
+        maxPrice={
+          budget !== null && activeSlot
+            ? slotAllowance(activeDraft, budget, activeSlot.id)
+            : undefined
+        }
         returnFocus={(slotId) => {
           // The filled card (a dnd-kit draggable), else the empty slot's button.
           const slot = document.querySelector(`[data-slot="${slotId}"]`);
