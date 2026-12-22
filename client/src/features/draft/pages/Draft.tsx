@@ -24,6 +24,7 @@ import BudgetPanel from "../components/BudgetPanel";
 import BudgetStart from "../components/BudgetStart";
 import BuilderHeader from "../components/BuilderHeader";
 import DraftPitch from "../components/DraftPitch";
+import CoachDialog from "../components/CoachDialog";
 import SquadHud from "../components/SquadHud";
 
 const MENU_TRIGGER = "w-full justify-start [&>svg:last-child]:ml-auto";
@@ -233,6 +234,18 @@ export default function Draft({ mode = "free" }: DraftProps) {
               budget !== null ? "lg:row-start-3" : "lg:row-start-2",
             )}
           >
+            <CoachDialog
+              saving={save.isPending}
+              formation={formation}
+              picks={activeDraft}
+              budget={budget}
+              onApply={(players) => {
+                dispatch(builderActions[mode].applyLineup(players));
+                createSquad.reset();
+                remixSquad.reset();
+                setSourceGone(false);
+              }}
+            />
             <FormationPicker value={formation} onChange={(f) => dispatch(setFormation(f))} />
             <div className="mt-4 grid gap-2 xs:grid-cols-2 lg:grid-cols-1">
               <CardThemeMenu
