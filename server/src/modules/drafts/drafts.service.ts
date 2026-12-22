@@ -1,12 +1,14 @@
 import { randomInt } from "node:crypto";
 import type { Types } from "mongoose";
 import { AppError } from "../../lib/AppError.js";
+import { isDuplicateKeyError } from "../../lib/db/mongoErrors.js";
 import { POSITIONS, positionGroup, type Position } from "../players/player.constants.js";
 import { PlayerModel } from "../players/player.model.js";
 import { positionFit } from "../squads/chemistry.js";
 import { FORMATION_SLOTS, type Formation } from "../squads/squad.constants.js";
 import { createSquad } from "../squads/squads.service.js";
 import {
+  ACTIVE_STATUSES,
   CAPTAIN_MIN_RATING,
   CAPTAIN_TIERS,
   DRAFT_TTL_MS,
@@ -18,7 +20,6 @@ import type { CaptainBody, FinishBody, OpenSlotBody, PickBody } from "./draft.sc
 import { drawPack, packRng, type PoolPlayer } from "./draftRandom.js";
 
 const POPULATE = ["captainCandidates", "captain", "picks.candidates", "picks.chosen"];
-const ACTIVE = ["captain", "drafting"] as const;
 
 type Ids = readonly Types.ObjectId[];
 
@@ -100,19 +101,27 @@ async function slotPool(position: Position, exclude: string[]) {
 export async function currentDraft(userId: string) {
   const draft = await DraftModel.findOne({
     owner: userId,
-    status: { $in: ACTIVE },
+    status: { $in: ACTIVE_STATUSES },
     expiresAt: { $gt: new Date() },
-  }).sort({ createdAt: -1 });
+  });
   return draft ? populated(draft) : null;
+}
+
+// Standalone MongoDB has no multi-document transactions. Restore only the
+// version we abandoned. The unique owner index protects a competing start.
+async function restoreAfterFailedStart(previous: DraftDocument) {
+  try {
+    await DraftModel.updateOne(
+      { _id: previous._id, status: "abandoned", __v: previous.__v + 1 },
+      { $set: { status: previous.status }, $inc: { __v: 1 } },
+    );
+  } catch (error) {
+    if (!isDuplicateKeyError(error)) throw error;
+  }
 }
 
 /** Starts a draft with its captain pack. Any draft already in progress is abandoned. */
 export async function startDraft(userId: string) {
-  await DraftModel.updateMany(
-    { owner: userId, status: { $in: ACTIVE } },
-    { $set: { status: "abandoned" }, $inc: { __v: 1 } },
-  );
-
   let pool = await loadPool({ rating: { $gte: CAPTAIN_MIN_RATING } });
   if (pool.length < PACK_SIZE) {
     const top = await PlayerModel.find({}, { _id: 1 })
@@ -129,12 +138,23 @@ export async function startDraft(userId: string) {
   const pack = drawPack(pool, PACK_SIZE, CAPTAIN_TIERS, packRng(seed, "captain"), {
     distinctPrimary: true,
   });
-  const draft = await DraftModel.create({
+  const draft = new DraftModel({
     owner: userId,
     seed,
     captainCandidates: pack.map((p) => p.id),
     expiresAt: new Date(Date.now() + DRAFT_TTL_MS),
   });
+  const previous = await DraftModel.findOneAndUpdate(
+    { owner: userId, status: { $in: ACTIVE_STATUSES } },
+    { $set: { status: "abandoned" }, $inc: { __v: 1 } },
+  );
+  try {
+    await draft.save();
+  } catch (err) {
+    if (isDuplicateKeyError(err)) throw stateError("Draft already started. Reload to resume it.");
+    if (previous) await restoreAfterFailedStart(previous);
+    throw err;
+  }
   return populated(draft);
 }
 
@@ -194,17 +214,18 @@ export async function pickPlayer(id: string, userId: string, { slotId, playerId 
   const pick = draft.picks.find((p) => p.slotId === slotId);
   if (!pick) throw stateError("Open this slot's pack first", { slotId });
   if (pick.chosen) throw stateError("This slot is already filled", { slotId });
-  if (!includesId(pick.candidates, playerId)) {
+  const chosen = pick.candidates.find((candidate) => hex(candidate) === playerId.toLowerCase());
+  if (!chosen) {
     throw bodyError("playerId", "Not one of this slot's candidates");
   }
 
-  pick.chosen = playerId as unknown as Types.ObjectId;
+  pick.chosen = chosen;
   touch(draft);
   await draft.save();
   return populated(draft);
 }
 
-/** Turns a full draft into a `draft` squad. The draft is closed first, so a double submit makes one squad. */
+/** Turns a full draft into a `draft` squad. The squad has a unique draftId, so retries reuse it. */
 export async function finishDraft(id: string, userId: string, body: FinishBody) {
   const draft = await findOwn(id, userId);
   requireStatus(draft, "drafting");
@@ -216,29 +237,19 @@ export async function finishDraft(id: string, userId: string, body: FinishBody) 
     throw stateError("Fill every slot before finishing", { filled: slots.length });
   }
 
-  const closed = await DraftModel.findOneAndUpdate(
-    { _id: draft._id, status: "drafting" },
-    { $set: { status: "finished" }, $inc: { __v: 1 } },
-    { returnDocument: "after" },
+  const captainSlot = draft.picks.find((p) => hex(p.chosen) === hex(draft.captain))?.slotId;
+  const squad = await createSquad(
+    userId,
+    { ...body, cardTheme: "auto", formation, slots, ...(captainSlot && { captainSlot }) },
+    { draftId: draft._id },
   );
-  if (!closed) throw stateError("This draft isn't in progress");
 
-  try {
-    // The draft's captain leads the squad too (their card renders as halftone).
-    const captainSlot = draft.picks.find((p) => hex(p.chosen) === hex(draft.captain))?.slotId;
-    const squad = await createSquad(
-      userId,
-      { ...body, cardTheme: "auto", formation, slots, ...(captainSlot && { captainSlot }) },
-      "draft",
-    );
-    closed.squad = squad._id;
-    await closed.save();
-    return squad;
-  } catch (err) {
-    await DraftModel.updateOne(
-      { _id: draft._id },
-      { $set: { status: "drafting" }, $inc: { __v: 1 } },
-    );
-    throw err;
-  }
+  // A new draft may have superseded this full one while its squad was being saved.
+  // Complete that link without touching the new draft, but let only one finish win.
+  const linked = await DraftModel.updateOne(
+    { _id: draft._id, status: { $in: ["drafting", "abandoned"] } },
+    { $set: { squad: squad._id, status: "finished" }, $inc: { __v: 1 } },
+  );
+  if (!linked.matchedCount) throw stateError("This draft isn't in progress");
+  return squad;
 }

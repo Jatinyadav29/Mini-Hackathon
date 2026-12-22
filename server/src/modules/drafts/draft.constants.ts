@@ -4,7 +4,8 @@ export const PACK_SIZE = 5;
 /** A draft nobody touched for this long is deleted (TTL index on `expiresAt`). */
 export const DRAFT_TTL_MS = 24 * 60 * 60 * 1000;
 
-export const DRAFT_STATUSES = ["captain", "drafting", "finished", "abandoned"] as const;
+export const ACTIVE_STATUSES = ["captain", "drafting"] as const;
+export const DRAFT_STATUSES = [...ACTIVE_STATUSES, "finished", "abandoned"] as const;
 export type DraftStatus = (typeof DRAFT_STATUSES)[number];
 
 /** A rating band and the chance that one card of a pack is drawn from it. */

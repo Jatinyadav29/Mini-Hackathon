@@ -1,7 +1,7 @@
 import { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
 import { toJSONOptions } from "../../lib/db/toJSON.js";
 import { FORMATIONS } from "../squads/squad.constants.js";
-import { DRAFT_STATUSES } from "./draft.constants.js";
+import { ACTIVE_STATUSES, DRAFT_STATUSES } from "./draft.constants.js";
 
 const playerRef = { type: Schema.Types.ObjectId, ref: "Player" } as const;
 
@@ -38,7 +38,11 @@ const draftSchema = new Schema(
   { timestamps: true, optimisticConcurrency: true, toJSON: toJSONOptions(["seed"]) },
 );
 
-draftSchema.index({ owner: 1, status: 1 });
+// Two starts may both abandon the previous draft before either creates its replacement.
+draftSchema.index(
+  { owner: 1 },
+  { unique: true, partialFilterExpression: { status: { $in: ACTIVE_STATUSES } } },
+);
 draftSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export type Draft = InferSchemaType<typeof draftSchema>;

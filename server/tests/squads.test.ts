@@ -217,6 +217,28 @@ describe("POST /squads", () => {
     ]);
   });
 
+  it("allows only one concurrent save at the cap and reuses deleted slots", async () => {
+    const legacy = await SquadModel.insertMany(
+      Array.from({ length: MAX_SQUADS_PER_USER - 1 }, (_, i) => ({
+        owner: alice.id,
+        name: `Legacy ${i}`,
+        formation: "4-3-3",
+      })),
+    );
+    const save = () => request(app).post(api).set("Authorization", alice.auth).send(squadBody());
+    const results = await Promise.all([save(), save()]);
+    expect(results.map((res) => res.status).sort()).toEqual([201, 409]);
+    expect(results.find((res) => res.status === 409)?.body.error.code).toBe("SQUAD_LIMIT_REACHED");
+    const saved = results.find((res) => res.status === 201)!.body.data;
+    expect(saved).not.toHaveProperty("quotaSlot");
+    expect(await SquadModel.countDocuments({ owner: alice.id })).toBe(MAX_SQUADS_PER_USER);
+
+    await SquadModel.deleteOne({ _id: saved.id });
+    await legacy[0]!.deleteOne();
+    await Promise.all([createSquad(), createSquad()]);
+    expect(await SquadModel.countDocuments({ owner: alice.id })).toBe(MAX_SQUADS_PER_USER);
+  });
+
   it("caps how many squads one user keeps", async () => {
     await SquadModel.insertMany(
       Array.from({ length: MAX_SQUADS_PER_USER }, (_, i) => ({
