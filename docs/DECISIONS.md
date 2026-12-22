@@ -440,3 +440,7 @@ The first Phase 2.5 item. It **supersedes the visual parts of 025** (direction, 
 - If inserting a replacement draft fails, restore the previous draft only at the version just abandoned. The unique index prevents displacing another active draft. This is best-effort recovery on standalone MongoDB. A process crash between writes or a prolonged database outage can still interrupt it.
 - Live deals and coach builds share position matching. Live packs use a shuffled pool and restrict eligibility to the top 60 for each position. Saved squads and coach analysis use the same formation validation and chemistry calculation, including empty neighbours.
 - Bind the live client to its signed-in account. A token for a different account clears the local session. Allow one authentication retry until a connection succeeds. Keep save feedback local to each room and account.
+
+### 063 — Docker runtime targets (2026-12-22)
+- Compose runs the compiled development target with pino-pretty and the local mail fallback. The default Dockerfile target uses production dependencies and includes the fonts needed for share images. Both run as the node user.
+- Keep MongoDB and Redis on the internal network with named volumes. Override the host database URLs in Compose so local container runs cannot accidentally seed the host database. Mount the CSV directory only for explicit seed commands.

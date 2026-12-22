@@ -75,8 +75,8 @@ Phase 2 shipped the systems (tokens, cards, pitch, chemistry, draft mode, picker
 ## Phase 4 — Advanced + production
 - [x] Socket.IO live multiplayer snake draft (rooms, timers, reconnect)
 - [x] AI squad builder ("counter-attacking XI under 900 coins") + AI squad analysis
-- [ ] Docker + docker-compose (api, mongo, redis)
-- [ ] GitHub Actions CI (lint, test, build)
+- [x] Docker + docker-compose (api, mongo, redis)
+- [x] GitHub Actions CI (lint, test, build)
 - [ ] Deploy server (Render/EC2), env + CORS for prod (incl. `SMTP_URL` / `MAIL_FROM`, `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_CALLBACK_URL` + the redirect URI in Google Cloud) (+ Vercel rewrites for `/s/*`, `/m/*`, `/og/*` to the API, and ship `server/assets/`)
 - [ ] Sentry (client + server), Lighthouse ≥ 90, Playwright e2e for the core flow
 - [ ] Optional: R3F 3D pack opening, Rive celebration mascot

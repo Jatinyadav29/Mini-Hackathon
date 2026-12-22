@@ -97,6 +97,30 @@ Details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 - **Redis** (optional in development: without it rate-limit counters live in memory and the leaderboard isn't cached)
 
 ### 1. API
+
+#### Docker Compose
+
+Start Docker with Compose enabled. From the repository root, create `server/.env` from `server/.env.example` if missing. Set `JWT_ACCESS_SECRET` to at least 32 characters (`openssl rand -base64 48` generates one).
+
+```bash
+docker compose up --build -d --wait
+curl http://127.0.0.1:4000/api/v1/health
+docker compose logs -f api
+```
+
+Compose runs the development API on localhost port 4000. It overrides `NODE_ENV`, `PORT`, `MONGO_URI` and `REDIS_URL` from the env file. MongoDB and Redis are private to the Compose network and use named volumes. The database starts empty. Your existing host or Atlas data stays separate.
+
+After preparing the CSV and Cloudinary credentials under [Seeding players](#seeding-players), run the importer from the repository root. The mount keeps the CSV and upload cache on your machine.
+
+```bash
+docker compose run --rm -v "$PWD/server/data:/app/data" api npm run seed -- --dry-run
+docker compose run --rm -v "$PWD/server/data:/app/data" api npm run seed
+```
+
+Run the client separately using step 2. Repeat the Compose startup command after API changes to rebuild. Use `docker compose down` to stop the stack and keep the data. Adding `-v` deletes the volumes.
+
+#### Local Node.js
+
 ```bash
 cd server
 cp .env.example .env          # set JWT_ACCESS_SECRET (≥ 32 chars): openssl rand -base64 48
@@ -500,9 +524,11 @@ curl -s -b jar.txt -c jar.txt -X POST $API/auth/refresh | jq -r .data.accessToke
 
 ## Testing and quality
 
+[GitHub Actions CI](.github/workflows/ci.yml) checks both apps independently on every push and pull request. Each job uses Node 22 on Ubuntu and installs dependencies with `npm ci`. The client build includes type checking. After installing dependencies, run the same checks from the repository root.
+
 ```bash
-cd server && npm run typecheck && npm run lint && npm test && npm run build
-cd client && npm test && npm run build && npm run lint
+(cd server && npm run lint && npm run typecheck && npm test && npm run build)
+(cd client && npm run lint && npm test && npm run build)
 ```
 
 - **Server**: Vitest + Supertest against an in-memory MongoDB. Covers auth (tokens, rotation, reuse detection, email flows, Google), rate limits, players, squads, community, leaderboard, drafts and their RNG, chemistry, the match engine, share/OG images, the seed mapping and env validation.
@@ -512,6 +538,8 @@ cd client && npm test && npm run build && npm run lint
 ---
 
 ## Deployment
+
+Build the standalone production API image from the repository root with `docker build -t squad-api ./server`. Supply production environment variables at runtime. The image includes the compiled server and share fonts and runs as the unprivileged `node` user. The Compose file is for local development.
 
 **Upgrading an existing database.** Stop older API instances before deploying the new write paths. The API waits for the draft and squad indexes before listening. If a user has multiple drafts in `captain` or `drafting` status, MongoDB will reject the unique index. Back up the database, review the affected drafts, keep the newest active draft per user and mark older ones `abandoned` before restarting. Existing squads count toward the limit without a backfill.
 
@@ -525,7 +553,7 @@ cd client && npm test && npm run build && npm run lint
 Done: Phase 1 (backend + TypeScript), Phase 2 (cards, formations, chemistry, draft mode), Phase 2.5 (UI v2) and Phase 3 (community, leaderboard, remix, budget mode, match simulator, sharing, email flows, Google sign-in).
 
 Next (Phase 4):
-- Docker Compose, GitHub Actions CI, server deployment
+- Server deployment
 - Sentry, Lighthouse ≥ 90, Playwright end-to-end tests
 
 See [`docs/TODO.md`](docs/TODO.md).
