@@ -3,7 +3,7 @@
 Dated log, newest at the bottom. One or two lines per task: what changed, anything left half-done.
 
 ## Current status
-**Phase 2 done → Phase 2.5 (UI v2 redesign) next.** Next item: *Visual direction v2* (see `TODO.md`, DECISIONS 039). Phase 3 waits until 2.5 is done.
+**Phase 4 in progress.** Live multiplayer and the AI coach are complete. Docker Compose is next.
 
 ## Log
 - **2026-12-03**: Rebuild kicked off on branch `rebuild/setup`. Moved the v1 app into `client/` (build verified: `cd client && npm run build`). Old README kept as `client/README.legacy.md`. Added CLAUDE.md, AGENTS.md and docs (CONTEXT, STACK, ARCHITECTURE, DESIGN, CARD_DESIGNS, DECISIONS, TODO, PROGRESS). `server/` is an empty placeholder.
@@ -146,3 +146,11 @@ Dated log, newest at the bottom. One or two lines per task: what changed, anythi
   - Verified: client typecheck, lint, build, 266 tests. Headless Chromium: the attributes are present on /login, /register and /forgot-password, and an empty submit still shows the app's own messages with `aria-invalid` and no browser validation popups.
   - Not done: sign up still asks for the password twice. The guide advises against this; it's a product decision and was left alone.
 - **2026-12-10**: Rewrote the root `README.md` as full project documentation: features, setup, env vars, seeding, how each system works (auth, draft, chemistry, budget, cards, community, leaderboard, matches, sharing), the complete API reference with error codes, client routes, testing and deployment. Docs only.
+- **2026-12-22**: Reviewed `rebuild/readme` on Node 22.24.0. All 266 client and 371 server tests, both builds, type checks, lint and formatting passed. Three temporary Supertest checks against isolated MongoDB reproduced existing bugs.
+  - Fill a draft, reject the next draft document save after squad creation, then retry finish. HTTP 500 followed by 201 left two squads. Give each draft a unique squad creation key and reuse the existing squad on retry.
+  - Start two drafts concurrently for one user. Both returned 201 and left two active drafts. Enforce uniqueness on owner for active statuses and handle conflicts.
+  - Starting with 99 squads, submit two creates concurrently. Both returned 201 and left 101 squads. Enforce the cap atomically across all creation paths.
+- **2026-12-22**: Fixed all three concurrency issues (decision 059), aligned Node requirements and remix docs, and lazy-loaded the builder. Entry JS dropped from 521.88 to 448.66 kB. Passed 266 client and 376 server tests, type checks, lint, formatting and builds. Verified startup rejects duplicate active drafts and succeeds after resolving them in temporary MongoDB. See README deployment notes for existing installations.
+- **2026-12-22**: Added authenticated Socket.IO snake draft at `/draft/live` with invite codes, timed picks, reconnect and optional XI saves (decision 060). Passed 266 client and 377 server tests, lint, type checks and builds. Two-account browser smoke test covered mobile and desktop, a manual pick, reload, accelerated timeouts and a save.
+- **2026-12-22**: Added AI coach previews and XI analysis to Free and Budget build (decision 061). Passed 267 client and 381 server tests, type checks, lint and builds. Integration tests simulated the model endpoint. No live provider was configured.
+- **2026-12-22**: Reviewed Phase 4 and draft persistence. Fixed failed replacement recovery, overlapping live packs, socket renewal and account changes, room-specific save feedback, and coach coin parsing and save conflicts (decision 062). Passed 271 client and 389 server tests, type checks, builds, lint and formatting. Coach tests simulated the provider. Multi-tab UI changes were not browser-tested.

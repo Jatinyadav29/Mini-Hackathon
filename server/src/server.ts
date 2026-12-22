@@ -1,16 +1,21 @@
+import { attachLive } from "./sockets/live.js";
 import type { Redis } from "ioredis";
 import { createApp } from "./app.js";
 import { connectDb, disconnectDb } from "./config/db.js";
 import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 import { connectRedis, disconnectRedis } from "./config/redis.js";
+import { DraftModel } from "./modules/drafts/draft.model.js";
+import { SquadModel } from "./modules/squads/squad.model.js";
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 
 try {
   await connectDb(env.MONGO_URI);
+  // Draft and squad writes rely on unique indexes from the first request onward.
+  await Promise.all([DraftModel.init(), SquadModel.init()]);
 } catch (error) {
-  logger.fatal({ err: error }, "could not connect to MongoDB");
+  logger.fatal({ err: error }, "could not initialize MongoDB connection or indexes");
   process.exit(1);
 }
 
@@ -35,6 +40,8 @@ const server = createApp({ redis }).listen(env.PORT, () => {
   logger.info(`API listening on http://localhost:${env.PORT}/api/v1 (${env.NODE_ENV})`);
 });
 
+const stopLive = attachLive(server);
+
 server.on("error", (error) => {
   logger.fatal({ err: error }, "server failed to start");
   process.exit(1);
@@ -45,6 +52,7 @@ let shuttingDown = false;
 function shutdown(signal: NodeJS.Signals) {
   if (shuttingDown) return;
   shuttingDown = true;
+  stopLive();
   logger.info(`${signal} received, shutting down`);
 
   // Stop accepting connections, let in-flight requests finish, then close MongoDB/Redis and exit.

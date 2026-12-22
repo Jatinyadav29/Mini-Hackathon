@@ -4,6 +4,7 @@ import { MAX_SQUAD_CHEMISTRY } from "./chemistry.js";
 import {
   BUDGET_CAPS,
   FORMATIONS,
+  MAX_SQUADS_PER_USER,
   SQUAD_CARD_THEMES,
   SQUAD_MODES,
   SQUAD_SIZE,
@@ -22,6 +23,8 @@ const slotSchema = new Schema(
 const squadSchema = new Schema(
   {
     owner: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    /** Absent on legacy squads. New inserts claim a slot in the owner's collection. */
+    quotaSlot: { type: Number, min: 0, max: MAX_SQUADS_PER_USER - 1, immutable: true },
     name: { type: String, required: true, trim: true, maxlength: 40 },
     formation: { type: String, enum: FORMATIONS, required: true },
     slots: {
@@ -47,6 +50,8 @@ const squadSchema = new Schema(
     ovr: { type: Number, default: 0, min: 0, max: 99 },
     chemistry: { type: Number, default: 0, min: 0, max: MAX_SQUAD_CHEMISTRY },
     mode: { type: String, enum: SQUAD_MODES, default: "free" },
+    /** One saved squad per draft, even if linking the squad back to the draft fails. */
+    draftId: { type: Schema.Types.ObjectId, unique: true, sparse: true, immutable: true },
     /** Sum of the players' prices, computed server-side on save (0 on squads saved before budget mode). */
     cost: { type: Number, default: 0, min: 0 },
     /** Budget mode only: the coin cap `cost` must stay within. Fixed when the squad is created. */
@@ -60,13 +65,17 @@ const squadSchema = new Schema(
     /** How many times other users remixed this squad (own remixes don't count). */
     remixesCount: { type: Number, default: 0, min: 0 },
   },
-  { timestamps: true, toJSON: toJSONOptions() },
+  { timestamps: true, toJSON: toJSONOptions(["draftId", "quotaSlot"]) },
 );
 
 // The community feed (`GET /squads/public`): most liked, then newest, both keyset-paged by _id.
 squadSchema.index({ visibility: 1, likesCount: -1, _id: -1 });
 squadSchema.index({ visibility: 1, _id: -1 });
 squadSchema.index({ owner: 1, createdAt: -1 });
+squadSchema.index(
+  { owner: 1, quotaSlot: 1 },
+  { unique: true, partialFilterExpression: { quotaSlot: { $exists: true } } },
+);
 // Leaderboard (`GET /leaderboard`): best OVR and best chemistry among public squads.
 squadSchema.index({ visibility: 1, ovr: -1, chemistry: -1 });
 squadSchema.index({ visibility: 1, chemistry: -1, ovr: -1 });

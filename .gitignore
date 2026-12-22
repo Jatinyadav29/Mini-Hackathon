@@ -34,3 +34,6 @@ server/data/
 
 # Local design references (third-party art, not ours to commit)
 reference images/
+
+# TypeScript incremental build cache
+*.tsbuildinfo

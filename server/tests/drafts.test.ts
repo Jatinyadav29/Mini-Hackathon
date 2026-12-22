@@ -1,5 +1,5 @@
 import request from "supertest";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app.js";
 import { signAccessToken } from "../src/modules/auth/accessToken.js";
 import { POSITIONS } from "../src/modules/players/player.constants.js";
@@ -7,6 +7,7 @@ import { PlayerModel } from "../src/modules/players/player.model.js";
 import { DraftModel } from "../src/modules/drafts/draft.model.js";
 import { FORMATION_SLOTS } from "../src/modules/squads/squad.constants.js";
 import { SquadModel } from "../src/modules/squads/squad.model.js";
+import * as squads from "../src/modules/squads/squads.service.js";
 import { UserModel } from "../src/modules/users/user.model.js";
 import { useTestDb } from "./helpers/db.js";
 
@@ -130,9 +131,59 @@ describe("POST /drafts", () => {
     ).toBe(409);
   });
 
-  it("returns 503 with no players", async () => {
+  it("keeps only one active draft when starts overlap", async () => {
+    const responses = await Promise.all([start(), start()]);
+    for (const res of responses) {
+      // Serialized starts replace one another. Overlapping inserts conflict.
+      if (res.status === 409) expect(res.body.error.code).toBe("DRAFT_STATE");
+      else expect(res.status).toBe(201);
+    }
+    const active = await DraftModel.find({ status: { $in: ["captain", "drafting"] } });
+    expect(active).toHaveLength(1);
+    expect(responses.map((res) => res.body.data?.id)).toContain(active[0]!.id);
+  });
+
+  it("restores the existing picks when inserting the replacement fails", async () => {
+    const first = await startDrafting();
+    const insert = vi
+      .spyOn(DraftModel.prototype, "save")
+      .mockRejectedValueOnce(new Error("offline"));
+    try {
+      expect((await start()).status).toBe(500);
+    } finally {
+      insert.mockRestore();
+    }
+    const current = await request(app).get(`${api}/current`).set("Authorization", alice);
+    expect(current.body.data).toMatchObject({
+      id: first.id,
+      status: "drafting",
+      picks: first.picks,
+    });
+  });
+
+  it("keeps a concurrent replacement when a failed start tries to restore old picks", async () => {
+    const first = await startDrafting();
+    let replacement: string | undefined;
+    const insert = vi.spyOn(DraftModel.prototype, "save").mockImplementationOnce(async () => {
+      replacement = (await start()).body.data.id;
+      throw new Error("offline");
+    });
+    try {
+      expect((await start()).status).toBe(500);
+    } finally {
+      insert.mockRestore();
+    }
+    expect(replacement).toBeDefined();
+    const current = await request(app).get(`${api}/current`).set("Authorization", alice);
+    expect(current.body.data.id).toBe(replacement);
+    expect((await DraftModel.findById(first.id))?.status).toBe("abandoned");
+  });
+
+  it("returns 503 with no players and preserves the existing draft", async () => {
+    const first = await start();
     await PlayerModel.deleteMany({});
     expect((await start()).body.error.code).toBe("NO_PLAYERS");
+    expect((await DraftModel.findById(first.body.data.id))?.status).toBe("captain");
   });
 });
 
@@ -299,7 +350,55 @@ describe("POST /drafts/:id/finish", () => {
     expect(current.body.data).toBeNull();
   });
 
-  it("reopens the draft when the squad can't be saved", async () => {
+  it("reuses the last available squad on retry after the draft link fails", async () => {
+    const full = await fillAll(await startDrafting());
+    const owner = (await DraftModel.findById(full.id))!.owner;
+    await SquadModel.insertMany(
+      Array.from({ length: 99 }, (_, i) => ({ owner, name: `S${i}`, formation: "4-3-3" })),
+    );
+    const link = vi.spyOn(DraftModel, "updateOne").mockRejectedValueOnce(new Error("offline"));
+    try {
+      expect((await post(full.id, "finish", { name: "Draft XI" })).status).toBe(500);
+    } finally {
+      link.mockRestore();
+    }
+    const original = await SquadModel.findOne({ draftId: full.id }).orFail();
+    expect((await DraftModel.findById(full.id))?.status).toBe("drafting");
+    const retry = await post(full.id, "finish", { name: "Retry" });
+    expect(retry.status).toBe(201);
+    expect(retry.body.data).toMatchObject({ id: original.id, name: "Draft XI" });
+    expect(retry.body.data).not.toHaveProperty("draftId");
+    expect((await DraftModel.findById(full.id))?.squad).toEqual(original._id);
+    expect(await SquadModel.countDocuments()).toBe(100);
+  });
+
+  it("saves only one squad on simultaneous finishes", async () => {
+    const full = await fillAll(await startDrafting());
+    const finish = () => post(full.id, "finish", { name: "Draft XI" });
+    const responses = await Promise.all([finish(), finish()]);
+    expect(responses.map((res) => res.status).sort()).toEqual([201, 409]);
+    expect(await SquadModel.countDocuments()).toBe(1);
+  });
+
+  it("links the saved squad even if a new draft starts before the link is written", async () => {
+    const full = await fillAll(await startDrafting());
+    const create = squads.createSquad;
+    const spy = vi.spyOn(squads, "createSquad").mockImplementationOnce(async (...args) => {
+      const saved = await create(...args);
+      expect((await start()).status).toBe(201);
+      return saved;
+    });
+    try {
+      const res = await post(full.id, "finish", { name: "Draft XI" });
+      expect(res.status).toBe(201);
+      expect((await DraftModel.findById(full.id))?.squad?.toHexString()).toBe(res.body.data.id);
+      expect(await DraftModel.countDocuments({ status: "captain" })).toBe(1);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("keeps the draft open when the squad can't be saved", async () => {
     const full = await fillAll(await startDrafting());
     const owner = (await DraftModel.findById(full.id))!.owner;
     await SquadModel.insertMany(

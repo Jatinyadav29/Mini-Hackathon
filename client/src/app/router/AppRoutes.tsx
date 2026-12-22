@@ -2,7 +2,6 @@ import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router";
 import AppShell from "@/components/layout/AppShell";
 import NotFound from "@/components/NotFound";
-import PageFallback from "@/components/feedback/PageFallback";
 import About from "@/features/marketing/pages/About";
 import AuthLayout from "@/features/auth/components/AuthLayout";
 import Login from "@/features/auth/pages/Login";
@@ -10,7 +9,6 @@ import Register from "@/features/auth/pages/Register";
 import ForgotPassword from "@/features/auth/pages/ForgotPassword";
 import ResetPassword from "@/features/auth/pages/ResetPassword";
 import VerifyEmail from "@/features/auth/pages/VerifyEmail";
-import Draft from "@/features/draft/pages/Draft";
 import Community from "@/features/community/pages/Community";
 import Leaderboard from "@/features/community/pages/Leaderboard";
 import Collection from "@/features/squads/pages/Collection";
@@ -28,7 +26,9 @@ const CardPlayground = import.meta.env.DEV
   ? lazy(() => import("@/features/dev/pages/CardPlayground"))
   : null;
 
-// Draft mode and the landing pull in GSAP; load it with the page.
+// Keep drag-and-drop and GSAP with the pages that use them.
+const Draft = lazy(() => import("@/features/draft/pages/Draft"));
+const LiveDraft = lazy(() => import("@/features/live/LiveDraft"));
 const DraftPlay = lazy(() => import("@/features/drafts/pages/DraftPlay"));
 const Home = lazy(() => import("@/features/marketing/pages/Home"));
 const MatchSetup = lazy(() => import("@/features/match/pages/MatchSetup"));
@@ -77,37 +77,17 @@ const AppRoutes = () => {
         <Route path="/community" element={<Community />} />
         <Route path="/leaderboard" element={<Leaderboard />} />
         {/* Public: match reports are share links too. The API decides who may see one. */}
-        <Route
-          path="/match/:matchId"
-          element={
-            <Suspense fallback={<PageFallback />}>
-              <MatchReport />
-            </Suspense>
-          }
-        />
+        <Route path="/match/:matchId" element={<MatchReport />} />
         {/* Linked from the footer, which signed-out visitors see too. */}
         <Route path="/about" element={<About />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/draft" element={<Draft />} />
           {/* Same screen, its own builder state (`state.budget`); key keeps the two apart. */}
           <Route path="/draft/budget" element={<Draft key="budget" mode="budget" />} />
-          <Route
-            path="/draft/play"
-            element={
-              <Suspense fallback={<PageFallback />}>
-                <DraftPlay />
-              </Suspense>
-            }
-          />
+          <Route path="/draft/play" element={<DraftPlay />} />
+          <Route path="/draft/live" element={<LiveDraft />} />
           <Route path="/collection" element={<Collection />} />
-          <Route
-            path="/match"
-            element={
-              <Suspense fallback={<PageFallback />}>
-                <MatchSetup />
-              </Suspense>
-            }
-          />
+          <Route path="/match" element={<MatchSetup />} />
         </Route>
       </Route>
 

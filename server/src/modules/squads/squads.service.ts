@@ -1,15 +1,10 @@
 import { AppError } from "../../lib/AppError.js";
+import { isDuplicateKeyError } from "../../lib/db/mongoErrors.js";
 import { CommentModel } from "../community/comment.model.js";
 import { LikeModel } from "../community/like.model.js";
-import { PlayerModel } from "../players/player.model.js";
 import { UserModel } from "../users/user.model.js";
-import { calcChemistry } from "./chemistry.js";
-import {
-  FORMATION_SLOTS,
-  MAX_SQUADS_PER_USER,
-  type Formation,
-  type SquadMode,
-} from "./squad.constants.js";
+import { resolveLineup } from "./resolveLineup.js";
+import { MAX_SQUADS_PER_USER, type Formation, type SquadMode } from "./squad.constants.js";
 import { SquadModel, type SquadDocument } from "./squad.model.js";
 import type {
   CreateSquadBody,
@@ -21,47 +16,12 @@ import type {
 /** Players in full, and only what other users may see of the owner (never the email). */
 export const SQUAD_POPULATE = [{ path: "slots.player" }, { path: "owner", select: "name avatar" }];
 
-function slotError(index: number, message: string) {
-  return new AppError(400, "VALIDATION_ERROR", "Request validation failed", [
-    { path: `body.slots.${index}.slotId`, message },
-  ]);
-}
-
-/**
- * Checks the slots against the formation and the Player collection, and returns the squad's
- * OVR (the rounded average rating of the picked players, 0 when empty, the same rule as the
- * client's `averageRating`), its chemistry (`calcChemistry`, the same function the client runs)
- * and its cost (the sum of the players' prices, what budget mode caps).
- */
 async function checkSlots(formation: Formation, slots: readonly SlotInput[]) {
-  const validIds = new Set(FORMATION_SLOTS[formation].map((slot) => slot.id));
-  slots.forEach(({ slotId }, i) => {
-    if (!validIds.has(slotId)) throw slotError(i, `"${slotId}" is not a slot in ${formation}`);
-  });
-
-  const ids = slots.map((slot) => slot.player);
-  const players = await PlayerModel.find(
-    { _id: { $in: ids } },
-    { rating: 1, price: 1, nation: 1, league: 1, club: 1, positions: 1 },
-  ).lean();
-  const byId = new Map(players.map((p) => [p._id.toHexString(), p]));
-  const missing = ids.findIndex((id) => !byId.has(id.toLowerCase()));
-  if (missing !== -1) {
-    throw new AppError(400, "VALIDATION_ERROR", "Request validation failed", [
-      { path: `body.slots.${missing}.player`, message: "Player not found" },
-    ]);
-  }
-
-  const picked = ids.flatMap((id) => byId.get(id.toLowerCase()) ?? []);
-  const total = picked.reduce((sum, player) => sum + player.rating, 0);
-  const cost = picked.reduce((sum, player) => sum + player.price, 0);
-  const playerBySlot = new Map(slots.map((s) => [s.slotId, byId.get(s.player.toLowerCase())]));
-  const chemistry = calcChemistry(
-    formation,
-    FORMATION_SLOTS[formation].map((slot) => ({ ...slot, player: playerBySlot.get(slot.id) })),
-  );
+  const { filled, chemistry } = await resolveLineup(formation, slots);
+  const total = filled.reduce((sum, { player }) => sum + player.rating, 0);
+  const cost = filled.reduce((sum, { player }) => sum + player.price, 0);
   return {
-    ovr: ids.length > 0 ? Math.round(total / ids.length) : 0,
+    ovr: filled.length > 0 ? Math.round(total / filled.length) : 0,
     chemistry: chemistry.total,
     cost,
   };
@@ -118,37 +78,65 @@ export async function listMine(userId: string) {
 }
 
 /**
+ * Legacy squads reserve the lowest slots implicitly. Their count can only decrease.
+ * Each insert claims a unique (owner, quotaSlot) in MongoDB, so competing requests
+ * can safely try the next free slot. Deleting a squad frees its slot automatically.
+ */
+async function insertWithinLimit(owner: string, insert: (slot: number) => Promise<SquadDocument>) {
+  const squads = await SquadModel.find({ owner }, { quotaSlot: 1, _id: 0 }).lean();
+  const taken = new Set<number>();
+  let legacy = 0;
+  for (const { quotaSlot } of squads) {
+    if (quotaSlot == null) legacy++;
+    else taken.add(quotaSlot);
+  }
+  for (let slot = legacy; slot < MAX_SQUADS_PER_USER; slot++) {
+    if (taken.has(slot)) continue;
+    try {
+      return await insert(slot);
+    } catch (err) {
+      if (!isDuplicateKeyError(err) || err.keyValue?.quotaSlot !== slot) throw err;
+    }
+  }
+  throw new AppError(
+    409,
+    "SQUAD_LIMIT_REACHED",
+    `You can keep at most ${MAX_SQUADS_PER_USER} squads. Delete one to save another.`,
+  );
+}
+
+/**
  * `mode` is server-owned: the API creates `free` squads, or `budget` ones when the body has a
  * `budget` cap; `/drafts/:id/finish` creates `draft` ones. `remixedFrom` is only set by `remixSquad`.
  */
 export async function createSquad(
   userId: string,
   body: CreateSquadBody,
-  fallbackMode: Exclude<SquadMode, "budget"> = "free",
-  remixedFrom?: SquadDocument["_id"],
+  source?: { draftId: SquadDocument["_id"] } | { remixedFrom: SquadDocument["_id"] },
 ) {
-  const count = await SquadModel.countDocuments({ owner: userId });
-  if (count >= MAX_SQUADS_PER_USER) {
-    throw new AppError(
-      409,
-      "SQUAD_LIMIT_REACHED",
-      `You can keep at most ${MAX_SQUADS_PER_USER} squads. Delete one to save another.`,
-    );
+  const fromDraft = source && "draftId" in source;
+  if (fromDraft) {
+    // A retry must still succeed when the original insert used the owner's last slot.
+    const saved = await SquadModel.findOne({ owner: userId, draftId: source.draftId });
+    if (saved) return populated(saved);
   }
   checkCaptain(body.captainSlot, body.slots);
   const computed = await checkSlots(body.formation, body.slots);
   checkBudget(computed.cost, body.budget);
   const { captainSlot, budget, ...fields } = body;
-  const mode: SquadMode = budget ? "budget" : fallbackMode;
-  const squad = await SquadModel.create({
-    ...fields,
-    ...computed,
-    ...(captainSlot && { captainSlot }),
-    owner: userId,
-    mode,
-    ...(budget && { budget }),
-    ...(remixedFrom && { remixedFrom }),
-  });
+  const mode: SquadMode = budget ? "budget" : fromDraft ? "draft" : "free";
+  const squad = await insertWithinLimit(userId, (quotaSlot) =>
+    SquadModel.create({
+      quotaSlot,
+      ...fields,
+      ...computed,
+      ...(captainSlot && { captainSlot }),
+      owner: userId,
+      mode,
+      ...(budget && { budget }),
+      ...source,
+    }),
+  );
   return populated(squad);
 }
 
@@ -159,7 +147,7 @@ export async function createSquad(
  */
 export async function remixSquad(sourceId: string, userId: string, body: RemixSquadBody) {
   const { squad: source, isOwner } = await findVisible(sourceId, userId);
-  const remix = await createSquad(userId, body, "free", source._id);
+  const remix = await createSquad(userId, body, { remixedFrom: source._id });
   if (!isOwner) await SquadModel.updateOne({ _id: source._id }, { $inc: { remixesCount: 1 } });
   return remix;
 }

@@ -1,3 +1,4 @@
+import { createCoachRouter } from "./modules/coach/coach.routes.js";
 import { Router } from "express";
 import type { Cache } from "./lib/cache.js";
 import type { Mailer } from "./lib/mailer.js";
@@ -27,6 +28,7 @@ export function createApiRouter({
 }) {
   const router = Router();
 
+  router.use("/coach", createCoachRouter(limit));
   router.use("/health", healthRouter);
   router.use("/auth", createAuthRouter(limit, mailer, googleStrategy));
   router.use("/players", playersRouter);

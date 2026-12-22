@@ -137,3 +137,15 @@ describe("budget builder", () => {
     expect(budgetReducer(started, startRemix(remix)).budget).toBeNull();
   });
 });
+
+it("applies a fresh XI without carrying over a captain or remix, respecting the tier", () => {
+  const start: DraftState = { ...state({ st: "a" }), captainId: "a", budget: 650 };
+  const apply = builderActions.budget.applyLineup;
+  expect(budgetReducer(start, apply({ st: { ...player("b"), price: 651 } }))).toBe(start);
+  const picks = { st: { ...player("b"), price: 650 } };
+  expect(budgetReducer(start, apply(picks))).toEqual({
+    ...start,
+    activeDraft: picks,
+    captainId: null,
+  });
+});

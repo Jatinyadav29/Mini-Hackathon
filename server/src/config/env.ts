@@ -44,6 +44,9 @@ const EnvVars = z.object({
    * in the OAuth client's redirect URIs. Defaults to the local API.
    */
   GOOGLE_CALLBACK_URL: z.url().optional(),
+  AI_CHAT_URL: z.url({ protocol: /^https?$/ }).optional(),
+  AI_MODEL: z.string().trim().min(1).optional(),
+  AI_API_KEY: z.string().trim().min(1).optional(),
 });
 
 /** Their names, for the check that `.env.example` documents them all. */
@@ -69,6 +72,10 @@ const EnvSchema = EnvVars.refine((env) => env.NODE_ENV !== "production" || env.C
     (env) => env.NODE_ENV !== "production" || !env.GOOGLE_CLIENT_ID || env.GOOGLE_CALLBACK_URL,
     { path: ["GOOGLE_CALLBACK_URL"], message: "is required in production with Google sign-in" },
   )
+  .refine((env) => Boolean(env.AI_CHAT_URL) === Boolean(env.AI_MODEL), {
+    path: ["AI_MODEL"],
+    message: "Set AI_CHAT_URL and AI_MODEL together",
+  })
   .transform(({ GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_CALLBACK_URL, ...env }) => ({
     ...env,
     CLIENT_ORIGIN: env.CLIENT_ORIGIN ?? "http://localhost:5173",

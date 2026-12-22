@@ -420,3 +420,23 @@ The first Phase 2.5 item. It **supersedes the visual parts of 025** (direction, 
 - **Linking: revoke first, then a guarded update.** A takeover revokes refresh and email tokens before dropping the password, so a failure leaves the account unchanged instead of linked with the squatter still signed in. The update matches the account as read (unlinked, same `emailVerified`); if it changed meanwhile, or a create hit a duplicate key, the whole lookup runs once more. A second loss is an error.
 - **`RouteRedirect`** (`app/router/`) is the redirect for routes inside `AnimatedOutlet`: `<Navigate>` only while `useIsPresent()`. Applied to `ProtectedRoute`, `PublicRoute` and `ShareLinkRedirect`. `PublicRoute` had the same bug as the one 057 fixed: after a password sign-in its exiting copy re-rendered with the new location (no `from`) and sent the user on to `/draft`.
 - **Continue with Google lives in `AuthLayout`**, shown for the two tab screens like the tab rail, so it stays put on a tab switch and the forms don't wrap it.
+
+### 059 — Concurrent drafts and squad saves (2026-12-22)
+- **One active draft per owner.** A partial unique index covers captain selection and drafting. The API waits for draft and squad indexes before listening. The README covers upgrading existing databases.
+- **One squad per draft.** A sparse unique index on the squad’s draftId lets a retry reuse the original insert before checking the quota. A single update links the squad and closes the draft. If a new draft starts during that write, only the old draft is linked.
+- **100 squads per owner.** Each new squad claims a unique quotaSlot from 0 to 99 for its owner. Existing squads without a slot implicitly occupy the lowest N positions. Their count can only decrease once old writers stop. Deletion frees capacity without a separate counter or a multi-document transaction, so standalone MongoDB still works.
+
+### 060 — Live snake draft (2026-12-22)
+- Each authenticated account has one seat across tabs. The server owns turn deadlines and broadcasts snapshots to each member. A pick includes the room code and turn number so a delayed click cannot spend a second turn at the reversal.
+- Two to four managers draft a fixed 4-3-3. Draw six unique candidates per slot from the top 60 eligible players, reserving all packs before the clock starts. A timeout takes the best remaining rating. An explicit save uses ordinary Free Build squad creation and its existing quota.
+- Keep rooms in one API process for the first release. This keeps turn changes synchronous and means reconnect works across network interruptions but rooms disappear on restart. Scaling out needs shared room state and coordination of timers.
+
+### 061 — AI coach (2026-12-22)
+- Use a configurable Chat Completions endpoint with JSON mode. The server validates responses and keeps credentials private. The feature is optional so ordinary builds work without a provider.
+- The model interprets tactics and suggests up to three attributes. Rank outfield players by 60% OVR and 40% mean priority stats, keepers by OVR. Match natural positions with reassignment for versatile players. Raise the price penalty until the XI fits, checking cheapest-first feasibility separately. This heuristic does not guarantee the highest possible score under a cap.
+- Preview in the existing builder. Applying replaces the pitch only on confirmation. Analysis uses current player records and server-calculated chemistry. Neither endpoint writes to the database.
+
+### 062 — Draft recovery, shared lineup rules and live sessions (2026-12-22)
+- If inserting a replacement draft fails, restore the previous draft only at the version just abandoned. The unique index prevents displacing another active draft. This is best-effort recovery on standalone MongoDB. A process crash between writes or a prolonged database outage can still interrupt it.
+- Live deals and coach builds share position matching. Live packs use a shuffled pool and restrict eligibility to the top 60 for each position. Saved squads and coach analysis use the same formation validation and chemistry calculation, including empty neighbours.
+- Bind the live client to its signed-in account. A token for a different account clears the local session. Allow one authentication retry until a connection succeeds. Keep save feedback local to each room and account.

@@ -58,6 +58,12 @@ const createBuilderSlice = <Name extends string>(name: Name) =>
         }
         state.activeDraft[slotId] = player;
       },
+      applyLineup: (state, action: PayloadAction<SquadPlayers>) => {
+        if (state.budget !== null && squadCost(action.payload) > state.budget) return;
+        state.activeDraft = action.payload;
+        state.captainId = null;
+        state.remixOf = null;
+      },
       removeSlotPlayer: (state, action: PayloadAction<string>) => {
         delete state.activeDraft[action.payload];
       },
