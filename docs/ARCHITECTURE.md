@@ -40,7 +40,7 @@ server/
     server.ts       # connect MongoDB + Redis, listen, graceful shutdown
   tests/            # Vitest + Supertest (*.test.ts)
 docs/
-docker-compose.yml  (Phase 4)
+docker-compose.yml  # local API, MongoDB and Redis with named volumes
 .github/workflows/  (Phase 4)
 ```
 

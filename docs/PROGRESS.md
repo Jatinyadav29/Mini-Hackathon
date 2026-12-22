@@ -3,7 +3,7 @@
 Dated log, newest at the bottom. One or two lines per task: what changed, anything left half-done.
 
 ## Current status
-**Phase 4 in progress.** Live multiplayer and the AI coach are complete. Docker Compose is next.
+**Phase 4 in progress.** Docker Compose and GitHub Actions CI are in place. Server deployment and Vercel rewrites are next.
 
 ## Log
 - **2026-12-03**: Rebuild kicked off on branch `rebuild/setup`. Moved the v1 app into `client/` (build verified: `cd client && npm run build`). Old README kept as `client/README.legacy.md`. Added CLAUDE.md, AGENTS.md and docs (CONTEXT, STACK, ARCHITECTURE, DESIGN, CARD_DESIGNS, DECISIONS, TODO, PROGRESS). `server/` is an empty placeholder.
@@ -154,3 +154,5 @@ Dated log, newest at the bottom. One or two lines per task: what changed, anythi
 - **2026-12-22**: Added authenticated Socket.IO snake draft at `/draft/live` with invite codes, timed picks, reconnect and optional XI saves (decision 060). Passed 266 client and 377 server tests, lint, type checks and builds. Two-account browser smoke test covered mobile and desktop, a manual pick, reload, accelerated timeouts and a save.
 - **2026-12-22**: Added AI coach previews and XI analysis to Free and Budget build (decision 061). Passed 267 client and 381 server tests, type checks, lint and builds. Integration tests simulated the model endpoint. No live provider was configured.
 - **2026-12-22**: Reviewed Phase 4 and draft persistence. Fixed failed replacement recovery, overlapping live packs, socket renewal and account changes, room-specific save feedback, and coach coin parsing and save conflicts (decision 062). Passed 271 client and 389 server tests, type checks, builds, lint and formatting. Coach tests simulated the provider. Multi-tab UI changes were not browser-tested.
+- **2026-12-22**: Added Docker development and production API targets, Compose with health checks and persistent MongoDB and Redis, and README setup and seeding instructions (decision 063). Verified both image builds and health endpoints, player listing, persistence across container recreation and a CSV dry run (18,262 usable players). No external uploads or live seed performed.
+- **2026-12-22**: Added independent client and server CI jobs on pushes and pull requests. Verified the workflow with actionlint and ran both sets of checks locally from clean Node 22 installs. Lint, type checks, 271 client tests, 389 server tests and both builds passed. First GitHub-hosted run pending.
