@@ -9,7 +9,9 @@ import {
 
 describe("access tokens", () => {
   it("round-trips the user id", () => {
-    expect(verifyAccessToken(signAccessToken("user-1"))).toBe("user-1");
+    const claims = verifyAccessToken(signAccessToken("user-1"));
+    expect(claims.userId).toBe("user-1");
+    expect(claims.expires).toBeGreaterThan(Date.now());
   });
 
   it("reports expiry as TOKEN_EXPIRED", () => {

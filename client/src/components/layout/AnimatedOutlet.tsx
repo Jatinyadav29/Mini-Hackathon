@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigationType, useOutlet } from "react-router";
 import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
+import PageFallback from "@/components/feedback/PageFallback";
 import RouteErrorBoundary from "@/components/feedback/RouteErrorBoundary";
 import { duration, ease } from "@/lib/motion";
 import { routeTransitionKey } from "./routeKey";
@@ -39,7 +40,9 @@ export default function AnimatedOutlet() {
         animate={{ opacity: 1, y: 0, transition: { duration: duration.base, ease: ease.glide } }}
         exit={{ opacity: 0, transition: { duration: duration.fast, ease: ease.swift } }}
       >
-        <RouteErrorBoundary>{outlet}</RouteErrorBoundary>
+        <RouteErrorBoundary>
+          <Suspense fallback={<PageFallback />}>{outlet}</Suspense>
+        </RouteErrorBoundary>
       </motion.div>
     </AnimatePresence>
   );

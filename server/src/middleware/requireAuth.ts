@@ -13,7 +13,7 @@ export function requireAuth<P, ResBody, ReqBody, Query>(
 ) {
   const [scheme, token] = req.headers.authorization?.split(" ") ?? [];
   if (scheme !== "Bearer" || !token) throw AppError.unauthorized();
-  req.auth = { userId: verifyAccessToken(token) };
+  req.auth = { userId: verifyAccessToken(token).userId };
   next();
 }
 

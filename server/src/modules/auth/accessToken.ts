@@ -15,15 +15,15 @@ export function signAccessToken(userId: string) {
   });
 }
 
-/** Returns the user id, or throws 401 `TOKEN_EXPIRED` / `UNAUTHORIZED`. */
-export function verifyAccessToken(token: string): string {
+/** Returns the verified user id and expiration time, or throws 401 `TOKEN_EXPIRED` / `UNAUTHORIZED`. */
+export function verifyAccessToken(token: string) {
   try {
     const payload = jwt.verify(token, env.JWT_ACCESS_SECRET, {
       algorithms: [ALGORITHM],
       issuer: ACCESS_TOKEN_ISSUER,
     });
-    if (typeof payload === "string" || !payload.sub) throw new Error("no subject");
-    return payload.sub;
+    if (typeof payload === "string" || !payload.sub || !payload.exp) throw new Error("no subject");
+    return { userId: payload.sub, expires: payload.exp * 1000 };
   } catch (error) {
     if (error instanceof jwt.TokenExpiredError) {
       throw new AppError(401, "TOKEN_EXPIRED", "Access token expired");

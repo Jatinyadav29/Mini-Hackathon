@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { LoaderCircle } from "lucide-react";
 import ApiErrorView from "@/components/feedback/ApiErrorView";
 import { getApiError } from "@/lib/api";
@@ -51,6 +52,11 @@ export default function DraftPlay() {
   return (
     <div className="min-h-screen bg-stage font-ui text-fg">
       <div className="mx-auto max-w-page px-(--space-gutter) pt-6 pb-24 sm:pt-8 md:pb-12">
+        <div className="mb-4 text-right">
+          <Link className="hud-label text-volt underline underline-offset-4" to="/draft/live">
+            Play multiplayer snake draft →
+          </Link>
+        </div>
         {body}
       </div>
     </div>
