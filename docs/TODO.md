@@ -65,9 +65,16 @@ Phase 2 shipped the systems (tokens, cards, pitch, chemistry, draft mode, picker
 - [x] Email verification + password reset (Nodemailer)
 - [x] Google OAuth (Passport; split out of the email item, DECISIONS 056)
 
+## Quality review
+- [x] Review Phase 4 live drafts, AI coach and draft replacement failure handling. Add regression coverage.
+- [x] Run both suites and review the README and draft/squad persistence (2026-12-22).
+- [x] Make draft completion retry-safe, enforce one active draft per owner and enforce the squad cap under concurrency. Add regression tests for the cases in PROGRESS.md.
+- [x] Align README Node prerequisites and remix behavior with the lockfiles and API.
+- [x] Lazy-load the squad builder and verify the production bundle size.
+
 ## Phase 4 — Advanced + production
-- [ ] Socket.IO live multiplayer snake draft (rooms, timers, reconnect)
-- [ ] AI squad builder ("counter-attacking XI under 900 coins") + AI squad analysis
+- [x] Socket.IO live multiplayer snake draft (rooms, timers, reconnect)
+- [x] AI squad builder ("counter-attacking XI under 900 coins") + AI squad analysis
 - [ ] Docker + docker-compose (api, mongo, redis)
 - [ ] GitHub Actions CI (lint, test, build)
 - [ ] Deploy server (Render/EC2), env + CORS for prod (incl. `SMTP_URL` / `MAIL_FROM`, `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_CALLBACK_URL` + the redirect URI in Google Cloud) (+ Vercel rewrites for `/s/*`, `/m/*`, `/og/*` to the API, and ship `server/assets/`)

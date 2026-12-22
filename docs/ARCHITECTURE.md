@@ -11,6 +11,7 @@ client/
       draft/        # pages/Draft (mode free | budget), components/{DraftPitch (dnd context), PitchSlotCard, DraggableCard, DragCard, BudgetStart, BudgetPanel}, budget.ts (tiers, cost, slot allowance), pitchKeyboard.ts (arrow keys → nearest slot), pitchAnnouncements.ts, draftSlice (two builder slices from one factory: `draft` = Free build, `budget` = Budget build)
       players/      # api/playersApi (+ meta lists), hooks/{usePlayers (infinite query per filter set), useFilterOptions, useDebouncedValue, useLoadMoreOnView}, components/{PlayerPicker (sheet), PickerFilterBar, PickerResults, PickerCandidate, CardSkeleton, ToggleGroup, FilterSelect}, pickerFilters.ts (filter state → `/players` query)
       squads/       # pages/{Collection,SquadViewer (public route)}, components/{SquadTile,SquadSortRail,ViewerHeader,ViewSlotCard,SharePanel,RemixButton,ExportImageButton,SquadExportFrame}, exportImage.ts (file name, font embedding, download), collection.ts (rank, sort, featured players), remix.ts (squad → builder state), api/squadsApi (+ squadKeys), hooks/{useMySquads,useSquad,useCreateSquad,useUpdateSquad,useDeleteSquad,useRemixSquad}
+      live/         # LiveDraft (/draft/live), TurnClock, useLiveRoom (Socket.IO snapshots in TanStack Query)
       marketing/    # pages/{Home,About}
       community/    # pages/Community (feed), components/{LikeButton,CommentsPanel,CommentItem}, community.ts (sorts, toggleLike, canDeleteComment, timeAgo), api/communityApi (+ communityKeys), hooks/{usePublicSquads,useLikeSquad,useComments,useCommentMutations,useLeaderboard}; pages/Leaderboard + components/{PodiumSpot,LeaderboardRow}, leaderboard.ts (periods, sorts, score labels, otherStats, placeRank)
       match/        # pages/{MatchSetup (/match), MatchReport (/match/:id)}, components/{SquadChoice(List), RecentMatches, Scoreboard, MatchTicker, TickerLineItem, KeyEvents, MatchStats, PlayerRatings, PlayerOfMatch, ShareMatchButton, ChallengeButton}, match.ts (commentary, ticker pacing, scorers, stat rows, ratings), api/matchApi (+ matchKeys), hooks/{useMatch,useMyMatches,usePlayMatch}
@@ -28,11 +29,11 @@ server/
   src/
     config/         # env (zod-validated), db (connect/disconnect), redis (connect/disconnect), logger
     modules/
-      health/  auth/  users/  players/  squads/  drafts/  community/  leaderboard/  matches/
+      health/  auth/  users/  players/  squads/  coach/  drafts/  community/  leaderboard/  matches/
         *.routes.ts  *.controller.ts  *.service.ts  *.model.ts  *.schema.ts  *.constants.ts
     middleware/     # requestLogger, validate, notFound, errorHandler, requireAuth/optionalAuth, rateLimit
     lib/            # AppError, api.ts (response types, Zod issue formatting), cache.ts (`createCache(redis?).wrap(key, ttl, load)`, falls back to loading), db/ (toJSON options, Mongo error mapping)
-    sockets/        # Phase 4
+    sockets/        # live.ts (authenticated /live namespace, seats, timers), room.ts (packs, turn order, snapshots)
     scripts/        # seed players
     routes.ts       # mounts each module's router under /api/v1
     app.ts          # createApp({ redis?, rateLimit? }): middleware + routes, no listen
@@ -52,8 +53,8 @@ Player    { _id, slug (unique), name, nation, nationCode, league, club, position
             cardVariant? /* seed card rules: marble Icon, frost Future Star */, tags: string[] /* + 'in-form' added per response, weekly */ }
 Squad     { _id, owner, name, formation, slots: { slotId, player }[], ovr, chemistry, cost /* Σ price */, budget? /* 650|900|1200, budget mode */, mode: 'free'|'draft'|'budget',
             visibility: 'private'|'public', cardTheme: 'auto'|CardVariant (not halftone), captainSlot? /* filled slot, renders halftone */,
-            likesCount, commentsCount, remixedFrom?, remixesCount /* others' remixes */, createdAt, updatedAt }
-Draft     { _id, owner, formation, picks: { slotId, candidates: ObjectId[], chosen? }[], status, seed, expiresAt }
+            likesCount, commentsCount, remixedFrom?, remixesCount /* others' remixes */, quotaSlot?, draftId? /* both internal, see 059 */, createdAt, updatedAt }
+Draft     { _id, owner, formation, picks: { slotId, candidates: ObjectId[], chosen? }[], status, seed, squad?, expiresAt }
 Match     { _id, owner /* who played, = home's owner */, seed, visibility /* public iff both squads public at kick-off */,
             home, away: { squad, owner, name, formation, cardTheme, captainSlot?, ovr, chemistry,
                           lineup: { slotId, position, player, rating /* 3..10 */ }[], stats: { goals, possession, shots, onTarget, xg, saves, yellows } },
@@ -122,6 +123,9 @@ POST   /matches             (auth, 30 / 10 min) { home: own squad id, away: visi
        random = someone else's public full squad within ±4 OVR, else any (404 NO_OPPONENT). Seeded `simulateMatch`, stored as a snapshot.
 GET    /matches/me          (auth) the caller's last 20, newest first, without lineups or events
 GET    /matches/:id         (open) public matches for anyone; private ones only for whoever played them (else 404)
+
+POST   /coach/build         (auth) { formation, prompt, budget? } → { players, cost, cap, priorities, tactic }
+POST   /coach/analyze       (auth) { formation, slots } → { strength, weakness, adjustment }
 
 POST   /drafts              (start; server picks candidates)
 POST   /drafts/:id/pick     { slotId, playerId }  (must be one of the candidates)

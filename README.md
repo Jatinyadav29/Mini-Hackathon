@@ -36,7 +36,9 @@ It started as a client-only hackathon project (Sheryians Cohort 3.0) and is bein
 | **Accounts** | Email + password sign-up, Google sign-in, email verification, password reset, sessions that survive a reload (rotating refresh tokens) |
 | **Player database** | About 1,200 real players seeded from the EA FC 24 dataset, with cutout images, six face stats, positions, nation, league, club and a coin price |
 | **Player picker** | Search by name, filter by position, nation, league, rating range and max price, with infinite scroll and skeleton loading |
+| **AI coach** | Preview an XI for a playing style and coin limit, or get tactical feedback on your current XI in Free or Budget build |
 | **Free build** | Pick any player for any slot in 5 formations, drag and drop to swap, live OVR and chemistry |
+| **Live snake draft** | Invite 2–4 managers, take timed turns and save your XI to My Squads |
 | **Draft mode** | Open a 5-card captain pack, pick a formation, then open a 5-card pack per slot. Packs are drawn server-side, so they can't be rerolled. 90+ pulls get a "walkout" animation |
 | **Budget mode** | Build under a coin cap (650 / 900 / 1,200). The server rejects any squad that goes over |
 | **Chemistry** | 0–3 per player from nation, league and club links to neighbours and playing in position; 33 max. Animated chemistry lines on the pitch |
@@ -54,7 +56,7 @@ It started as a client-only hackathon project (Sheryians Cohort 3.0) and is bein
 
 **Client (`client/`)**: React 19, Vite, TypeScript, Tailwind CSS v4, shadcn/ui (Radix), React Router v7, TanStack Query v5 (server state), Redux Toolkit (draft/UI state), react-hook-form + Zod, axios, Motion, GSAP, dnd-kit, Recharts, html-to-image, canvas-confetti, lucide-react. Tests: Vitest + Testing Library.
 
-**Server (`server/`)**: Node 20.12+, Express 5, TypeScript (ESM), MongoDB + Mongoose, Redis (ioredis), Zod, JWT (`jsonwebtoken`) + bcrypt, Passport (Google OAuth 2.0 with PKCE), Nodemailer, Cloudinary (seed images), satori + resvg (share images), helmet, cors, express-rate-limit, pino. Tests: Vitest + Supertest + mongodb-memory-server.
+**Server (`server/`)**: Node.js (see [prerequisites](#prerequisites)), Express 5, TypeScript (ESM), MongoDB + Mongoose, Redis (ioredis), Zod, JWT (`jsonwebtoken`) + bcrypt, Passport (Google OAuth 2.0 with PKCE), Nodemailer, Cloudinary (seed images), satori + resvg (share images), helmet, cors, express-rate-limit, pino. Tests: Vitest + Supertest + mongodb-memory-server.
 
 Full list with versions and reasons: [`docs/STACK.md`](docs/STACK.md).
 
@@ -90,8 +92,8 @@ Details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 ## Getting started
 
 ### Prerequisites
-- Node.js **20.12+** and npm
-- **MongoDB** (local `mongod` or a MongoDB Atlas URI)
+- Node.js **22.x (22.13.0 or newer), 24.x, or 26+** and npm for both apps. These versions support the pinned lint and test tools.
+- **MongoDB 6.0+** (local `mongod` or a MongoDB Atlas URI). The active draft index uses `$in` in a partial filter.
 - **Redis** (optional in development: without it rate-limit counters live in memory and the leaderboard isn't cached)
 
 ### 1. API
@@ -147,6 +149,9 @@ Husky + lint-staged run lint and format on commit.
 | `SMTP_URL` | prod | e.g. `smtps://user:app-password@smtp.gmail.com:465`. Empty in dev = emails go to the log |
 | `MAIL_FROM` | no | From header for outgoing mail |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | no | Set both to enable "Continue with Google" |
+| `AI_CHAT_URL` | with AI coach | Full Chat Completions endpoint supporting JSON mode. Use HTTPS for hosted models |
+| `AI_MODEL` | with AI coach | Model ID served by that endpoint. Leave both settings blank to disable the coach |
+| `AI_API_KEY` | optional | Server-only bearer token for the provider |
 | `GOOGLE_CALLBACK_URL` | prod with Google | Must be an authorized redirect URI of the OAuth client. Default `http://localhost:4000/api/v1/auth/google/callback` |
 | `CLOUDINARY_URL` | seed only | Where player cutouts are re-hosted |
 | `THESPORTSDB_API_KEY` | seed only | Defaults to the free test key |
@@ -155,6 +160,7 @@ Husky + lint-staged run lint and format on commit.
 
 | Variable | Description |
 |---|---|
+| `VITE_SOCKET_URL` | Optional Socket.IO server origin, defaults to the API origin. Set this to the public API origin when the frontend proxy only handles HTTP routes |
 | `VITE_API_URL` | API base URL including `/api/v1`. Baked into the bundle at build time, so never put secrets in `VITE_*` variables |
 
 ---
@@ -218,6 +224,20 @@ Page reload ──► client calls /auth/refresh on startup to restore the sessi
 
 The builder's state lives in Redux (not server data), so an unsaved squad survives navigating around the app.
 
+### AI coach
+
+Set the AI variables in `server/.env` and restart the API. In Free build or Budget build, open **Setup → AI coach**. Try “counter-attacking XI under 900 coins”. The model translates the prompt into tactical priorities and a coin limit. The server fills the selected formation from the player database. Review the picks, cost, rating and chemistry before applying. Applying starts a fresh XI and clears any captain and remix link. Save separately as usual. A prompt limit applies to the suggestion only. Budget mode keeps enforcing its tier after edits.
+
+With all 11 slots filled, **Analyze XI** asks for a strength, a weakness and a tactical adjustment. The provider receives your prompt and formation for builds, or formation, player names, football attributes and chemistry for analysis. Avoid personal information in prompts.
+
+### Live snake draft
+
+From Play Draft, choose multiplayer and create a room. Share its eight-character code with up to three other signed-in managers. The host starts once everyone is connected. The first round follows join order and each subsequent round reverses it. Each 4-3-3 slot gets six shared cards. A missed 30-second turn takes the highest-rated remaining card.
+
+Return to `/draft/live` on the same account to reconnect. Lobby seats are held for one minute offline. During play the clock keeps running. Lobbies expire after 15 minutes and finished rooms give each manager 15 minutes to save a private Free Build squad before the results disappear.
+
+Run a single API process with Socket.IO reachable at `/socket.io/`. The `/live` namespace uses the existing access token. Restarting the process clears rooms. Saved squads remain in MongoDB.
+
 ### Draft mode
 ```
 POST /drafts                    → status "captain": a 5-card captain pack (players rated 84+)
@@ -257,7 +277,7 @@ There's also a `nation` theme. Cards tilt toward the pointer with a moving glare
 - Squads are **private** by default. Public squads appear in `/community` (newest or most liked) and can be opened by anyone, signed in or not.
 - **Likes** are idempotent (like twice = still liked). You can't like your own squad.
 - **Comments** are up to 280 characters; the author or the squad's owner can delete them.
-- **Remix** saves your own private copy of a squad you can see (edited or not), remembers where it came from, and bumps the source's remix count. A remix is always a free-mode squad.
+- **Remix** saves a free-mode copy linked to the original. The copy defaults to private and can be public. Only remixing someone else’s squad increases the original’s remix count.
 - Making a squad private hides its likes and comments too; deleting it deletes them.
 
 ### Leaderboard
@@ -345,7 +365,7 @@ Player shape (example values):
 | GET | `/squads/:id` | 🔓 | — | Public: anyone. Private: owner only (others get 404). Includes populated players, `owner { id, name, avatar }`, `likedByMe`, `remixSource` |
 | PATCH | `/squads/:id` | 🔒 owner | any of `name, formation, slots, visibility, cardTheme, captainSlot` | Recomputes OVR, chemistry, cost; re-checks the budget |
 | DELETE | `/squads/:id` | 🔒 owner | — | `204`; also deletes its likes and comments |
-| POST | `/squads/:id/remix` | 🔒 | same as POST minus `budget` | `201`: your private free-mode copy, `remixedFrom = :id` |
+| POST | `/squads/:id/remix` | 🔒 | same as POST minus `budget` | `201`: your free-mode copy (private by default), `remixedFrom = :id` |
 
 Squad shape (abridged):
 ```jsonc
@@ -365,6 +385,17 @@ Squad shape (abridged):
 | GET | `/squads/:id/comments?cursor=&limit=` | — | Newest first, `limit` ≤ 50 (default 20) |
 | POST | `/squads/:id/comments` | 🔒 | `{ body }` (≤ 280 chars) → `201`. 20 / 10 min |
 | DELETE | `/squads/:id/comments/:commentId` | 🔒 | Comment author or squad owner, else `403` → `204` |
+
+### AI coach (`/coach`, all 🔒)
+
+Both routes share six requests per minute per IP. Neither saves a squad.
+
+| Method | Path | Body | Returns |
+|---|---|---|---|
+| POST | `/build` | `{ formation, prompt, budget? }` (1–240 characters, optional budget tier) | `{ players, cost, cap, priorities, tactic }` with players keyed by slot |
+| POST | `/analyze` | `{ formation, slots }` (11 picks in squad save format) | `{ strength, weakness, adjustment }` |
+
+A formation or limit that cannot be filled returns 422 `NO_LINEUP`. Missing configuration returns 503 `COACH_DISABLED`. A timeout, provider failure or invalid model response returns 502 `COACH_UNAVAILABLE`.
 
 ### Drafts (`/drafts`, all 🔒)
 | Method | Path | Body | Description |
@@ -454,6 +485,7 @@ curl -s -b jar.txt -c jar.txt -X POST $API/auth/refresh | jq -r .data.accessToke
 | `/forgot-password`, `/reset-password`, `/verify-email` | public | Email flows (links carry `?token=`) |
 | `/draft` | signed in | Free build |
 | `/draft/budget` | signed in | Budget build |
+| `/draft/live` | signed in | Live multiplayer snake draft |
 | `/draft/play` | signed in | Draft mode (packs) |
 | `/collection` | signed in | My squads |
 | `/match` | signed in | Match setup |
@@ -481,6 +513,8 @@ cd client && npm test && npm run build && npm run lint
 
 ## Deployment
 
+**Upgrading an existing database.** Stop older API instances before deploying the new write paths. The API waits for the draft and squad indexes before listening. If a user has multiple drafts in `captain` or `drafting` status, MongoDB will reject the unique index. Back up the database, review the affected drafts, keep the newest active draft per user and mark older ones `abandoned` before restarting. Existing squads count toward the limit without a backfill.
+
 - **Client → Vercel**: project root directory `client`, set `VITE_API_URL`. `vercel.json` rewrites all paths to `index.html` (SPA). In production, `/api/*`, `/s/*`, `/m/*` and `/og/*` should be rewritten to the API so cookies stay same-site and share links work.
 - **API → Render or EC2** (planned): `npm run build && npm start`, with `NODE_ENV=production`, `CLIENT_ORIGIN`, `MONGO_URI`, `JWT_ACCESS_SECRET`, `REDIS_URL`, `SMTP_URL`, `TRUST_PROXY`, the Google variables if used, and the `server/assets/` folder (fonts for OG images).
 
@@ -491,8 +525,6 @@ cd client && npm test && npm run build && npm run lint
 Done: Phase 1 (backend + TypeScript), Phase 2 (cards, formations, chemistry, draft mode), Phase 2.5 (UI v2) and Phase 3 (community, leaderboard, remix, budget mode, match simulator, sharing, email flows, Google sign-in).
 
 Next (Phase 4):
-- Live multiplayer snake draft (Socket.IO)
-- AI squad builder and squad analysis
 - Docker Compose, GitHub Actions CI, server deployment
 - Sentry, Lighthouse ≥ 90, Playwright end-to-end tests
 

@@ -21,14 +21,14 @@ Only these libraries are approved. Propose additions in `DECISIONS.md` first.
 | Optional | Rive (`@rive-app/react-canvas`), React Three Fiber + drei | Phase 4 only |
 | Extras | canvas-confetti, Lenis, html-to-image, Recharts (stat radar) | |
 | Icons | lucide-react | drop react-icons over time |
-| Realtime | socket.io-client | Phase 4 |
+| Realtime | socket.io-client | Live draft |
 | Tests | Vitest + Testing Library, Playwright (e2e) | |
 | Errors | Sentry | |
 
 ## Server (`server/`)
 | Area | Choice |
 |---|---|
-| Runtime | Node 20+ |
+| Runtime | Node.js 22.x from 22.13.0, 24.x, or 26+ (both apps) |
 | Framework | Express 5 + TypeScript |
 | DB | MongoDB + Mongoose |
 | Cache / rate-limit / sessions | Redis (ioredis) |
@@ -37,8 +37,8 @@ Only these libraries are approved. Propose additions in `DECISIONS.md` first.
 | Email | Nodemailer |
 | Media | Cloudinary (player cutouts) |
 | Share images | satori + @resvg/resvg-js (OG PNGs, fonts vendored in `server/assets/fonts`, OFL) |
-| Realtime | Socket.IO (Phase 4) |
-| AI | LLM API for AI squad builder (Phase 4) |
+| Realtime | Socket.IO (live draft), socket.io-client for integration tests |
+| AI | Configurable Chat Completions API with JSON mode via Node fetch, Zod response validation |
 | Security | helmet, cors, express-rate-limit (Redis store), cookie-parser |
 | Logging | pino + pino-http (pino-pretty in dev) |
 | Tests | Vitest + Supertest + mongodb-memory-server |
